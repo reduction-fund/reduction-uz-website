@@ -1,7 +1,12 @@
-<div class="page-header">
+{% load site_tags %}<div class="page-header">
     <div class="container">
         {% include "includes/breadcrumbs.html" %}
-        <h1 class="page-title">{{ title }}</h1>
-        {% if lead %}<p class="page-lead">{{ lead }}</p>{% endif %}
+        <div class="page-header__row">
+            {% if header_icon %}<span class="page-header__icon">{% icon header_icon %}</span>{% endif %}
+            <div>
+                <h1 class="page-title">{{ title }}</h1>
+                {% if lead %}<p class="page-lead">{{ lead }}</p>{% endif %}
+            </div>
+        </div>
     </div>
 </div>

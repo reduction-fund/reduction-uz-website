@@ -12,6 +12,7 @@ from wagtail.snippets.models import register_snippet
 
 from core.blocks import BodyBlock
 from core.models import MultilingualNameMixin
+from pages.models import CONTAINER_PAGE_TYPES, SectionMenuMixin
 
 NEWS_PER_PAGE = 12
 
@@ -45,13 +46,13 @@ def paginate(request, queryset, per_page=NEWS_PER_PAGE):
         return paginator.page(paginator.num_pages)
 
 
-class NewsIndexPage(Page):
-    """Лента новостей: «Новости», «Объявления», «Пресс-релизы» и т.п."""
+class NewsIndexPage(SectionMenuMixin, Page):
+    """Лента: «Новости», «Заявления и выступления», «Заседания», «Пресс-релизы» и т.п."""
 
     intro = models.TextField("Краткое описание", blank=True, max_length=600)
 
     content_panels = Page.content_panels + [FieldPanel("intro")]
-    parent_page_types = ["home.HomePage", "pages.StandardPage"]
+    parent_page_types = CONTAINER_PAGE_TYPES
     subpage_types = ["news.NewsPage"]
 
     class Meta:
@@ -144,3 +145,55 @@ class NewsPage(Page):
             .order_by("-date")[:3]
         )
         return context
+
+
+class EventIndexPage(SectionMenuMixin, Page):
+    """Календарь событий: предстоящие и прошедшие мероприятия."""
+
+    intro = models.TextField("Краткое описание", blank=True, max_length=600)
+
+    content_panels = Page.content_panels + [FieldPanel("intro")]
+    parent_page_types = CONTAINER_PAGE_TYPES
+    subpage_types = ["news.EventPage"]
+
+    class Meta:
+        verbose_name = "Календарь событий"
+        verbose_name_plural = "Календари событий"
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        events = EventPage.objects.live().public().child_of(self)
+        now = timezone.now()
+        upcoming = models.Q(start__gte=now) | models.Q(end__gte=now)
+        context["upcoming_events"] = events.filter(upcoming).order_by("start")
+        context["past_events"] = paginate(request, events.exclude(upcoming).order_by("-start"), per_page=20)
+        return context
+
+
+class EventPage(Page):
+    start = models.DateTimeField("Начало", db_index=True)
+    end = models.DateTimeField("Окончание", null=True, blank=True)
+    location = models.CharField("Место проведения", max_length=300, blank=True)
+    intro = models.TextField("Краткое описание", max_length=500)
+    body = StreamField(BodyBlock(), blank=True, verbose_name="Подробности")
+
+    content_panels = Page.content_panels + [
+        MultiFieldPanel([FieldPanel("start"), FieldPanel("end"), FieldPanel("location")], heading="Когда и где"),
+        FieldPanel("intro"),
+        FieldPanel("body"),
+    ]
+    search_fields = Page.search_fields + [index.SearchField("intro"), index.SearchField("body")]
+
+    parent_page_types = ["news.EventIndexPage"]
+    subpage_types = []
+
+    class Meta:
+        verbose_name = "Событие"
+        verbose_name_plural = "События"
+
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+
+        if self.start and self.end and self.end < self.start:
+            raise ValidationError({"end": "Окончание не может быть раньше начала."})

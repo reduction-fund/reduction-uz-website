@@ -1,0 +1,11 @@
+{% load i18n wagtailcore_tags site_tags %}<ul class="card-grid card-grid--pages">
+    {% for child in pages %}
+    <li class="link-card">
+        <a class="link-card__link" {% link_attrs child %}>
+            <span class="link-card__title">{{ child.title }}</span>
+            {% if child.intro %}<span class="link-card__text">{{ child.intro|truncatechars:180 }}</span>{% endif %}
+            <span class="link-card__more">{% if child.is_external_link %}{% translate "Go to the website" %}{% icon "external" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% else %}{% translate "Learn more" %}{% icon "arrow-right" %}{% endif %}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>

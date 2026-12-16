@@ -4,6 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0a3a6e" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a111d" media="(prefers-color-scheme: dark)">
+    <script src="{% static 'js/theme-init.js' %}"></script>
     <title>{% block title_full %}{% block title %}{% if page %}{% firstof page.seo_title page.title %}{% else %}{% firstof seo_title "" %}{% endif %}{% endblock %}{% if site.org_name %} — {% firstof site.org_short_name site.org_name %}{% endif %}{% endblock %}</title>
     {% block meta_description %}{% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% elif page.intro %}<meta name="description" content="{{ page.intro|truncatechars:200 }}">{% endif %}{% endblock %}
     {% block robots %}{% endblock %}

@@ -2,7 +2,9 @@
 {% load i18n wagtailcore_tags %}
 {% block content %}
 {% include "includes/page_header.html" with title=page.title lead=page.intro %}
-<div class="container">
+<div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
+    {% include "includes/section_menu.html" %}
+    <div class="page-content">
     {% if categories or years %}
     <form class="filters" method="get" action="{% pageurl page %}">
         {% if categories %}
@@ -29,8 +31,11 @@
         {% for doc in documents_page %}{% include "documents/includes/doc_row.html" with doc=doc %}{% endfor %}
     </ul>
     {% include "includes/pagination.html" with page_obj=documents_page %}
+    {% elif active_category or active_year %}
+    <p class="empty-state">{% translate "Nothing was found. Try changing your query." %}</p>
     {% else %}
-    <p class="empty-state">{% translate "There are no documents in this language yet." %}</p>
+    {% include "includes/empty_page.html" %}
     {% endif %}
+    </div>
 </div>
 {% endblock %}

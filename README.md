@@ -1,6 +1,7 @@
 # reduction.uz — официальный сайт фонда
 
 Информационный сайт (новости, документы, сведения о фонде, контакты)
+и антикоррупционный Telegram-бот
 **Kambagʻallikni qisqartirish davlat maqsadli jamgʻarmasi** на четырёх языках:
 oʻzbekcha (lotin), ўзбекча (кирилл), русский, English.
 
@@ -9,7 +10,14 @@ oʻzbekcha (lotin), ўзбекча (кирилл), русский, English.
 
 Сайт только информационный: в нём нет личного кабинета, проверки задолженности,
 оплаты, авторизации граждан (MyID) и форм обратной связи. Обращения принимаются
-по контактам, опубликованным на сайте.
+по контактам, опубликованным на сайте, а сообщения о коррупции — через
+Telegram-бот: обращения приходят ответственному сотруднику, он отвечает прямо
+в Telegram, переписка сохраняется в админке ([docs/TELEGRAM_BOT.md](docs/TELEGRAM_BOT.md)).
+
+Структура сайта — 7 разделов главного меню и 36 подразделов на каждом языке
+(«О фонде», «Деятельность», «Государственные услуги», «Документы»,
+«Цифровое правительство», «Пресс-центр», «Контакты»); разделы и подразделы
+создаются, переименовываются, переносятся и удаляются в CMS. Светлая и тёмная темы.
 
 ## Технологии
 
@@ -31,13 +39,16 @@ oʻzbekcha (lotin), ўзбекча (кирилл), русский, English.
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r requirements/lock.txt -r requirements/dev.txt
 python manage.py migrate
-python manage.py bootstrap_site   # языки, главная, разделы «Новости», «Документы», «Контакты»
-python manage.py setup_roles      # группы: авторы, переводчики, редакторы, администраторы
+python manage.py bootstrap_site   # языки, главные страницы, все разделы и подразделы по карте сайта
+python manage.py setup_roles      # группы: авторы, переводчики, редакторы, администраторы, антикоррупция
 python manage.py createsuperuser
-python manage.py runserver
+python manage.py runserver        # сайт
+python manage.py runbot           # Telegram-бот (во втором терминале)
 ```
 
-Сайт: http://127.0.0.1:8000/ · CMS: http://127.0.0.1:8000/admin/
+Сайт: http://127.0.0.1:8000/ · CMS: http://127.0.0.1:8000/admin/ ·
+токен бота: CMS → «Настройки» → «Telegram-бот (антикоррупция)».
+В VS Code сайт и бот запускаются вместе: «Запуск и отладка» → «Сайт + бот».
 
 Без переменной `POSTGRES_HOST` для разработки используется SQLite; production
 и CI работают на PostgreSQL. Подробнее: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
@@ -63,7 +74,8 @@ pip-audit -r requirements/lock.txt
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Локальная разработка, тесты, переводы интерфейса |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Установка на VPS, TLS, обновления, резервные копии |
 | [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) | Все переменные окружения |
-| [docs/EDITOR_GUIDE.md](docs/EDITOR_GUIDE.md) | Инструкция для редакторов и переводчиков |
+| [docs/EDITOR_GUIDE.md](docs/EDITOR_GUIDE.md) | Инструкция для редакторов и переводчиков: страницы, разделы и подразделы |
+| [docs/TELEGRAM_BOT.md](docs/TELEGRAM_BOT.md) | Telegram-бот «Антикоррупция»: настройка, ответы заявителям, запуск в VS Code |
 | [SECURITY.md](SECURITY.md) | Меры безопасности и порядок сообщения об уязвимостях |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Что нужно подтвердить у фонда |
 | [CHANGELOG.md](CHANGELOG.md) | История изменений |

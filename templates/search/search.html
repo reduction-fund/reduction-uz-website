@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n wagtailcore_tags %}
+{% load i18n wagtailcore_tags site_tags %}
 {% block title %}{% translate "Search" %}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
@@ -8,6 +8,7 @@
 <div class="container container--narrow">
     <form class="search-form search-form--page" role="search" action="{% url 'search' %}" method="get">
         <label class="visually-hidden" for="page-search">{% translate "Search the site" %}</label>
+        {% icon "search" "search-form__icon" %}
         <input id="page-search" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="{% translate 'Search the site' %}">
         <button type="submit">{% translate "Search" %}</button>
     </form>

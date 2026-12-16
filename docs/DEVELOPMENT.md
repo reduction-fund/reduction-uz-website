@@ -13,11 +13,18 @@ python manage.py bootstrap_site
 python manage.py setup_roles
 python manage.py createsuperuser
 python manage.py runserver
+python manage.py runbot       # Telegram-бот, во втором терминале (см. TELEGRAM_BOT.md)
 ```
 
+Для Windows команды те же, кроме создания окружения:
+`py -3.13 -m venv .venv` и `.venv\Scripts\Activate.ps1`.
+В VS Code есть готовая конфигурация `.vscode/launch.json`: «Сайт + бот».
+
 `bootstrap_site` можно запускать повторно: он создаёт только то, чего не хватает
-(4 языка, главные страницы, разделы «Новости», «Документы», «Контакты»,
-черновые наименования фонда в настройках сайта).
+(4 языка, главные страницы, все разделы и подразделы по карте сайта, быстрые
+ссылки на главной, черновые наименования фонда в настройках сайта).
+Структура описана в `STRUCTURE` в `core/management/commands/bootstrap_site.py`.
+Страницы, которые уже есть, команда не меняет: правки, сделанные в CMS, сохраняются.
 
 Чтобы работать с PostgreSQL, задайте переменные `POSTGRES_HOST`, `POSTGRES_DB`,
 `POSTGRES_USER`, `POSTGRES_PASSWORD` (см. [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)).
@@ -45,9 +52,14 @@ DJANGO_SETTINGS_MODULE=config.settings.production DJANGO_SECRET_KEY=$(python -c 
 ```
 
 Тесты покрывают: все 4 языка и переключение между ними, отсутствие подмены
-языка, hreflang и sitemap, поиск по языку, удаление старых функций (проверка
-долга, кабинет, MyID), заголовки безопасности, настройки production, роли,
-полноту переводов интерфейса.
+языка, hreflang и sitemap, поиск по языку, структуру разделов по карте сайта,
+удаление старых функций (проверка долга, кабинет, MyID), заголовки безопасности,
+настройки production, роли, полноту переводов интерфейса, Telegram-бот
+(весь сценарий на 4 языках, ответы сотрудника и уточнения заявителя,
+длина кнопок — с поддельным Telegram API, без сети).
+
+Структура страниц создаётся один раз на всю сессию тестов (`tests/conftest.py`),
+каждый тест работает в своей транзакции, которая откатывается.
 
 ## Переводы интерфейса
 
@@ -57,7 +69,7 @@ DJANGO_SETTINGS_MODULE=config.settings.production DJANGO_SECRET_KEY=$(python -c 
 ```bash
 python manage.py makemessages -a --no-location --no-obsolete
 # переведите новые строки в locale/{uz_Latn,uz_Cyrl,ru}/LC_MESSAGES/django.po
-python manage.py compilemessages
+python manage.py compilemessages --ignore=.venv
 ```
 
 Файлы `.mo` коммитятся вместе с `.po` (образ собирается без gettext).
@@ -96,7 +108,7 @@ python manage.py migrate
 ```bash
 cp .env.example .env    # заполните DJANGO_SECRET_KEY и POSTGRES_PASSWORD
 docker compose build
-docker compose up -d db web scheduler
+docker compose up -d db web scheduler bot
 docker compose exec web python manage.py bootstrap_site --hostname localhost
 ```
 

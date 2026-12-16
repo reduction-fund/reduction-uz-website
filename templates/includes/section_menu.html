@@ -1,9 +1,12 @@
-{% load i18n wagtailcore_tags %}{% if section_menu %}
+{% load i18n wagtailcore_tags site_tags %}{% if section_menu %}
 <aside class="section-menu" aria-labelledby="section-menu-title">
-    <h2 class="section-menu__title" id="section-menu-title"><a href="{% pageurl section_menu.section %}">{{ section_menu.section.title }}</a></h2>
+    <h2 class="section-menu__title" id="section-menu-title">
+        {% if section_menu.section.icon %}{% icon section_menu.section.icon %}{% endif %}
+        <a href="{% pageurl section_menu.section %}">{{ section_menu.section.title }}</a>
+    </h2>
     <ul>
         {% for item in section_menu.items %}
-        <li><a href="{% pageurl item %}"{% if item.pk == page.pk %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        <li><a {% link_attrs item %}{% if item.pk == page.pk %} aria-current="page"{% endif %}>{{ item.title }}{% if item.is_external_link %}{% icon "external" "icon--inline" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% endif %}</a></li>
         {% endfor %}
     </ul>
 </aside>

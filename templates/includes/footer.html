@@ -1,18 +1,17 @@
-{% load i18n wagtailcore_tags site_tags %}{% locale_home as home %}
+{% load static i18n wagtailcore_tags site_tags %}{% locale_home as home %}{% sitemap_sections as sitemap %}
 <footer class="site-footer">
-    <div class="container site-footer__grid">
-        <section class="site-footer__col">
-            <h2 class="site-footer__title">{% firstof site.org_name "reduction.uz" %}</h2>
-            {% if site.address %}<p class="site-footer__address">{{ site.address|linebreaksbr }}</p>{% endif %}
-            {% if site.working_hours %}<p>{{ site.working_hours|linebreaksbr }}</p>{% endif %}
-        </section>
-        {% if site.phone or site.trust_phone or site.email or site.social_links %}
-        <section class="site-footer__col">
-            <h2 class="site-footer__title">{% translate "Contacts" %}</h2>
-            <ul class="plain-list">
-                {% if site.phone %}<li>{% translate "Phone" %}: <a href="tel:{{ site.phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.phone }}</a></li>{% endif %}
-                {% if site.trust_phone %}<li>{% translate "Hotline" %}: <a href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.trust_phone }}</a></li>{% endif %}
-                {% if site.email %}<li>{% translate "Email" %}: <a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+    <div class="container site-footer__top">
+        <section class="site-footer__about" aria-labelledby="footer-org">
+            <a class="site-footer__brand" href="{% if home %}{% pageurl home %}{% else %}/{% endif %}">
+                <img src="{% static 'img/logo-96.png' %}" width="48" height="44" alt="">
+                <span id="footer-org">{% firstof site.org_name "reduction.uz" %}</span>
+            </a>
+            <ul class="footer-contacts">
+                {% if site.address %}<li>{% icon "map-pin" %}<span>{{ site.address|linebreaksbr }}</span></li>{% endif %}
+                {% if site.phone %}<li>{% icon "phone" %}<span>{% translate "Phone" %}: <a href="tel:{{ site.phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.phone }}</a></span></li>{% endif %}
+                {% if site.trust_phone %}<li>{% icon "shield" %}<span>{% translate "Hotline" %}: <a href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.trust_phone }}</a></span></li>{% endif %}
+                {% if site.email %}<li>{% icon "mail" %}<span><a href="mailto:{{ site.email }}">{{ site.email }}</a></span></li>{% endif %}
+                {% if site.working_hours %}<li>{% icon "clock" %}<span>{{ site.working_hours|linebreaksbr }}</span></li>{% endif %}
             </ul>
             {% if site.social_links %}
             <ul class="social-links" aria-label="{% translate 'Official social media' %}">
@@ -22,20 +21,23 @@
             </ul>
             {% endif %}
         </section>
-        {% endif %}
-        {% if home %}
-        <section class="site-footer__col">
-            <h2 class="site-footer__title">{% translate "Sections" %}</h2>
-            <ul class="plain-list">
-                {% for section in home.get_children.live.public.in_menu %}
-                <li><a href="{% pageurl section %}">{{ section.title }}</a></li>
-                {% endfor %}
-            </ul>
-        </section>
+        {% if sitemap %}
+        <nav class="footer-sitemap" aria-label="{% translate 'Site map' %}">
+            {% for section in sitemap %}
+            <section class="footer-sitemap__col">
+                <h2 class="site-footer__title"><a {% link_attrs section.page %}>{{ section.page.title }}</a></h2>
+                {% if section.children %}
+                <ul class="plain-list">
+                    {% for child in section.children %}<li><a {% link_attrs child %}>{{ child.title }}</a></li>{% endfor %}
+                </ul>
+                {% endif %}
+            </section>
+            {% endfor %}
+        </nav>
         {% endif %}
     </div>
     <div class="site-footer__bottom">
-        <div class="container">
+        <div class="container site-footer__bottom-inner">
             <p>© {% now "Y" %} {% firstof site.org_name "reduction.uz" %}. {% translate "When using site materials, a link to the source is required." %}</p>
         </div>
     </div>

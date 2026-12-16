@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:41+0500\n"
+"POT-Creation-Date: 2026-12-16 17:28+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -29,6 +29,22 @@ msgstr "Saytdan qidirish"
 msgid "Skip to main content"
 msgstr "Asosiy mazmunga oʻtish"
 
+msgid "Report corruption via Telegram"
+msgstr "Korrupsiya haqida Telegram orqali xabar bering"
+
+msgid ""
+"Write to our official Telegram bot. Your data is confidential and is not "
+"shared with third parties."
+msgstr ""
+"Rasmiy Telegram botimizga yozing. Maʼlumotlaringiz maxfiy saqlanadi va "
+"uchinchi shaxslarga berilmaydi."
+
+msgid "Write to the bot"
+msgstr "Botga yozish"
+
+msgid "opens in a new tab"
+msgstr "yangi oynada ochiladi"
+
 msgid "Translation not available"
 msgstr "Tarjima mavjud emas"
 
@@ -50,8 +66,8 @@ msgstr "Yil"
 msgid "Apply"
 msgstr "Qoʻllash"
 
-msgid "There are no documents in this language yet."
-msgstr "Bu tilda hozircha hujjatlar yoʻq."
+msgid "Nothing was found. Try changing your query."
+msgstr "Hech narsa topilmadi. Soʻrovni oʻzgartirib koʻring."
 
 msgid "Number"
 msgstr "Raqami"
@@ -68,11 +84,36 @@ msgstr "Yuklab olish"
 msgid "Official source"
 msgstr "Rasmiy manba"
 
+msgid "Official website"
+msgstr "Rasmiy veb-sayt"
+
+msgid "Quick links"
+msgstr "Tezkor havolalar"
+
+msgid "external site"
+msgstr "tashqi sayt"
+
 msgid "News"
 msgstr "Yangiliklar"
 
 msgid "All news"
 msgstr "Barcha yangiliklar"
+
+msgid "Report corruption"
+msgstr "Korrupsiya haqida xabar bering"
+
+msgid ""
+"If you have encountered corruption, let us know. Your data is confidential "
+"and is not shared with third parties."
+msgstr ""
+"Agar korrupsiya holatiga duch kelgan boʻlsangiz, bizga xabar bering. "
+"Maʼlumotlaringiz maxfiy saqlanadi va uchinchi shaxslarga berilmaydi."
+
+msgid "Telegram bot"
+msgstr "Telegram bot"
+
+msgid "Learn more"
+msgstr "Batafsil"
 
 msgid "Documents"
 msgstr "Hujjatlar"
@@ -86,8 +127,11 @@ msgstr "Navigatsiya zanjiri"
 msgid "Home"
 msgstr "Bosh sahifa"
 
-msgid "Contacts"
-msgstr "Aloqa"
+msgid "This section is being prepared"
+msgstr "Boʻlim tayyorlanmoqda"
+
+msgid "Information will be published soon."
+msgstr "Maʼlumot tez orada eʼlon qilinadi."
 
 msgid "Phone"
 msgstr "Telefon"
@@ -95,24 +139,18 @@ msgstr "Telefon"
 msgid "Hotline"
 msgstr "Ishonch telefoni"
 
-msgid "Email"
-msgstr "Elektron pochta"
-
 msgid "Official social media"
 msgstr "Rasmiy ijtimoiy tarmoqlar"
 
-msgid "opens in a new tab"
-msgstr "yangi oynada ochiladi"
-
-msgid "Sections"
-msgstr "Boʻlimlar"
+msgid "Site map"
+msgstr "Sayt xaritasi"
 
 msgid "When using site materials, a link to the source is required."
 msgstr ""
 "Sayt materiallaridan foydalanilganda manbaga havola koʻrsatilishi shart."
 
-msgid "Official website"
-msgstr "Rasmiy veb-sayt"
+msgid "Dark theme"
+msgstr "Qorongʻi mavzu"
 
 msgid "Language"
 msgstr "Til"
@@ -130,6 +168,9 @@ msgstr "Asosiy menyu"
 msgid "Open submenu: %(title)s"
 msgstr "Ichki menyuni ochish: %(title)s"
 
+msgid "Go to the website"
+msgstr "Saytga oʻtish"
+
 msgid "Pages"
 msgstr "Sahifalar"
 
@@ -139,11 +180,29 @@ msgstr "Oldingi"
 msgid "Next"
 msgstr "Keyingi"
 
+msgid "Upcoming events"
+msgstr "Yaqinlashayotgan tadbirlar"
+
+msgid "No upcoming events are planned yet."
+msgstr "Hozircha rejalashtirilgan tadbirlar yoʻq."
+
+msgid "Past events"
+msgstr "Oʻtgan tadbirlar"
+
+msgid "Start"
+msgstr "Boshlanishi"
+
+msgid "End"
+msgstr "Tugashi"
+
+msgid "Location"
+msgstr "Oʻtkazilish joyi"
+
+msgid "Events calendar"
+msgstr "Tadbirlar taqvimi"
+
 msgid "Categories"
 msgstr "Ruknlar"
-
-msgid "There are no publications in this language yet."
-msgstr "Bu tilda hozircha materiallar yoʻq."
 
 msgid "More news"
 msgstr "Boshqa yangiliklar"
@@ -157,6 +216,9 @@ msgstr "Manzil"
 msgid "Fax"
 msgstr "Faks"
 
+msgid "Email"
+msgstr "Elektron pochta"
+
 msgid "Working hours"
 msgstr "Ish tartibi"
 
@@ -169,11 +231,41 @@ msgstr "Xarita"
 msgid "Open in maps"
 msgstr "Xaritada ochish"
 
+msgid "Reception days"
+msgstr "Qabul kunlari"
+
+msgid "Biography"
+msgstr "Tarjimai hol"
+
 #, python-format
 msgid "Found %(counter)s result"
 msgid_plural "Found %(counter)s results"
 msgstr[0] "Topilgan natijalar: %(counter)s"
 msgstr[1] "Topilgan natijalar: %(counter)s"
 
-msgid "Nothing was found. Try changing your query."
-msgstr "Hech narsa topilmadi. Soʻrovni oʻzgartirib koʻring."
+msgid "Status"
+msgstr "Holati"
+
+msgid "Published"
+msgstr "Eʼlon qilingan"
+
+msgid "Deadline"
+msgstr "Qabul qilish muddati"
+
+msgid "There are no announcements yet."
+msgstr "Hozircha eʼlonlar yoʻq."
+
+msgid "All announcements"
+msgstr "Barcha eʼlonlar"
+
+msgid "Accepting applications"
+msgstr "Arizalar qabul qilinmoqda"
+
+msgid "Applications closed"
+msgstr "Arizalar qabuli yakunlangan"
+
+msgid "Results announced"
+msgstr "Natijalar eʼlon qilingan"
+
+msgid "Cancelled"
+msgstr "Bekor qilingan"

@@ -73,6 +73,21 @@ services:
       web:
         condition: service_healthy
 
+  # Антикоррупционный Telegram-бот (long polling, входящие порты не нужны).
+  # Токен задаётся в админке: Настройки → Telegram-бот. Пока токена нет, сервис просто ждёт.
+  bot:
+    <<: *app
+    command: ["python", "manage.py", "runbot"]
+    healthcheck:
+      disable: true
+    # Бот завершает текущий запрос к Telegram (до 15 с) и подтверждает обработанные сообщения.
+    stop_grace_period: 30s
+    depends_on:
+      web:
+        condition: service_healthy
+    # backend — база данных; frontend — выход в интернет к api.telegram.org.
+    networks: [backend, frontend]
+
   nginx:
     image: nginx:1.30-alpine
     logging: *logging

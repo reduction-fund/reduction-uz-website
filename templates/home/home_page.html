@@ -1,23 +1,51 @@
 {% extends "base.html" %}
-{% load i18n wagtailcore_tags site_tags %}
+{% load static i18n wagtailcore_tags site_tags %}
 {% block title_full %}{% firstof page.seo_title site.org_name page.title %}{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block structured_data %}{% org_jsonld %}{% endblock %}
 
 {% block content %}
-<section class="hero">
+<section class="hero{% if page.quick_links %} hero--with-tiles{% endif %}">
+    <img class="hero__emblem" src="{% static 'img/emblem-white.png' %}" width="400" height="365" alt="">
     <div class="container hero__inner">
+        <p class="hero__eyebrow">{% icon "shield" %}{% translate "Official website" %}</p>
         <h1 class="hero__title">{% firstof page.hero_title site.org_name page.title %}</h1>
         {% if page.hero_text %}<p class="hero__text">{{ page.hero_text }}</p>{% endif %}
     </div>
 </section>
+
+{% if page.quick_links %}
+<section class="quick-links" aria-label="{% translate 'Quick links' %}">
+    <div class="container">
+        <ul class="quick-grid">
+            {% for block in page.quick_links %}{% with link=block.value %}
+            <li>
+                {% if link.page %}{% with target=link.page|localized_page %}
+                <a class="quick-tile" {% link_attrs target %}>
+                    <span class="quick-tile__icon">{% icon link.icon %}</span>
+                    <span class="quick-tile__title">{% firstof link.title target.title %}</span>
+                    {% if target.is_external_link %}{% icon "external" "quick-tile__arrow" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% else %}{% icon "arrow-right" "quick-tile__arrow" %}{% endif %}
+                </a>
+                {% endwith %}{% else %}
+                <a class="quick-tile" href="{{ link.url }}" rel="noopener">
+                    <span class="quick-tile__icon">{% icon link.icon %}</span>
+                    <span class="quick-tile__title">{{ link.title }}</span>
+                    {% icon "external" "quick-tile__arrow" %}<span class="visually-hidden"> ({% translate "external site" %})</span>
+                </a>
+                {% endif %}
+            </li>
+            {% endwith %}{% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
 
 {% if featured_news %}
 <section class="section" aria-labelledby="news-title">
     <div class="container">
         <div class="section__head">
             <h2 class="section__title" id="news-title">{% translate "News" %}</h2>
-            {% if news_index %}<a class="section__more" href="{% pageurl news_index %}">{% translate "All news" %}</a>{% endif %}
+            {% if news_index %}<a class="section__more" href="{% pageurl news_index %}">{% translate "All news" %}{% icon "arrow-right" %}</a>{% endif %}
         </div>
         <div class="news-layout">
             {% include "includes/news_card.html" with item=featured_news large=True %}
@@ -30,6 +58,27 @@
     </div>
 </section>
 {% endif %}
+
+{% with bot=settings.antikor.TelegramBotSettings anticorruption=site.anticorruption_page|localized_page %}
+{% if bot.enabled and bot.bot_url or site.trust_phone or anticorruption %}
+<section class="anticor" aria-labelledby="anticor-title">
+    <div class="container">
+        <div class="anticor__inner">
+            <span class="anticor__icon">{% icon "shield" %}</span>
+            <div class="anticor__text">
+                <h2 class="anticor__title" id="anticor-title">{% translate "Report corruption" %}</h2>
+                <p>{% translate "If you have encountered corruption, let us know. Your data is confidential and is not shared with third parties." %}</p>
+            </div>
+            <div class="anticor__actions">
+                {% if bot.enabled and bot.bot_url %}<a class="button button--light" href="{{ bot.bot_url }}" target="_blank" rel="noopener">{% icon "send" %}{% translate "Telegram bot" %}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a>{% endif %}
+                {% if site.trust_phone %}<a class="button button--outline-light" href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{% icon "phone" %}{{ site.trust_phone }}</a>{% endif %}
+                {% if anticorruption %}<a class="anticor__more" {% link_attrs anticorruption %}>{% translate "Learn more" %}{% icon "arrow-right" %}</a>{% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endwith %}
 
 {% if page.body %}
 <section class="section section--plain">
@@ -44,7 +93,7 @@
     <div class="container">
         <div class="section__head">
             <h2 class="section__title" id="docs-title">{% translate "Documents" %}</h2>
-            {% if documents_index %}<a class="section__more" href="{% pageurl documents_index %}">{% translate "All documents" %}</a>{% endif %}
+            {% if documents_index %}<a class="section__more" href="{% pageurl documents_index %}">{% translate "All documents" %}{% icon "arrow-right" %}</a>{% endif %}
         </div>
         <ul class="doc-list">
             {% for doc in latest_documents %}{% include "documents/includes/doc_row.html" with doc=doc %}{% endfor %}

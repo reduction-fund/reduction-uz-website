@@ -1,0 +1,12 @@
+<section class="block-stats">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    <ul class="stats">
+        {% for item in value.items %}
+        <li class="stats__item">
+            <span class="stats__value">{{ item.value }}</span>
+            <span class="stats__label">{{ item.label }}</span>
+            {% if item.note %}<span class="stats__note">{{ item.note }}</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>

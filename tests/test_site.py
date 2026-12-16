@@ -30,10 +30,113 @@ def test_home_page_in_each_language(site_tree, lang):
         assert label in html
 
 
+SECTIONS = ["fund", "activity", "services", "documents", "digital", "press", "contact"]
+SUBSECTIONS = [
+    "fund/about",
+    "fund/leadership",
+    "activity/tenders",
+    "activity/anti-corruption",
+    "services/loan",
+    "documents/legislation",
+    "documents/repealed",
+    "digital/key-indicators",
+    "press/news",
+    "press/events",
+    "press/press-releases",
+    "contact/contacts",
+    "contact/anti-corruption-appeal",
+]
+
+
 @pytest.mark.parametrize("lang", LANGS)
-@pytest.mark.parametrize("section", ["news", "documents", "contacts"])
-def test_base_sections_exist_in_each_language(site_tree, lang, section):
-    assert Client().get(f"/{lang}/{section}/").status_code == 200
+@pytest.mark.parametrize("path", SECTIONS + SUBSECTIONS)
+def test_site_structure_exists_in_each_language(site_tree, lang, path):
+    assert Client().get(f"/{lang}/{path}/").status_code == 200
+
+
+def test_site_structure_matches_sitemap(site_tree):
+    """7 разделов меню в утверждённом порядке, у каждого — подразделы (на всех языках одинаково)."""
+    from home.models import HomePage
+
+    expected_children = {
+        "fund": 6,
+        "activity": 3,
+        "services": 6,
+        "documents": 4,
+        "digital": 3,
+        "press": 9,
+        "contact": 5,
+    }
+    for home in HomePage.objects.all():
+        sections = list(home.get_children().live().in_menu())
+        assert [s.slug for s in sections] == SECTIONS
+        for section in sections:
+            assert section.get_children().live().in_menu().count() == expected_children[section.slug]
+
+
+def test_empty_page_shows_placeholder_not_invented_text(site_tree):
+    html = Client().get("/ru/fund/about/").content.decode()
+    assert "Раздел готовится" in html
+
+
+def test_section_page_lists_subsections_and_menu(site_tree):
+    html = Client().get("/ru/fund/").content.decode()
+    for title in ("Задачи и функции", "Руководство", "Региональные представители"):
+        assert title in html
+    # Выпадающее меню и карта сайта в подвале содержат подразделы
+    home = Client().get("/en/").content.decode()
+    assert "Tenders and competitions" in home
+    assert "Bank details" in home
+
+
+def test_external_link_page_goes_to_external_site(site_tree):
+    response = Client().get("/ru/services/online-mahalla/")
+    assert response.status_code == 302
+    assert response["Location"] == "https://online-mahalla.uz/"
+    html = Client().get("/ru/services/").content.decode()
+    assert 'href="https://online-mahalla.uz/" target="_blank" rel="noopener"' in html
+
+
+def test_quick_links_and_anticorruption_block_on_home(site_tree):
+    from antikor.models import TelegramBotSettings
+
+    html = Client().get("/ru/").content.decode()
+    assert "Сообщить о коррупции" in html
+    assert 'href="/ru/services/loan/"' in html
+    # Пока бот не настроен, кнопки бота нет
+    assert "t.me/" not in html
+    bot = TelegramBotSettings.load()
+    bot.bot_username = "example_test_bot"
+    bot.save()
+    html = Client().get("/ru/").content.decode()
+    assert 'href="https://t.me/example_test_bot"' in html
+    appeal = Client().get("/ru/contact/anti-corruption-appeal/").content.decode()
+    assert 'href="https://t.me/example_test_bot"' in appeal
+
+
+def test_repealed_documents_are_not_on_home(site_tree):
+    from django.utils import timezone
+    from wagtail.models import Locale
+
+    from documents.models import DocumentIndexPage, DocumentPage
+
+    ru = Locale.objects.get(language_code="ru")
+    for slug, title in (("legislation", "Действующий тестовый акт"), ("repealed", "Утративший силу тестовый акт")):
+        index = DocumentIndexPage.objects.get(locale=ru, slug=slug)
+        doc = DocumentPage(title=title, slug=f"doc-{slug}", doc_date=timezone.localdate())
+        index.add_child(instance=doc)
+        doc.save_revision().publish()
+    html = Client().get("/ru/").content.decode()
+    assert "Действующий тестовый акт" in html
+    assert "Утративший силу тестовый акт" not in html
+
+
+def test_page_tree_is_consistent(site_tree):
+    """После bootstrap_site счётчики потомков в дереве страниц совпадают с действительностью."""
+    from wagtail.models import Page
+
+    for page in Page.objects.all():
+        assert page.numchild == Page.objects.child_of(page).count(), page.url_path
 
 
 def test_interface_is_translated(site_tree):
@@ -52,7 +155,7 @@ def test_hreflang_alternates_on_home(site_tree):
 
 
 def test_news_page_renders(ru_news):
-    response = Client().get("/ru/news/test-news/")
+    response = Client().get("/ru/press/news/test-news/")
     assert response.status_code == 200
     html = response.content.decode()
     assert "Тестовая новость о работе фонда" in html
@@ -71,27 +174,27 @@ def test_cover_alt_text_is_per_language_page(ru_news):
     ru_news.cover_alt = "Сотрудники фонда на встрече с жителями"
     ru_news.save_revision().publish()
 
-    article = Client().get("/ru/news/test-news/").content.decode()
+    article = Client().get("/ru/press/news/test-news/").content.decode()
     assert 'alt="Сотрудники фонда на встрече с жителями"' in article
     # В карточках ленты изображение декоративное: рядом заголовок-ссылка
-    listing = Client().get("/ru/news/").content.decode()
+    listing = Client().get("/ru/press/news/").content.decode()
     card_imgs = re.findall(r"<img[^>]*>", listing.split('class="news-card', 1)[1])
     assert card_imgs and all('alt=""' in tag for tag in card_imgs)
     assert "photo-0001" not in listing
 
 
 def test_untranslated_page_links_to_notice_not_other_language(ru_news):
-    html = Client().get("/ru/news/test-news/").content.decode()
+    html = Client().get("/ru/press/news/test-news/").content.decode()
     missing_url = f"/uz-latn/translation-missing/{ru_news.pk}/"
     assert missing_url in html
     # hreflang только для существующих переводов
-    assert 'hreflang="uz-Latn" href="http://testserver/uz-latn/news/test-news/"' not in html
+    assert 'hreflang="uz-Latn" href="http://testserver/uz-latn/press/news/test-news/"' not in html
 
     response = Client().get(missing_url)
     assert response.status_code == 404
     body = response.content.decode()
     assert "Ushbu material tanlangan tilda hali eʼlon qilinmagan." in body
-    assert "/ru/news/test-news/" in body
+    assert "/ru/press/news/test-news/" in body
     assert "Текст новости." not in body  # текст на другом языке не подставляется
     assert 'name="robots" content="noindex"' in body
 
@@ -99,15 +202,15 @@ def test_untranslated_page_links_to_notice_not_other_language(ru_news):
 def test_translation_missing_redirects_when_translation_exists(site_tree):
     from news.models import NewsIndexPage
 
-    ru_index = NewsIndexPage.objects.get(locale__language_code="ru")
+    ru_index = NewsIndexPage.objects.get(locale__language_code="ru", slug="news")
     response = Client().get(f"/en/translation-missing/{ru_index.pk}/")
     assert response.status_code == 302
-    assert response["Location"] == "/en/news/"
+    assert response["Location"] == "/en/press/news/"
 
 
 def test_news_listing_is_per_language(ru_news):
-    assert "Тестовая новость" in Client().get("/ru/news/").content.decode()
-    assert "Тестовая новость" not in Client().get("/uz-latn/news/").content.decode()
+    assert "Тестовая новость" in Client().get("/ru/press/news/").content.decode()
+    assert "Тестовая новость" not in Client().get("/uz-latn/press/news/").content.decode()
     assert "Тестовая новость" in Client().get("/ru/").content.decode()
     assert "Тестовая новость" not in Client().get("/en/").content.decode()
 
@@ -117,9 +220,9 @@ def test_search_is_limited_to_current_language(ru_news):
 
     get_search_backend().add(ru_news)
     ru = Client().get("/ru/search/", {"q": "Тестовая"}).content.decode()
-    assert "/ru/news/test-news/" in ru
+    assert "/ru/press/news/test-news/" in ru
     en = Client().get("/en/search/", {"q": "Тестовая"}).content.decode()
-    assert "/ru/news/test-news/" not in en
+    assert "/ru/press/news/test-news/" not in en
 
 
 def test_search_page_is_noindex(site_tree):
@@ -188,8 +291,8 @@ def test_robots_and_sitemap(site_tree):
     assert sitemap.status_code == 200
     content = sitemap.content.decode()
     for lang in LANGS:
-        assert f"http://testserver/{lang}/news/" in content
-    assert 'hreflang="uz-Cyrl" href="http://testserver/uz-cyrl/news/"' in content
+        assert f"http://testserver/{lang}/press/news/" in content
+    assert 'hreflang="uz-Cyrl" href="http://testserver/uz-cyrl/press/news/"' in content
 
 
 def test_healthz():
@@ -219,5 +322,6 @@ def test_bootstrap_is_idempotent(site_tree):
     from wagtail.models import Page
 
     before = Page.objects.count()
+    assert before == 1 + 4 + 7 * 4 + 36 * 4  # корень, главные, разделы и подразделы на 4 языках
     call_command("bootstrap_site", hostname="testserver", verbosity=0)
     assert Page.objects.count() == before

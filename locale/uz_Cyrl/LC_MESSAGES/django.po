@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:41+0500\n"
+"POT-Creation-Date: 2026-12-16 17:28+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Cyrl\n"
 "Language: uz-Cyrl\n"
@@ -29,6 +29,22 @@ msgstr "Сайтдан қидириш"
 msgid "Skip to main content"
 msgstr "Асосий мазмунга ўтиш"
 
+msgid "Report corruption via Telegram"
+msgstr "Коррупция ҳақида Telegram орқали хабар беринг"
+
+msgid ""
+"Write to our official Telegram bot. Your data is confidential and is not "
+"shared with third parties."
+msgstr ""
+"Расмий Telegram ботимизга ёзинг. Маълумотларингиз махфий сақланади ва учинчи "
+"шахсларга берилмайди."
+
+msgid "Write to the bot"
+msgstr "Ботга ёзиш"
+
+msgid "opens in a new tab"
+msgstr "янги ойнада очилади"
+
 msgid "Translation not available"
 msgstr "Таржима мавжуд эмас"
 
@@ -50,8 +66,8 @@ msgstr "Йил"
 msgid "Apply"
 msgstr "Қўллаш"
 
-msgid "There are no documents in this language yet."
-msgstr "Бу тилда ҳозирча ҳужжатлар йўқ."
+msgid "Nothing was found. Try changing your query."
+msgstr "Ҳеч нарса топилмади. Сўровни ўзгартириб кўринг."
 
 msgid "Number"
 msgstr "Рақами"
@@ -68,11 +84,36 @@ msgstr "Юклаб олиш"
 msgid "Official source"
 msgstr "Расмий манба"
 
+msgid "Official website"
+msgstr "Расмий веб-сайт"
+
+msgid "Quick links"
+msgstr "Тезкор ҳаволалар"
+
+msgid "external site"
+msgstr "ташқи сайт"
+
 msgid "News"
 msgstr "Янгиликлар"
 
 msgid "All news"
 msgstr "Барча янгиликлар"
+
+msgid "Report corruption"
+msgstr "Коррупция ҳақида хабар беринг"
+
+msgid ""
+"If you have encountered corruption, let us know. Your data is confidential "
+"and is not shared with third parties."
+msgstr ""
+"Агар коррупция ҳолатига дуч келган бўлсангиз, бизга хабар беринг. "
+"Маълумотларингиз махфий сақланади ва учинчи шахсларга берилмайди."
+
+msgid "Telegram bot"
+msgstr "Telegram бот"
+
+msgid "Learn more"
+msgstr "Батафсил"
 
 msgid "Documents"
 msgstr "Ҳужжатлар"
@@ -86,8 +127,11 @@ msgstr "Навигация занжири"
 msgid "Home"
 msgstr "Бош саҳифа"
 
-msgid "Contacts"
-msgstr "Алоқа"
+msgid "This section is being prepared"
+msgstr "Бўлим тайёрланмоқда"
+
+msgid "Information will be published soon."
+msgstr "Маълумот тез орада эълон қилинади."
 
 msgid "Phone"
 msgstr "Телефон"
@@ -95,23 +139,17 @@ msgstr "Телефон"
 msgid "Hotline"
 msgstr "Ишонч телефони"
 
-msgid "Email"
-msgstr "Электрон почта"
-
 msgid "Official social media"
 msgstr "Расмий ижтимоий тармоқлар"
 
-msgid "opens in a new tab"
-msgstr "янги ойнада очилади"
-
-msgid "Sections"
-msgstr "Бўлимлар"
+msgid "Site map"
+msgstr "Сайт харитаси"
 
 msgid "When using site materials, a link to the source is required."
 msgstr "Сайт материалларидан фойдаланилганда манбага ҳавола кўрсатилиши шарт."
 
-msgid "Official website"
-msgstr "Расмий веб-сайт"
+msgid "Dark theme"
+msgstr "Қоронғи мавзу"
 
 msgid "Language"
 msgstr "Тил"
@@ -129,6 +167,9 @@ msgstr "Асосий меню"
 msgid "Open submenu: %(title)s"
 msgstr "Ички менюни очиш: %(title)s"
 
+msgid "Go to the website"
+msgstr "Сайтга ўтиш"
+
 msgid "Pages"
 msgstr "Саҳифалар"
 
@@ -138,11 +179,29 @@ msgstr "Олдинги"
 msgid "Next"
 msgstr "Кейинги"
 
+msgid "Upcoming events"
+msgstr "Яқинлашаётган тадбирлар"
+
+msgid "No upcoming events are planned yet."
+msgstr "Ҳозирча режалаштирилган тадбирлар йўқ."
+
+msgid "Past events"
+msgstr "Ўтган тадбирлар"
+
+msgid "Start"
+msgstr "Бошланиши"
+
+msgid "End"
+msgstr "Тугаши"
+
+msgid "Location"
+msgstr "Ўтказилиш жойи"
+
+msgid "Events calendar"
+msgstr "Тадбирлар тақвими"
+
 msgid "Categories"
 msgstr "Рукнлар"
-
-msgid "There are no publications in this language yet."
-msgstr "Бу тилда ҳозирча материаллар йўқ."
 
 msgid "More news"
 msgstr "Бошқа янгиликлар"
@@ -156,6 +215,9 @@ msgstr "Манзил"
 msgid "Fax"
 msgstr "Факс"
 
+msgid "Email"
+msgstr "Электрон почта"
+
 msgid "Working hours"
 msgstr "Иш тартиби"
 
@@ -168,11 +230,41 @@ msgstr "Харита"
 msgid "Open in maps"
 msgstr "Харитада очиш"
 
+msgid "Reception days"
+msgstr "Қабул кунлари"
+
+msgid "Biography"
+msgstr "Таржимаи ҳол"
+
 #, python-format
 msgid "Found %(counter)s result"
 msgid_plural "Found %(counter)s results"
 msgstr[0] "Топилган натижалар: %(counter)s"
 msgstr[1] "Топилган натижалар: %(counter)s"
 
-msgid "Nothing was found. Try changing your query."
-msgstr "Ҳеч нарса топилмади. Сўровни ўзгартириб кўринг."
+msgid "Status"
+msgstr "Ҳолати"
+
+msgid "Published"
+msgstr "Эълон қилинган"
+
+msgid "Deadline"
+msgstr "Қабул қилиш муддати"
+
+msgid "There are no announcements yet."
+msgstr "Ҳозирча эълонлар йўқ."
+
+msgid "All announcements"
+msgstr "Барча эълонлар"
+
+msgid "Accepting applications"
+msgstr "Аризалар қабул қилинмоқда"
+
+msgid "Applications closed"
+msgstr "Аризалар қабули якунланган"
+
+msgid "Results announced"
+msgstr "Натижалар эълон қилинган"
+
+msgid "Cancelled"
+msgstr "Бекор қилинган"

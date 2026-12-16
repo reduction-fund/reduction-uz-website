@@ -90,6 +90,20 @@ def ldate(value, with_time=False):
     return text
 
 
+@register.filter
+def lmonth(value):
+    """Месяц и год на активном языке: «dekabr 2026» (для календаря событий)."""
+    if not value:
+        return ""
+    if isinstance(value, datetime.datetime):
+        from django.utils import timezone
+
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+    months = MONTHS.get((translation.get_language() or "").lower(), MONTHS["en"])
+    return f"{months[value.month - 1]} {value.year}"
+
+
 def _site_root(request):
     site = Site.find_for_request(request) if request else None
     if site is None:
@@ -120,7 +134,20 @@ def main_menu(context):
             children = list(section.get_children().live().public().in_menu().specific())
             active = bool(current and (current.pk == section.pk or current.is_descendant_of(section)))
             items.append({"page": section, "children": children, "active": active})
-    return {"home": home, "items": items, "request": context.get("request")}
+    return {"home": home, "items": items, "request": context.get("request"), "page": current}
+
+
+@register.simple_tag(takes_context=True)
+def sitemap_sections(context):
+    """Разделы меню с подразделами — для карты сайта в подвале."""
+    home = locale_home(context)
+    if home is None:
+        return []
+    sections = []
+    for section in home.get_children().live().public().in_menu().specific():
+        children = list(section.get_children().live().public().in_menu().specific())
+        sections.append({"page": section, "children": children})
+    return sections
 
 
 @register.simple_tag(takes_context=True)
@@ -257,3 +284,37 @@ def news_jsonld(context, page):
     if site_settings.org_name:
         data["publisher"] = {"@type": "GovernmentOrganization", "name": site_settings.org_name}
     return jsonld({k: v for k, v in data.items() if v})
+
+
+@register.simple_tag
+def icon(name, css_class=""):
+    """Иконка из SVG-спрайта static/img/icons.svg (декоративная, скрыта от экранных дикторов)."""
+    from django.templatetags.static import static
+    from django.utils.html import format_html
+
+    classes = f"icon {css_class}".strip()
+    return format_html(
+        '<svg class="{}" aria-hidden="true" focusable="false"><use href="{}#{}"></use></svg>',
+        classes,
+        static("img/icons.svg"),
+        name,
+    )
+
+
+@register.simple_tag(takes_context=True)
+def link_attrs(context, page):
+    """Атрибуты ссылки на страницу: для «Ссылки на внешний сайт» — прямой адрес в новой вкладке."""
+    from django.utils.html import format_html
+
+    page = getattr(page, "specific", page)
+    if getattr(page, "is_external_link", False):
+        if page.open_in_new_tab:
+            return format_html('href="{}" target="_blank" rel="noopener"', page.link_url)
+        return format_html('href="{}"', page.link_url)
+    return format_html('href="{}"', page.get_url(context.get("request")) or "#")
+
+
+@register.filter
+def localized_page(page):
+    """Перевод страницы на активный язык (если опубликован), иначе сама страница."""
+    return getattr(page, "localized", page) if page else page

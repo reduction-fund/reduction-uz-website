@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags site_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title lead=page.intro %}
+<div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
+    {% include "includes/section_menu.html" %}
+    <div class="page-content">
+        <nav class="filter-chips" aria-label="{% translate 'Status' %}">
+            <a href="{% pageurl page %}"{% if not active_status %} aria-current="true"{% endif %}>{% translate "All" %}</a>
+            {% for value, label in statuses %}<a href="{% querystring status=value page=None %}"{% if active_status == value %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+        </nav>
+        {% if tenders.object_list %}
+        <ul class="tender-list">
+            {% for tender in tenders %}
+            <li class="tender-row">
+                <div class="tender-row__main">
+                    <a class="tender-row__title" href="{% pageurl tender %}">{{ tender.title }}</a>
+                    <p class="tender-row__meta">
+                        {% if tender.number %}<span>№ {{ tender.number }}</span>{% endif %}
+                        <span>{% translate "Published" %}: <time datetime="{{ tender.date|date:'Y-m-d' }}">{{ tender.date|ldate }}</time></span>
+                        {% if tender.deadline %}<span>{% translate "Deadline" %}: <time datetime="{{ tender.deadline|date:'c' }}">{{ tender.deadline|ldate:True }}</time></span>{% endif %}
+                    </p>
+                </div>
+                <span class="status status--{{ tender.status }}">{{ tender.get_status_display }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% include "includes/pagination.html" with page_obj=tenders %}
+        {% else %}
+        <p class="empty-state">{% translate "There are no announcements yet." %}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

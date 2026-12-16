@@ -1,12 +1,14 @@
 """Главная страница. Одна на каждую языковую версию сайта."""
 
 from django.db import models
+from django.db.models import Q
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Page
 from wagtail.search import index
 
-from core.blocks import INLINE_FEATURES, BodyBlock
+from core.blocks import INLINE_FEATURES, BodyBlock, QuickLinkBlock
+from pages.models import CONTENT_PAGE_TYPES
 
 
 class HomePage(Page):
@@ -23,7 +25,13 @@ class HomePage(Page):
         features=INLINE_FEATURES,
         help_text="Выводится заметной плашкой вверху главной страницы. Оставьте пустым, если объявления нет.",
     )
-    news_count = models.PositiveSmallIntegerField("Количество новостей на главной", default=6)
+    quick_links = StreamField(
+        [("link", QuickLinkBlock())],
+        blank=True,
+        verbose_name="Быстрые ссылки",
+        help_text="Плитки под главным блоком: услуги, обращения, контакты. Лучше всего 4–8 плиток.",
+    )
+    news_count = models.PositiveSmallIntegerField("Количество новостей на главной", default=7)
     documents_count = models.PositiveSmallIntegerField("Количество документов на главной", default=5)
     body = StreamField(
         BodyBlock(),
@@ -34,6 +42,7 @@ class HomePage(Page):
 
     content_panels = Page.content_panels + [
         MultiFieldPanel([FieldPanel("hero_title"), FieldPanel("hero_text")], heading="Главный блок"),
+        FieldPanel("quick_links"),
         FieldPanel("announcement"),
         MultiFieldPanel([FieldPanel("news_count"), FieldPanel("documents_count")], heading="Ленты"),
         FieldPanel("body"),
@@ -41,12 +50,7 @@ class HomePage(Page):
     search_fields = Page.search_fields + [index.SearchField("hero_text"), index.SearchField("body")]
 
     parent_page_types = ["wagtailcore.Page"]
-    subpage_types = [
-        "pages.StandardPage",
-        "pages.ContactPage",
-        "news.NewsIndexPage",
-        "site_documents.DocumentIndexPage",
-    ]
+    subpage_types = ["pages.SectionPage", *CONTENT_PAGE_TYPES]
 
     class Meta:
         verbose_name = "Главная страница"
@@ -54,6 +58,7 @@ class HomePage(Page):
     def get_context(self, request, *args, **kwargs):
         from documents.models import DocumentIndexPage, DocumentPage
         from news.models import NewsIndexPage, NewsPage
+        from pages.models import SectionPage
 
         context = super().get_context(request, *args, **kwargs)
         news = NewsPage.objects.live().public().filter(locale=self.locale).select_related("cover").order_by("-date")
@@ -63,14 +68,21 @@ class HomePage(Page):
             if featured is not None:
                 news = news.exclude(pk=featured.pk)
             context["latest_news"] = news[: max(self.news_count - 1, 0)]
-        context["news_index"] = NewsIndexPage.objects.live().public().descendant_of(self).first()
+        indexes = NewsIndexPage.objects.live().public().descendant_of(self)
+        context["news_index"] = indexes.filter(slug="news").first() or indexes.first()
+
+        document_indexes = DocumentIndexPage.objects.live().public().descendant_of(self)
+        home_sources = Q(pk__in=[])
+        for index_page in document_indexes.filter(show_on_home=True):
+            home_sources |= DocumentPage.objects.child_of_q(index_page)
         documents = (
             DocumentPage.objects.live()
             .public()
-            .filter(locale=self.locale)
+            .filter(home_sources)
             .select_related("category")
             .order_by("-doc_date", "-first_published_at")
         )
         context["latest_documents"] = documents[: self.documents_count] if self.documents_count else []
-        context["documents_index"] = DocumentIndexPage.objects.live().public().descendant_of(self).first()
+        documents_section = SectionPage.objects.live().public().child_of(self).filter(slug="documents").first()
+        context["documents_index"] = documents_section or document_indexes.first()
         return context

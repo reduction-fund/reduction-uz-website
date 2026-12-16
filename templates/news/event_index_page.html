@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags site_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title lead=page.intro %}
+<div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
+    {% include "includes/section_menu.html" %}
+    <div class="page-content">
+        <h2 class="section__title">{% translate "Upcoming events" %}</h2>
+        {% if upcoming_events %}
+        <ul class="event-list">{% for event in upcoming_events %}{% include "news/includes/event_row.html" %}{% endfor %}</ul>
+        {% else %}
+        <p class="empty-state">{% translate "No upcoming events are planned yet." %}</p>
+        {% endif %}
+        {% if past_events.object_list %}
+        <h2 class="section__title">{% translate "Past events" %}</h2>
+        <ul class="event-list event-list--past">{% for event in past_events %}{% include "news/includes/event_row.html" %}{% endfor %}</ul>
+        {% include "includes/pagination.html" with page_obj=past_events %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

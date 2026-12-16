@@ -127,3 +127,17 @@ jobs:
           done
           docker logs web | tail -20
           [ "$status" = "healthy" ]
+      - name: Smoke-тест Telegram-бота (без токена бот должен ждать, а по SIGTERM — штатно остановиться)
+        run: |
+          docker run -d --name bot --network ci -e POSTGRES_HOST=db -e POSTGRES_PASSWORD=ci \
+            -e DJANGO_SECRET_KEY="$(openssl rand -base64 48)" \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            --health-cmd true reduction-web:ci python manage.py runbot
+          for i in $(seq 1 20); do
+            docker logs bot 2>&1 | grep -q "Токен бота не задан" && break
+            sleep 2
+          done
+          docker stop -t 30 bot
+          docker logs bot 2>&1 | tail -5
+          docker logs bot 2>&1 | grep -q "Бот остановлен."
+          [ "$(docker inspect -f '{{.State.ExitCode}}' bot)" = "0" ]
