@@ -1,0 +1,97 @@
+"""Создание ролей сотрудников (групп Wagtail) с разграничением прав.
+
+Роли:
+  Авторы              — создают материалы и правят свои черновики, отправляют на проверку.
+  Переводчики         — правят любые страницы (языковые версии), без публикации.
+  Редакторы           — проверяют, правят и публикуют материалы.
+  Администраторы      — всё содержимое, рубрики, «Сведения о Фонде», медиатека.
+  Суперпользователь   — флаг is_superuser (управление пользователями и настройками).
+
+    python manage.py setup_roles
+"""
+
+from django.contrib.auth.models import Group, Permission
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from wagtail.models import (
+    Collection,
+    GroupApprovalTask,
+    GroupCollectionPermission,
+    GroupPagePermission,
+    Page,
+)
+
+PAGE_PERMS = {
+    "Авторы": ["add_page"],
+    "Переводчики": ["add_page", "change_page"],
+    "Редакторы": ["add_page", "change_page", "publish_page", "lock_page", "unlock_page"],
+    "Администраторы": ["add_page", "change_page", "publish_page", "bulk_delete_page", "lock_page", "unlock_page"],
+}
+
+MEDIA_PERMS = {
+    "Авторы": ["add_image", "choose_image", "add_document", "choose_document"],
+    "Переводчики": ["add_image", "choose_image", "add_document", "choose_document"],
+    "Редакторы": ["add_image", "change_image", "choose_image", "add_document", "change_document", "choose_document"],
+    "Администраторы": [
+        "add_image",
+        "change_image",
+        "delete_image",
+        "choose_image",
+        "add_document",
+        "change_document",
+        "delete_document",
+        "choose_document",
+        "add_collection",
+        "change_collection",
+    ],
+}
+
+MODEL_PERMS = {
+    "Редакторы": ["news.add_newscategory", "news.change_newscategory"],
+    "Администраторы": [
+        "news.add_newscategory",
+        "news.change_newscategory",
+        "news.delete_newscategory",
+        "site_documents.add_documentcategory",
+        "site_documents.change_documentcategory",
+        "site_documents.delete_documentcategory",
+        "core.change_sitesettings",
+    ],
+}
+
+
+class Command(BaseCommand):
+    help = "Создаёт группы ролей сотрудников и назначает им права."
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        root_page = Page.get_first_root_node()
+        root_collection = Collection.get_first_root_node()
+        access_admin = Permission.objects.get(content_type__app_label="wagtailadmin", codename="access_admin")
+
+        for name in PAGE_PERMS:
+            group, _ = Group.objects.get_or_create(name=name)
+            group.permissions.add(access_admin)
+            for codename in PAGE_PERMS[name]:
+                perm = Permission.objects.get(content_type__app_label="wagtailcore", codename=codename)
+                GroupPagePermission.objects.get_or_create(group=group, page=root_page, permission=perm)
+            for codename in MEDIA_PERMS[name]:
+                perm = Permission.objects.filter(codename=codename).first()
+                if perm is not None:
+                    GroupCollectionPermission.objects.get_or_create(
+                        group=group, collection=root_collection, permission=perm
+                    )
+            for full in MODEL_PERMS.get(name, []):
+                app_label, codename = full.split(".")
+                perm = Permission.objects.filter(content_type__app_label=app_label, codename=codename).first()
+                if perm is not None:
+                    group.permissions.add(perm)
+            self.stdout.write(f"  роль «{name}»: готова")
+
+        # Согласование публикаций: задача стандартного процесса Wagtail назначается редакторам.
+        editors = Group.objects.get(name="Редакторы")
+        admins = Group.objects.get(name="Администраторы")
+        for task in GroupApprovalTask.objects.all():
+            task.groups.add(editors, admins)
+
+        self.stdout.write(self.style.SUCCESS("Роли настроены."))

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags wagtailimages_tags site_tags %}
+{% block structured_data %}{% news_jsonld page %}{% endblock %}
+{% block content %}
+<article class="article">
+    <div class="page-header">
+        <div class="container container--narrow">
+            {% include "includes/breadcrumbs.html" %}
+            <h1 class="page-title">{{ page.title }}</h1>
+            <p class="article__meta">
+                <time datetime="{{ page.date|date:'c' }}">{{ page.date|ldate:True }}</time>
+                {% for cat in page.categories.all %}<span class="tag">{{ cat.name }}</span>{% endfor %}
+            </p>
+        </div>
+    </div>
+    <div class="container container--narrow">
+        {% if page.cover %}
+        <figure class="article__cover">{% picture page.cover format-{webp,jpeg} width-1200 %}</figure>
+        {% endif %}
+        <p class="article__lead">{{ page.intro }}</p>
+        <div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>
+    </div>
+</article>
+{% if related_news %}
+<section class="section section--muted" aria-labelledby="related-title">
+    <div class="container">
+        <h2 class="section__title" id="related-title">{% translate "More news" %}</h2>
+        <div class="news-grid">{% for item in related_news %}{% include "includes/news_card.html" with item=item large=False %}{% endfor %}</div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

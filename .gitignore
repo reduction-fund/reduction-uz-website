@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Инструменты
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django: локальные данные, загруженные файлы, собранная статика
+*.sqlite3
+media/
+staticfiles/
+*.log
+
+# Секреты и локальные настройки (шаблон — .env.example)
+.env
+.env.*
+!.env.example
+
+# Резервные копии и архив старого сайта: никогда не храним в Git
+backups/
+legacy/
+*.dump
+*.sql
+*.sql.gz
+*.zip
+*.tar.gz
+
+# Сертификаты и ключи
+*.pem
+*.key
+*.crt
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Файлы переводов .mo НЕ игнорируются: они нужны для сборки образа без gettext.

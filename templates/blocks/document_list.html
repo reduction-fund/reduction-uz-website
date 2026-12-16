@@ -1,0 +1,15 @@
+{% load i18n %}
+<section class="block-documents">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    <ul class="file-list">
+        {% for item in value.documents %}
+        <li class="file-list__item">
+            <a href="{{ item.document.url }}" class="file-link">
+                <span class="file-link__ext" aria-hidden="true">{{ item.document.file_extension|upper }}</span>
+                <span class="file-link__title">{% firstof item.title item.document.title %}</span>
+                <span class="file-link__meta">{{ item.document.file_extension|upper }}{% if item.document.file_size %}, {{ item.document.file_size|filesizeformat }}{% endif %}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>

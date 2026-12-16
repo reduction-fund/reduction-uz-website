@@ -1,0 +1,14 @@
+{% load wagtailcore_tags %}
+<section class="block-cards">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    <ul class="card-grid">
+        {% for card in value.cards %}
+        <li class="link-card">
+            {% if card.page %}<a href="{% pageurl card.page %}" class="link-card__link">{% elif card.url %}<a href="{{ card.url }}" class="link-card__link" rel="noopener">{% else %}<div class="link-card__link">{% endif %}
+                <span class="link-card__title">{{ card.title }}</span>
+                {% if card.description %}<span class="link-card__text">{{ card.description }}</span>{% endif %}
+            {% if card.page or card.url %}</a>{% else %}</div>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>

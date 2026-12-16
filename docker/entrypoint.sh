@@ -1,0 +1,31 @@
+#!/bin/sh
+# Ожидание базы данных и (по желанию) применение миграций перед запуском.
+set -eu
+
+python - <<'PY'
+import os, sys, time
+import psycopg
+
+params = dict(
+    host=os.environ.get("POSTGRES_HOST", "db"),
+    port=os.environ.get("POSTGRES_PORT", "5432"),
+    dbname=os.environ.get("POSTGRES_DB", "reduction"),
+    user=os.environ.get("POSTGRES_USER", "reduction"),
+    password=os.environ.get("POSTGRES_PASSWORD", ""),
+    connect_timeout=3,
+)
+for attempt in range(60):
+    try:
+        psycopg.connect(**params).close()
+        break
+    except psycopg.OperationalError:
+        time.sleep(2)
+else:
+    sys.exit("PostgreSQL недоступен")
+PY
+
+if [ "${DJANGO_MIGRATE:-0}" = "1" ]; then
+    python manage.py migrate --noinput
+fi
+
+exec "$@"

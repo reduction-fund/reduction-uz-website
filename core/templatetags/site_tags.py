@@ -1,0 +1,259 @@
+"""Шаблонные теги: меню, хлебные крошки, переключатель языков, даты."""
+
+import datetime
+
+from django import template
+from django.conf import settings
+from django.urls import reverse, translate_url
+from django.utils import translation
+from wagtail.models import Locale, Page, Site
+
+from core.languages import LANGUAGE_META
+
+register = template.Library()
+
+MONTHS = {
+    "uz-latn": [
+        "yanvar",
+        "fevral",
+        "mart",
+        "aprel",
+        "may",
+        "iyun",
+        "iyul",
+        "avgust",
+        "sentabr",
+        "oktabr",
+        "noyabr",
+        "dekabr",
+    ],
+    "uz-cyrl": [
+        "январ",
+        "феврал",
+        "март",
+        "апрел",
+        "май",
+        "июн",
+        "июл",
+        "август",
+        "сентябр",
+        "октябр",
+        "ноябр",
+        "декабр",
+    ],
+    "ru": [
+        "января",
+        "февраля",
+        "марта",
+        "апреля",
+        "мая",
+        "июня",
+        "июля",
+        "августа",
+        "сентября",
+        "октября",
+        "ноября",
+        "декабря",
+    ],
+    "en": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ],
+}
+
+
+@register.filter
+def ldate(value, with_time=False):
+    """Дата с названием месяца на активном языке: «16 dekabr 2026»."""
+    if not value:
+        return ""
+    if isinstance(value, datetime.datetime):
+        from django.utils import timezone
+
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+    lang = (translation.get_language() or "").lower()
+    months = MONTHS.get(lang, MONTHS["en"])
+    text = f"{value.day} {months[value.month - 1]} {value.year}"
+    if with_time and isinstance(value, datetime.datetime):
+        text += f", {value:%H:%M}"
+    return text
+
+
+def _site_root(request):
+    site = Site.find_for_request(request) if request else None
+    if site is None:
+        site = Site.objects.filter(is_default_site=True).select_related("root_page").first()
+    return site.root_page if site else None
+
+
+@register.simple_tag(takes_context=True)
+def locale_home(context):
+    """Главная страница на активном языке (или None)."""
+    root = _site_root(context.get("request"))
+    home = None
+    if root is not None:
+        home = root.specific.get_translation_or_none(Locale.get_active())
+        if home is not None and not home.live:
+            home = None
+    return home
+
+
+@register.inclusion_tag("includes/main_menu.html", takes_context=True)
+def main_menu(context):
+    home = locale_home(context)
+    current = context.get("page")
+    items = []
+    if home is not None:
+        sections = home.get_children().live().public().in_menu().specific()
+        for section in sections:
+            children = list(section.get_children().live().public().in_menu().specific())
+            active = bool(current and (current.pk == section.pk or current.is_descendant_of(section)))
+            items.append({"page": section, "children": children, "active": active})
+    return {"home": home, "items": items, "request": context.get("request")}
+
+
+@register.simple_tag(takes_context=True)
+def breadcrumbs(context):
+    page = context.get("page")
+    if page is None or not hasattr(page, "get_ancestors"):
+        return []
+    # depth 1 — корень дерева, depth 2 — главная страница языковой версии
+    return list(page.get_ancestors().filter(depth__gt=2).live().specific())
+
+
+def _page_language_links(request, page):
+    translations = {
+        p.locale.language_code: p
+        for p in page.get_translations(inclusive=True).live().public().select_related("locale")
+    }
+    links = []
+    for code, _label in settings.LANGUAGES:
+        target = translations.get(code)
+        if target is not None:
+            url = target.get_url(request)
+            full_url = target.get_full_url(request)
+        else:
+            with translation.override(code):
+                url = reverse("translation_missing", args=[page.pk])
+            full_url = ""
+        links.append((code, url, target is not None, full_url))
+    return links
+
+
+@register.simple_tag(takes_context=True)
+def language_links(context):
+    """Ссылки на все языковые версии текущей страницы.
+
+    Если перевода нет, ссылка ведёт на страницу-уведомление, а не на текст
+    с другого языка.
+    """
+    request = context.get("request")
+    page = context.get("page")
+    current = (translation.get_language() or "").lower()
+    if isinstance(page, Page) and page.pk:
+        raw = _page_language_links(request, page)
+    else:
+        path = request.get_full_path() if request else "/"
+        raw = [(code, translate_url(path, code), True, "") for code, _label in settings.LANGUAGES]
+    links = []
+    for code, url, available, full_url in raw:
+        meta = LANGUAGE_META[code]
+        links.append(
+            {
+                "code": code,
+                "label": meta["name_local"],
+                "short": meta["short"],
+                "hreflang": meta["hreflang"],
+                "url": url,
+                "full_url": full_url,
+                "available": available,
+                "active": code == current,
+            }
+        )
+    return links
+
+
+@register.simple_tag(takes_context=True)
+def absolute_url(context, url):
+    request = context.get("request")
+    if not url:
+        return ""
+    if url.startswith("http"):
+        return url
+    if request is not None:
+        return request.build_absolute_uri(url)
+    return url
+
+
+@register.simple_tag
+def jsonld(data):
+    """Структурированные данные Schema.org (JSON-LD), безопасно экранированные."""
+    import json
+
+    from django.utils.safestring import mark_safe
+
+    payload = json.dumps(data, ensure_ascii=False)
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    # Безопасно: JSON сериализован, символы < > & экранированы как \uXXXX,
+    # поэтому выйти за пределы <script> невозможно.
+    return mark_safe(f'<script type="application/ld+json">{payload}</script>')  # noqa: S308  # nosec B308 B703
+
+
+@register.simple_tag(takes_context=True)
+def org_jsonld(context):
+    request = context.get("request")
+    from core.models import SiteSettings
+
+    site_settings = SiteSettings.load(request_or_site=request)
+    data = {
+        "@context": "https://schema.org",
+        "@type": "GovernmentOrganization",
+        "url": request.build_absolute_uri("/") if request else "",
+    }
+    if site_settings.org_name:
+        data["name"] = site_settings.org_name
+    if site_settings.email:
+        data["email"] = site_settings.email
+    if site_settings.phone:
+        data["telephone"] = site_settings.phone
+    if site_settings.address:
+        data["address"] = site_settings.address
+    same_as = [item["url"] for item in site_settings.social_links]
+    if same_as:
+        data["sameAs"] = same_as
+    return jsonld(data)
+
+
+@register.simple_tag(takes_context=True)
+def news_jsonld(context, page):
+    from core.models import SiteSettings
+
+    request = context.get("request")
+    data = {
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "headline": page.title,
+        "datePublished": page.date.isoformat() if page.date else None,
+        "dateModified": page.last_published_at.isoformat() if page.last_published_at else None,
+        "inLanguage": LANGUAGE_META.get(page.locale.language_code, {}).get("hreflang"),
+        "mainEntityOfPage": page.get_full_url(request),
+        "description": page.intro,
+    }
+    if page.cover:
+        rendition = page.cover.get_rendition("fill-1200x630|format-jpeg")
+        data["image"] = [request.build_absolute_uri(rendition.url) if request else rendition.url]
+    site_settings = SiteSettings.load(request_or_site=request)
+    if site_settings.org_name:
+        data["publisher"] = {"@type": "GovernmentOrganization", "name": site_settings.org_name}
+    return jsonld({k: v for k, v in data.items() if v})

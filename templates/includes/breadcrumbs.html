@@ -1,0 +1,8 @@
+{% load i18n wagtailcore_tags site_tags %}{% breadcrumbs as crumbs %}{% locale_home as home %}
+<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+    <ol>
+        {% if home %}<li><a href="{% pageurl home %}">{% translate "Home" %}</a></li>{% endif %}
+        {% for crumb in crumbs %}<li><a href="{% pageurl crumb %}">{{ crumb.title }}</a></li>{% endfor %}
+        {% if page and page.depth > 2 %}<li><span aria-current="page">{{ page.title }}</span></li>{% elif current_title %}<li><span aria-current="page">{{ current_title }}</span></li>{% endif %}
+    </ol>
+</nav>

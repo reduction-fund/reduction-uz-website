@@ -1,0 +1,10 @@
+{% load wagtailcore_tags %}
+<section class="block-accordion">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    {% for item in value.items %}
+    <details class="accordion-item">
+        <summary>{{ item.title }}</summary>
+        <div class="rich-text">{{ item.body|richtext }}</div>
+    </details>
+    {% endfor %}
+</section>

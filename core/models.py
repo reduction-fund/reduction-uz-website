@@ -1,0 +1,183 @@
+"""Общие модели: настройки сайта и вспомогательные классы для переводов."""
+
+from urllib.parse import urlparse
+
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils.translation import get_language
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
+from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+
+from .languages import LANGUAGE_META, field_suffix
+
+LANG_LABELS = {code: meta["name_local"] for code, meta in LANGUAGE_META.items()}
+
+
+def translated_value(obj, base: str, lang: str | None = None) -> str:
+    """Значение поля ``<base>_<язык>`` для активного языка.
+
+    Подстановки текста с другого языка нет: если перевода нет, вернётся
+    пустая строка, и шаблон решает, что показать.
+    """
+    lang = (lang or get_language() or "").lower()
+    if lang not in LANGUAGE_META:
+        return ""
+    return getattr(obj, f"{base}_{field_suffix(lang)}", "") or ""
+
+
+class MultilingualNameMixin(models.Model):
+    """Название на четырёх языках для справочников (категории и т.п.)."""
+
+    name_uz_latn = models.CharField("Название (Oʻzbekcha)", max_length=150)
+    name_uz_cyrl = models.CharField("Название (Ўзбекча)", max_length=150, blank=True)
+    name_ru = models.CharField("Название (Русский)", max_length=150, blank=True)
+    name_en = models.CharField("Название (English)", max_length=150, blank=True)
+
+    name_panels = [
+        FieldPanel("name_uz_latn"),
+        FieldPanel("name_uz_cyrl"),
+        FieldPanel("name_ru"),
+        FieldPanel("name_en"),
+    ]
+
+    class Meta:
+        abstract = True
+
+    def __str__(self) -> str:
+        return self.name_uz_latn
+
+    @property
+    def name(self) -> str:
+        return translated_value(self, "name") or self.name_uz_latn
+
+
+def validate_map_embed_url(value: str) -> None:
+    from django.conf import settings
+
+    parsed = urlparse(value)
+    allowed = {urlparse(src).netloc for src in settings.CSP_FRAME_SOURCES}
+    if parsed.scheme != "https" or parsed.netloc not in allowed:
+        raise ValidationError("Допускается только https-ссылка на карту Яндекс или Google (виджет для встраивания).")
+
+
+@register_setting(icon="site")
+class SiteSettings(BaseGenericSetting):
+    """Сведения о Фонде, которые выводятся в шапке, подвале и на странице контактов.
+
+    Все поля пустые по умолчанию: контакты и наименования вносит ответственный
+    сотрудник по официальным данным Фонда.
+    """
+
+    # Наименование Фонда
+    org_name_uz_latn = models.CharField("Полное наименование", max_length=255, blank=True)
+    org_name_uz_cyrl = models.CharField("Полное наименование", max_length=255, blank=True)
+    org_name_ru = models.CharField("Полное наименование", max_length=255, blank=True)
+    org_name_en = models.CharField("Полное наименование", max_length=255, blank=True)
+
+    org_short_name_uz_latn = models.CharField("Краткое наименование", max_length=120, blank=True)
+    org_short_name_uz_cyrl = models.CharField("Краткое наименование", max_length=120, blank=True)
+    org_short_name_ru = models.CharField("Краткое наименование", max_length=120, blank=True)
+    org_short_name_en = models.CharField("Краткое наименование", max_length=120, blank=True)
+
+    address_uz_latn = models.TextField("Адрес", blank=True)
+    address_uz_cyrl = models.TextField("Адрес", blank=True)
+    address_ru = models.TextField("Адрес", blank=True)
+    address_en = models.TextField("Адрес", blank=True)
+
+    working_hours_uz_latn = models.TextField("График работы", blank=True)
+    working_hours_uz_cyrl = models.TextField("График работы", blank=True)
+    working_hours_ru = models.TextField("График работы", blank=True)
+    working_hours_en = models.TextField("График работы", blank=True)
+
+    # Контакты (общие для всех языков)
+    phone = models.CharField("Телефон", max_length=50, blank=True)
+    trust_phone = models.CharField("Телефон доверия", max_length=50, blank=True)
+    fax = models.CharField("Факс", max_length=50, blank=True)
+    email = models.EmailField("Электронная почта", blank=True)
+    map_embed_url = models.URLField(
+        "Карта (ссылка для встраивания)",
+        blank=True,
+        validators=[validate_map_embed_url],
+        help_text="Например, https://yandex.uz/map-widget/v1/?... — из кнопки «Поделиться → Виджет».",
+    )
+    map_link = models.URLField("Ссылка на карту", blank=True)
+
+    # Официальные социальные сети
+    telegram_url = models.URLField("Telegram", blank=True)
+    instagram_url = models.URLField("Instagram", blank=True)
+    facebook_url = models.URLField("Facebook", blank=True)
+    youtube_url = models.URLField("YouTube", blank=True)
+    x_url = models.URLField("X (Twitter)", blank=True)
+
+    def _lang_panels(code: str):  # noqa: N805 — вызывается при определении класса
+        suffix = field_suffix(code)
+        return ObjectList(
+            [
+                FieldPanel(f"org_name_{suffix}"),
+                FieldPanel(f"org_short_name_{suffix}"),
+                FieldPanel(f"address_{suffix}"),
+                FieldPanel(f"working_hours_{suffix}"),
+            ],
+            heading=LANG_LABELS[code],
+        )
+
+    edit_handler = TabbedInterface(
+        [
+            _lang_panels("uz-latn"),
+            _lang_panels("uz-cyrl"),
+            _lang_panels("ru"),
+            _lang_panels("en"),
+            ObjectList(
+                [
+                    MultiFieldPanel(
+                        [FieldPanel("phone"), FieldPanel("trust_phone"), FieldPanel("fax"), FieldPanel("email")],
+                        heading="Связь",
+                    ),
+                    MultiFieldPanel([FieldPanel("map_embed_url"), FieldPanel("map_link")], heading="Карта"),
+                ],
+                heading="Контакты",
+            ),
+            ObjectList(
+                [
+                    FieldPanel("telegram_url"),
+                    FieldPanel("instagram_url"),
+                    FieldPanel("facebook_url"),
+                    FieldPanel("youtube_url"),
+                    FieldPanel("x_url"),
+                ],
+                heading="Соцсети",
+            ),
+        ]
+    )
+    del _lang_panels
+
+    class Meta:
+        verbose_name = "Сведения о Фонде"
+
+    # Значения для активного языка
+    @property
+    def org_name(self) -> str:
+        return translated_value(self, "org_name")
+
+    @property
+    def org_short_name(self) -> str:
+        return translated_value(self, "org_short_name")
+
+    @property
+    def address(self) -> str:
+        return translated_value(self, "address")
+
+    @property
+    def working_hours(self) -> str:
+        return translated_value(self, "working_hours")
+
+    @property
+    def social_links(self) -> list[dict]:
+        items = [
+            ("telegram", "Telegram", self.telegram_url),
+            ("instagram", "Instagram", self.instagram_url),
+            ("facebook", "Facebook", self.facebook_url),
+            ("youtube", "YouTube", self.youtube_url),
+            ("x", "X", self.x_url),
+        ]
+        return [{"key": key, "label": label, "url": url} for key, label, url in items if url]

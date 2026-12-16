@@ -1,0 +1,107 @@
+# Production-развёртывание reduction.uz на одном VPS.
+# Запуск: см. docs/DEPLOYMENT.md. Все секреты — в файле .env (не хранится в Git).
+
+name: reduction
+
+x-app: &app
+  build: .
+  image: reduction-web:latest
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.production
+    POSTGRES_HOST: db
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  volumes:
+    - media:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+  networks: [backend]
+
+services:
+  db:
+    image: postgres:18-trixie
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8 --data-checksums"
+    volumes:
+      # Начиная с образов PostgreSQL 18 том монтируется в /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 256m
+    security_opt:
+      - no-new-privileges:true
+    networks: [backend]
+    # Порт наружу не публикуется: база доступна только контейнерам приложения.
+
+  web:
+    <<: *app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      POSTGRES_HOST: db
+      DJANGO_MIGRATE: "1"
+    networks: [backend, frontend]
+
+  # Публикация материалов, запланированных на определённое время.
+  scheduler:
+    <<: *app
+    command: ["sh", "-c", "while true; do python manage.py publish_scheduled; sleep 60; done"]
+    healthcheck:
+      disable: true
+    # Запуск после web: миграции к этому моменту уже применены.
+    depends_on:
+      web:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    # Перечитывание конфигурации раз в 6 часов подхватывает продлённые сертификаты.
+    command: ["/bin/sh", "-c", "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g 'daemon off;'"]
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/reduction.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/snippets:/etc/nginx/snippets:ro
+      - media:/srv/media:ro
+      - certbot-www:/var/www/certbot:ro
+      - certbot-certs:/etc/letsencrypt:ro
+    security_opt:
+      - no-new-privileges:true
+    networks: [frontend]
+
+  # Автоматическое продление сертификатов Let's Encrypt (проверка дважды в сутки).
+  certbot:
+    image: certbot/certbot:v5.2.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    volumes:
+      - certbot-www:/var/www/certbot
+      - certbot-certs:/etc/letsencrypt
+    networks: [frontend]
+
+volumes:
+  pgdata:
+  media:
+  certbot-www:
+  certbot-certs:
+
+networks:
+  backend:
+    internal: true
+  frontend:

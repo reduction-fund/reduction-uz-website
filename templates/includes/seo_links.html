@@ -1,0 +1,14 @@
+{% load wagtailcore_tags wagtailimages_tags site_tags %}{% if page and page.pk %}{% language_links as langs %}
+    <link rel="canonical" href="{{ page.full_url }}">
+    {% for lang in langs %}{% if lang.full_url %}
+    <link rel="alternate" hreflang="{{ lang.hreflang }}" href="{{ lang.full_url }}">{% if forloop.first %}
+    <link rel="alternate" hreflang="x-default" href="{{ lang.full_url }}">{% endif %}{% endif %}{% endfor %}
+    <meta property="og:type" content="{% firstof page.og_type "website" %}">
+    <meta property="og:title" content="{% firstof page.seo_title page.title %}">
+    <meta property="og:url" content="{{ page.full_url }}">
+    <meta property="og:locale" content="{{ current_lang_meta.og_locale }}">
+    {% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}">{% elif page.intro %}<meta property="og:description" content="{{ page.intro|truncatechars:200 }}">{% endif %}
+    {% if page.cover %}{% image page.cover fill-1200x630 format-jpeg as og_img %}<meta property="og:image" content="{% absolute_url og_img.url %}">
+    <meta name="twitter:card" content="summary_large_image">{% else %}
+    <meta name="twitter:card" content="summary">{% endif %}
+{% endif %}

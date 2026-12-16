@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block title %}{% translate "Search" %}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+{% translate "Search" as search_title %}
+{% include "includes/page_header.html" with title=search_title current_title=search_title %}
+<div class="container container--narrow">
+    <form class="search-form search-form--page" role="search" action="{% url 'search' %}" method="get">
+        <label class="visually-hidden" for="page-search">{% translate "Search the site" %}</label>
+        <input id="page-search" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="{% translate 'Search the site' %}">
+        <button type="submit">{% translate "Search" %}</button>
+    </form>
+    {% if query %}
+        {% if results.object_list %}
+        <p class="muted">{% blocktranslate count counter=results.paginator.count %}Found {{ counter }} result{% plural %}Found {{ counter }} results{% endblocktranslate %}</p>
+        <ol class="search-results">
+            {% for result in results %}
+            <li>
+                <a href="{% pageurl result %}">{{ result.title }}</a>
+                {% if result.search_description %}<p>{{ result.search_description }}</p>{% elif result.intro %}<p>{{ result.intro|truncatechars:220 }}</p>{% elif result.summary %}<p>{{ result.summary|truncatechars:220 }}</p>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+        {% include "includes/pagination.html" with page_obj=results %}
+        {% else %}
+        <p class="empty-state">{% translate "Nothing was found. Try changing your query." %}</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

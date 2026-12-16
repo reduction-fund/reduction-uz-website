@@ -1,0 +1,178 @@
+# Переводы интерфейса сайта reduction.uz
+msgid ""
+msgstr ""
+"Project-Id-Version: reduction.uz\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 15:41+0500\n"
+"Last-Translator: reduction.uz\n"
+"Language-Team: uz-Cyrl\n"
+"Language: uz-Cyrl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Search"
+msgstr "Қидирув"
+
+msgid "Page not found"
+msgstr "Саҳифа топилмади"
+
+msgid "The page may have been moved or deleted. Use the menu or search."
+msgstr ""
+"Саҳифа кўчирилган ёки ўчирилган бўлиши мумкин. Меню ёки қидирувдан "
+"фойдаланинг."
+
+msgid "Search the site"
+msgstr "Сайтдан қидириш"
+
+msgid "Skip to main content"
+msgstr "Асосий мазмунга ўтиш"
+
+msgid "Translation not available"
+msgstr "Таржима мавжуд эмас"
+
+msgid "This material has not yet been published in the selected language."
+msgstr "Ушбу материал танланган тилда ҳали эълон қилинмаган."
+
+msgid "It is available in:"
+msgstr "Материал қуйидаги тилларда мавжуд:"
+
+msgid "Document type"
+msgstr "Ҳужжат тури"
+
+msgid "All"
+msgstr "Барчаси"
+
+msgid "Year"
+msgstr "Йил"
+
+msgid "Apply"
+msgstr "Қўллаш"
+
+msgid "There are no documents in this language yet."
+msgstr "Бу тилда ҳозирча ҳужжатлар йўқ."
+
+msgid "Number"
+msgstr "Рақами"
+
+msgid "Date"
+msgstr "Сана"
+
+msgid "Issued by"
+msgstr "Қабул қилган орган"
+
+msgid "Download"
+msgstr "Юклаб олиш"
+
+msgid "Official source"
+msgstr "Расмий манба"
+
+msgid "News"
+msgstr "Янгиликлар"
+
+msgid "All news"
+msgstr "Барча янгиликлар"
+
+msgid "Documents"
+msgstr "Ҳужжатлар"
+
+msgid "All documents"
+msgstr "Барча ҳужжатлар"
+
+msgid "Breadcrumbs"
+msgstr "Навигация занжири"
+
+msgid "Home"
+msgstr "Бош саҳифа"
+
+msgid "Contacts"
+msgstr "Алоқа"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Hotline"
+msgstr "Ишонч телефони"
+
+msgid "Email"
+msgstr "Электрон почта"
+
+msgid "Official social media"
+msgstr "Расмий ижтимоий тармоқлар"
+
+msgid "opens in a new tab"
+msgstr "янги ойнада очилади"
+
+msgid "Sections"
+msgstr "Бўлимлар"
+
+msgid "When using site materials, a link to the source is required."
+msgstr "Сайт материалларидан фойдаланилганда манбага ҳавола кўрсатилиши шарт."
+
+msgid "Official website"
+msgstr "Расмий веб-сайт"
+
+msgid "Language"
+msgstr "Тил"
+
+msgid "Not yet translated"
+msgstr "Ҳали таржима қилинмаган"
+
+msgid "Menu"
+msgstr "Меню"
+
+msgid "Main menu"
+msgstr "Асосий меню"
+
+#, python-format
+msgid "Open submenu: %(title)s"
+msgstr "Ички менюни очиш: %(title)s"
+
+msgid "Pages"
+msgstr "Саҳифалар"
+
+msgid "Previous"
+msgstr "Олдинги"
+
+msgid "Next"
+msgstr "Кейинги"
+
+msgid "Categories"
+msgstr "Рукнлар"
+
+msgid "There are no publications in this language yet."
+msgstr "Бу тилда ҳозирча материаллар йўқ."
+
+msgid "More news"
+msgstr "Бошқа янгиликлар"
+
+msgid "Contact details"
+msgstr "Алоқа маълумотлари"
+
+msgid "Address"
+msgstr "Манзил"
+
+msgid "Fax"
+msgstr "Факс"
+
+msgid "Working hours"
+msgstr "Иш тартиби"
+
+msgid "Contact details will be published soon."
+msgstr "Алоқа маълумотлари тез орада эълон қилинади."
+
+msgid "Map"
+msgstr "Харита"
+
+msgid "Open in maps"
+msgstr "Харитада очиш"
+
+#, python-format
+msgid "Found %(counter)s result"
+msgid_plural "Found %(counter)s results"
+msgstr[0] "Топилган натижалар: %(counter)s"
+msgstr[1] "Топилган натижалар: %(counter)s"
+
+msgid "Nothing was found. Try changing your query."
+msgstr "Ҳеч нарса топилмади. Сўровни ўзгартириб кўринг."

@@ -1,0 +1,28 @@
+[project]
+name = "reduction-uz"
+version = "0.1.0"
+description = "Официальный информационный портал Kambagʻallikni qisqartirish davlat maqsadli jamgʻarmasi (reduction.uz)"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning:wagtail_2fa.*", "ignore:No directory at:UserWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["*/migrations/*", ".venv", "staticfiles", "media"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "N"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S106", "S105"]
+"config/settings/*" = ["F405"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests", "staticfiles", "media"]

@@ -1,0 +1,26 @@
+{% load static i18n wagtailcore_tags site_tags %}<!DOCTYPE html>
+{% with site=settings.core.SiteSettings %}
+<html lang="{{ html_lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title_full %}{% block title %}{% if page %}{% firstof page.seo_title page.title %}{% else %}{% firstof seo_title "" %}{% endif %}{% endblock %}{% if site.org_name %} — {% firstof site.org_short_name site.org_name %}{% endif %}{% endblock %}</title>
+    {% block meta_description %}{% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% elif page.intro %}<meta name="description" content="{{ page.intro|truncatechars:200 }}">{% endif %}{% endblock %}
+    {% block robots %}{% endblock %}
+    {% include "includes/seo_links.html" %}
+    <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <script src="{% static 'js/site.js' %}" defer></script>
+    {% block structured_data %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">{% translate "Skip to main content" %}</a>
+    {% include "includes/header.html" %}
+    <main id="main" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+    {% include "includes/footer.html" %}
+</body>
+</html>
+{% endwith %}

@@ -1,0 +1,12 @@
+{% load wagtailcore_tags wagtailimages_tags site_tags %}
+<article class="news-card{% if large %} news-card--large{% endif %}">
+    <div class="news-card__media">
+        {% if item.cover %}{% if large %}{% picture item.cover format-{webp,jpeg} fill-960x540 loading="lazy" %}{% else %}{% picture item.cover format-{webp,jpeg} fill-480x270 loading="lazy" %}{% endif %}
+        {% else %}<div class="news-card__placeholder" aria-hidden="true"></div>{% endif %}
+    </div>
+    <div class="news-card__body">
+        <time class="news-card__date" datetime="{{ item.date|date:'c' }}">{{ item.date|ldate }}</time>
+        <h3 class="news-card__title"><a href="{% pageurl item %}">{{ item.title }}</a></h3>
+        {% if large and item.intro %}<p class="news-card__intro">{{ item.intro }}</p>{% endif %}
+    </div>
+</article>

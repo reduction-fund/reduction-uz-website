@@ -1,0 +1,12 @@
+{% load i18n wagtailcore_tags site_tags %}
+<li class="doc-row">
+    <div class="doc-row__main">
+        <a class="doc-row__title" href="{% pageurl doc %}">{{ doc.title }}</a>
+        <p class="doc-row__meta">
+            {% if doc.category %}<span>{{ doc.category.name }}</span>{% endif %}
+            {% if doc.number %}<span>№ {{ doc.number }}</span>{% endif %}
+            {% if doc.doc_date %}<time datetime="{{ doc.doc_date|date:'Y-m-d' }}">{{ doc.doc_date|ldate }}</time>{% endif %}
+        </p>
+    </div>
+    {% if doc.file %}<a class="doc-row__download" href="{{ doc.file.url }}">{% translate "Download" %} <span class="file-badge">{{ doc.file.file_extension|upper }}</span></a>{% endif %}
+</li>

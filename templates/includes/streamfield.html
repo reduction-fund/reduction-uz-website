@@ -1,0 +1,3 @@
+{% load wagtailcore_tags %}{% for block in blocks %}{% if block.block_type == "paragraph" %}
+<div class="rich-text">{{ block.value|richtext }}</div>{% else %}
+{% include_block block %}{% endif %}{% endfor %}

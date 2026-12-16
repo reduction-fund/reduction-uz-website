@@ -1,0 +1,42 @@
+{% load i18n wagtailcore_tags site_tags %}{% locale_home as home %}
+<footer class="site-footer">
+    <div class="container site-footer__grid">
+        <section class="site-footer__col">
+            <h2 class="site-footer__title">{% firstof site.org_name "reduction.uz" %}</h2>
+            {% if site.address %}<p class="site-footer__address">{{ site.address|linebreaksbr }}</p>{% endif %}
+            {% if site.working_hours %}<p>{{ site.working_hours|linebreaksbr }}</p>{% endif %}
+        </section>
+        {% if site.phone or site.trust_phone or site.email or site.social_links %}
+        <section class="site-footer__col">
+            <h2 class="site-footer__title">{% translate "Contacts" %}</h2>
+            <ul class="plain-list">
+                {% if site.phone %}<li>{% translate "Phone" %}: <a href="tel:{{ site.phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.phone }}</a></li>{% endif %}
+                {% if site.trust_phone %}<li>{% translate "Hotline" %}: <a href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.trust_phone }}</a></li>{% endif %}
+                {% if site.email %}<li>{% translate "Email" %}: <a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+            </ul>
+            {% if site.social_links %}
+            <ul class="social-links" aria-label="{% translate 'Official social media' %}">
+                {% for link in site.social_links %}
+                <li><a href="{{ link.url }}" rel="noopener" target="_blank">{{ link.label }}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+        {% endif %}
+        {% if home %}
+        <section class="site-footer__col">
+            <h2 class="site-footer__title">{% translate "Sections" %}</h2>
+            <ul class="plain-list">
+                {% for section in home.get_children.live.public.in_menu %}
+                <li><a href="{% pageurl section %}">{{ section.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </div>
+    <div class="site-footer__bottom">
+        <div class="container">
+            <p>© {% now "Y" %} {% firstof site.org_name "reduction.uz" %}. {% translate "When using site materials, a link to the source is required." %}</p>
+        </div>
+    </div>
+</footer>

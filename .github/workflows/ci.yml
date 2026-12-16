@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  lint:
+    name: Линтеры и аудит безопасности
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/lock.txt -r requirements/dev.txt
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check --diff .
+      - name: Bandit
+        run: bandit -c pyproject.toml -r . -q
+      - name: ShellCheck
+        run: shellcheck deploy/scripts/*.sh docker/entrypoint.sh
+      - name: Уязвимости зависимостей (pip-audit)
+        run: pip-audit -r requirements/lock.txt --strict
+
+  test:
+    name: Тесты (PostgreSQL 18)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18-trixie
+        env:
+          POSTGRES_DB: reduction
+          POSTGRES_USER: reduction
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reduction -d reduction"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_DB: reduction
+      POSTGRES_USER: reduction
+      POSTGRES_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends gettext
+      - run: pip install -r requirements/lock.txt -r requirements/dev.txt
+      - name: Миграции соответствуют моделям
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - name: Все строки интерфейса попали в каталоги переводов
+        # Новые строки появятся в .po непереведёнными, и test_translations.py упадёт.
+        run: python manage.py makemessages -a --no-location --no-obsolete
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - name: Проверка production-настроек (check --deploy)
+        run: |
+          DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" \
+            python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.production
+      - name: Pytest
+        run: pytest
+
+  docker:
+    name: Сборка образа и проверка конфигурации
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: docker compose config
+        run: cp .env.example .env && docker compose config --quiet
+      - name: Сборка образа
+        run: docker build --pull -t reduction-web:ci .
+      - name: Проверка конфигурации Nginx
+        run: |
+          mkdir -p /tmp/le/live/reduction.uz
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj /CN=reduction.uz \
+            -keyout /tmp/le/live/reduction.uz/privkey.pem -out /tmp/le/live/reduction.uz/fullchain.pem
+          docker run --rm --add-host web:127.0.0.1 \
+            -v "$PWD/deploy/nginx/reduction.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/deploy/nginx/snippets:/etc/nginx/snippets:ro" \
+            -v /tmp/le:/etc/letsencrypt:ro \
+            nginx:1.30-alpine nginx -t
+      - name: Smoke-тест контейнера
+        run: |
+          docker network create ci
+          docker run -d --name db --network ci -e POSTGRES_PASSWORD=ci -e POSTGRES_USER=reduction \
+            -e POSTGRES_DB=reduction postgres:18-trixie
+          docker run -d --name web --network ci -e POSTGRES_HOST=db -e POSTGRES_PASSWORD=ci \
+            -e DJANGO_SECRET_KEY="$(openssl rand -base64 48)" -e DJANGO_MIGRATE=1 \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            reduction-web:ci
+          for i in $(seq 1 40); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' web)"
+            [ "$status" = "healthy" ] && break
+            sleep 3
+          done
+          docker logs web | tail -20
+          [ "$status" = "healthy" ]

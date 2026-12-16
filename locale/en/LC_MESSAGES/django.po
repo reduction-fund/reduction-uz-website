@@ -1,0 +1,176 @@
+# Переводы интерфейса сайта reduction.uz
+msgid ""
+msgstr ""
+"Project-Id-Version: reduction.uz\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 15:41+0500\n"
+"Last-Translator: reduction.uz\n"
+"Language-Team: en\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Search"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "The page may have been moved or deleted. Use the menu or search."
+msgstr ""
+
+msgid "Search the site"
+msgstr ""
+
+msgid "Skip to main content"
+msgstr ""
+
+msgid "Translation not available"
+msgstr ""
+
+msgid "This material has not yet been published in the selected language."
+msgstr ""
+
+msgid "It is available in:"
+msgstr ""
+
+msgid "Document type"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Year"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "There are no documents in this language yet."
+msgstr ""
+
+msgid "Number"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Issued by"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Official source"
+msgstr ""
+
+msgid "News"
+msgstr ""
+
+msgid "All news"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "All documents"
+msgstr ""
+
+msgid "Breadcrumbs"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Contacts"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Hotline"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Official social media"
+msgstr ""
+
+msgid "opens in a new tab"
+msgstr ""
+
+msgid "Sections"
+msgstr ""
+
+msgid "When using site materials, a link to the source is required."
+msgstr ""
+
+msgid "Official website"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Not yet translated"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Main menu"
+msgstr ""
+
+#, python-format
+msgid "Open submenu: %(title)s"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Categories"
+msgstr ""
+
+msgid "There are no publications in this language yet."
+msgstr ""
+
+msgid "More news"
+msgstr ""
+
+msgid "Contact details"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Fax"
+msgstr ""
+
+msgid "Working hours"
+msgstr ""
+
+msgid "Contact details will be published soon."
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "Open in maps"
+msgstr ""
+
+#, python-format
+msgid "Found %(counter)s result"
+msgid_plural "Found %(counter)s results"
+msgstr[0] "Found %(counter)s result"
+msgstr[1] "Found %(counter)s results"
+
+msgid "Nothing was found. Try changing your query."
+msgstr ""

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags site_tags %}
+{% block title_full %}{% firstof page.seo_title site.org_name page.title %}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block structured_data %}{% org_jsonld %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero__inner">
+        <h1 class="hero__title">{% firstof page.hero_title site.org_name page.title %}</h1>
+        {% if page.hero_text %}<p class="hero__text">{{ page.hero_text }}</p>{% endif %}
+    </div>
+</section>
+
+{% if featured_news %}
+<section class="section" aria-labelledby="news-title">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title" id="news-title">{% translate "News" %}</h2>
+            {% if news_index %}<a class="section__more" href="{% pageurl news_index %}">{% translate "All news" %}</a>{% endif %}
+        </div>
+        <div class="news-layout">
+            {% include "includes/news_card.html" with item=featured_news large=True %}
+            {% if latest_news %}
+            <div class="news-grid news-grid--compact">
+                {% for item in latest_news %}{% include "includes/news_card.html" with item=item large=False %}{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.body %}
+<section class="section section--plain">
+    <div class="container stream">
+        {% include "includes/streamfield.html" with blocks=page.body %}
+    </div>
+</section>
+{% endif %}
+
+{% if latest_documents %}
+<section class="section section--muted" aria-labelledby="docs-title">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title" id="docs-title">{% translate "Documents" %}</h2>
+            {% if documents_index %}<a class="section__more" href="{% pageurl documents_index %}">{% translate "All documents" %}</a>{% endif %}
+        </div>
+        <ul class="doc-list">
+            {% for doc in latest_documents %}{% include "documents/includes/doc_row.html" with doc=doc %}{% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

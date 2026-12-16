@@ -1,0 +1,5 @@
+{% load wagtailimages_tags %}
+<figure class="block-figure">
+    {% picture value.image format-{webp,jpeg} width-1200 loading="lazy" alt=value.image.contextual_alt_text %}
+    {% if value.caption %}<figcaption>{{ value.caption }}</figcaption>{% endif %}
+</figure>

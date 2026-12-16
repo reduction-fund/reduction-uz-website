@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block title %}{% translate "Translation not available" %}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+{% translate "Translation not available" as tm_title %}
+{% include "includes/page_header.html" with title=tm_title current_title=tm_title %}
+<div class="container container--narrow">
+    <div class="notice notice--info" role="status">
+        <p>{% translate "This material has not yet been published in the selected language." %}</p>
+    </div>
+    {% if available %}
+    <p>{% translate "It is available in:" %}</p>
+    <ul class="lang-alternatives">
+        {% for alt in available %}
+        <li><a href="{{ alt.url }}" hreflang="{{ alt.hreflang }}"><span lang="{{ alt.hreflang }}">{{ alt.page.title }}</span> — {{ alt.label }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}

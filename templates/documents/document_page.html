@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags site_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title %}
+<div class="container container--narrow">
+    <dl class="doc-details">
+        {% if page.category %}<dt>{% translate "Document type" %}</dt><dd>{{ page.category.name }}</dd>{% endif %}
+        {% if page.number %}<dt>{% translate "Number" %}</dt><dd>{{ page.number }}</dd>{% endif %}
+        {% if page.doc_date %}<dt>{% translate "Date" %}</dt><dd><time datetime="{{ page.doc_date|date:'Y-m-d' }}">{{ page.doc_date|ldate }}</time></dd>{% endif %}
+        {% if page.issuer %}<dt>{% translate "Issued by" %}</dt><dd>{{ page.issuer }}</dd>{% endif %}
+    </dl>
+    {% if page.summary %}<p class="article__lead">{{ page.summary|linebreaksbr }}</p>{% endif %}
+    <p class="doc-actions">
+        {% if page.file %}<a class="button" href="{{ page.file.url }}">{% translate "Download" %} ({{ page.file.file_extension|upper }}{% if page.file.file_size %}, {{ page.file.file_size|filesizeformat }}{% endif %})</a>{% endif %}
+        {% if page.source_url %}<a class="button button--ghost" href="{{ page.source_url }}" rel="noopener" target="_blank">{% translate "Official source" %}</a>{% endif %}
+    </p>
+    {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
+</div>
+{% endblock %}

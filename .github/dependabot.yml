@@ -1,0 +1,36 @@
+# Автоматические предложения обновлений (прежде всего — исправлений безопасности).
+# Обновления приходят как pull request и проходят CI; ничего не применяется без проверки.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /requirements
+    schedule:
+      interval: weekly
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+    # Мажорные версии Django/Wagtail обновляются вручную по плану (LTS → LTS).
+    ignore:
+      - dependency-name: django
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: wagtail
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    # Переход на новую мажорную версию PostgreSQL требует выгрузки и загрузки данных: только вручную.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

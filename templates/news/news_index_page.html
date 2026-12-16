@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title lead=page.intro %}
+<div class="container">
+    {% if categories %}
+    <nav class="filter-chips" aria-label="{% translate 'Categories' %}">
+        <a href="{% pageurl page %}"{% if not active_category %} aria-current="true"{% endif %}>{% translate "All" %}</a>
+        {% for cat in categories %}<a href="{% querystring category=cat.slug page=None %}"{% if active_category and active_category.pk == cat.pk %} aria-current="true"{% endif %}>{{ cat.name }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% if news_page.object_list %}
+    <div class="news-grid">
+        {% for item in news_page %}{% include "includes/news_card.html" with item=item large=False %}{% endfor %}
+    </div>
+    {% include "includes/pagination.html" with page_obj=news_page %}
+    {% else %}
+    <p class="empty-state">{% translate "There are no publications in this language yet." %}</p>
+    {% endif %}
+</div>
+{% endblock %}
