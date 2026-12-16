@@ -60,6 +60,26 @@ def test_news_page_renders(ru_news):
     assert 'property="og:type" content="article"' in html
 
 
+def test_cover_alt_text_is_per_language_page(ru_news):
+    import re
+
+    from wagtail.images.models import Image
+    from wagtail.images.tests.utils import get_test_image_file
+
+    image = Image.objects.create(title="photo-0001.jpg", file=get_test_image_file())
+    ru_news.cover = image
+    ru_news.cover_alt = "Сотрудники фонда на встрече с жителями"
+    ru_news.save_revision().publish()
+
+    article = Client().get("/ru/news/test-news/").content.decode()
+    assert 'alt="Сотрудники фонда на встрече с жителями"' in article
+    # В карточках ленты изображение декоративное: рядом заголовок-ссылка
+    listing = Client().get("/ru/news/").content.decode()
+    card_imgs = re.findall(r"<img[^>]*>", listing.split('class="news-card', 1)[1])
+    assert card_imgs and all('alt=""' in tag for tag in card_imgs)
+    assert "photo-0001" not in listing
+
+
 def test_untranslated_page_links_to_notice_not_other_language(ru_news):
     html = Client().get("/ru/news/test-news/").content.decode()
     missing_url = f"/uz-latn/translation-missing/{ru_news.pk}/"

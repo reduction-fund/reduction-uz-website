@@ -46,9 +46,20 @@ MEDIA_PERMS = {
     ],
 }
 
+# Кнопка «Перевести» (создание языковых версий) требует отдельного права.
+TRANSLATE = "simple_translation.submit_translation"
+
 MODEL_PERMS = {
-    "Редакторы": ["news.add_newscategory", "news.change_newscategory"],
+    "Переводчики": [TRANSLATE],
+    "Редакторы": [
+        TRANSLATE,
+        "news.add_newscategory",
+        "news.change_newscategory",
+        "site_documents.add_documentcategory",
+        "site_documents.change_documentcategory",
+    ],
     "Администраторы": [
+        TRANSLATE,
         "news.add_newscategory",
         "news.change_newscategory",
         "news.delete_newscategory",
@@ -83,9 +94,8 @@ class Command(BaseCommand):
                     )
             for full in MODEL_PERMS.get(name, []):
                 app_label, codename = full.split(".")
-                perm = Permission.objects.filter(content_type__app_label=app_label, codename=codename).first()
-                if perm is not None:
-                    group.permissions.add(perm)
+                perm = Permission.objects.get(content_type__app_label=app_label, codename=codename)
+                group.permissions.add(perm)
             self.stdout.write(f"  роль «{name}»: готова")
 
         # Согласование публикаций: задача стандартного процесса Wagtail назначается редакторам.

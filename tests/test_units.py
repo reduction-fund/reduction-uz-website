@@ -58,6 +58,20 @@ def test_setup_roles_creates_groups_without_superuser_rights():
     assert "publish_page" not in codes
 
 
+@pytest.mark.django_db
+def test_translators_and_editors_can_use_translate_action():
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+    from django.core.management import call_command
+
+    call_command("setup_roles", verbosity=0)
+    user_model = get_user_model()
+    for role, expected in [("Авторы", False), ("Переводчики", True), ("Редакторы", True), ("Администраторы", True)]:
+        user = user_model.objects.create_user(username=f"user-{expected}-{role}", password="x" * 16)
+        user.groups.add(Group.objects.get(name=role))
+        assert user.has_perm("simple_translation.submit_translation") is expected, role
+
+
 def test_production_settings_are_hardened(monkeypatch):
     import importlib
 

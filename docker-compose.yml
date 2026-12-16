@@ -3,7 +3,15 @@
 
 name: reduction
 
+# Журналы контейнеров с ротацией: без неё журналы со временем заполняют диск.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 x-app: &app
+  logging: *logging
   build: .
   image: reduction-web:latest
   env_file: .env
@@ -27,6 +35,7 @@ x-app: &app
 services:
   db:
     image: postgres:18-trixie
+    logging: *logging
     restart: unless-stopped
     env_file: .env
     environment:
@@ -66,6 +75,7 @@ services:
 
   nginx:
     image: nginx:1.30-alpine
+    logging: *logging
     restart: unless-stopped
     # Перечитывание конфигурации раз в 6 часов подхватывает продлённые сертификаты.
     command: ["/bin/sh", "-c", "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g 'daemon off;'"]
@@ -88,6 +98,7 @@ services:
   # Автоматическое продление сертификатов Let's Encrypt (проверка дважды в сутки).
   certbot:
     image: certbot/certbot:v5.2.0
+    logging: *logging
     restart: unless-stopped
     entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
     volumes:

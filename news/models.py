@@ -91,7 +91,13 @@ class NewsPage(Page):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
-        help_text="Описание изображения (alt) задаётся в библиотеке изображений.",
+    )
+    cover_alt = models.CharField(
+        "Описание обложки (alt)",
+        max_length=250,
+        blank=True,
+        help_text="Что изображено — для незрячих посетителей, на языке этой страницы. "
+        "Если снимок лишь иллюстрирует новость и ничего не сообщает, оставьте пустым.",
     )
     intro = models.TextField(
         "Краткое содержание",
@@ -108,7 +114,7 @@ class NewsPage(Page):
 
     content_panels = Page.content_panels + [
         MultiFieldPanel([FieldPanel("date"), FieldPanel("is_featured")], heading="Публикация"),
-        FieldPanel("cover"),
+        MultiFieldPanel([FieldPanel("cover"), FieldPanel("cover_alt")], heading="Обложка"),
         FieldPanel("intro"),
         FieldPanel("body"),
         FieldPanel("categories"),

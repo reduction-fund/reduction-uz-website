@@ -1,7 +1,7 @@
 {% load wagtailcore_tags wagtailimages_tags site_tags %}
 <article class="news-card{% if large %} news-card--large{% endif %}">
     <div class="news-card__media">
-        {% if item.cover %}{% if large %}{% picture item.cover format-{webp,jpeg} fill-960x540 loading="lazy" %}{% else %}{% picture item.cover format-{webp,jpeg} fill-480x270 loading="lazy" %}{% endif %}
+        {% if item.cover %}{% if large %}{% picture item.cover format-{webp,jpeg} fill-960x540 loading="lazy" alt="" %}{% else %}{% picture item.cover format-{webp,jpeg} fill-480x270 loading="lazy" alt="" %}{% endif %}
         {% else %}<div class="news-card__placeholder" aria-hidden="true"></div>{% endif %}
     </div>
     <div class="news-card__body">
