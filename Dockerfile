@@ -2,7 +2,7 @@
 # Образ приложения reduction.uz: Django + Wagtail + Gunicorn.
 # Секреты в образ не попадают: только через переменные окружения (.env).
 
-FROM python:3.13-slim-trixie AS base
+FROM python:3.15-slim-trixie AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
