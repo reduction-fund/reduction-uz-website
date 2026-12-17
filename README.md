@@ -47,7 +47,7 @@ python manage.py runserver        # сайт
 python manage.py runbot           # Telegram-бот (во втором терминале)
 ```
 
-Сайт: http://127.0.0.1:8000/ · CMS: http://127.0.0.1:8000/admin/ ·
+Сайт: http://127.0.0.1:8000/ · CMS: http://127.0.0.1:8000/admin/ (на сервере — адрес из `DJANGO_ADMIN_PATH`) ·
 токен бота: CMS → «Настройки» → «Telegram-бот (антикоррупция)».
 В VS Code сайт и бот запускаются вместе: «Запуск и отладка» → «Сайт + бот».
 

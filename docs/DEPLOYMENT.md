@@ -60,11 +60,11 @@ https://docs.docker.com/engine/install/ubuntu/ (перед установкой 
 ## 3. Установка
 
 ```bash
-sudo mkdir -p /opt/reduction && sudo chown "$USER" /opt/reduction
-git clone https://github.com/reduction-fund/reduction-uz-website.git /opt/reduction
-cd /opt/reduction
+sudo mkdir -p /opt/reduction-uz && sudo chown "$USER" /opt/reduction-uz
+git clone https://github.com/reduction-fund/reduction-uz-website.git /opt/reduction-uz
+cd /opt/reduction-uz
 cp .env.example .env && chmod 600 .env
-nano .env        # DJANGO_SECRET_KEY, POSTGRES_PASSWORD и прочее, см. ENVIRONMENT_VARIABLES.md
+nano .env        # DJANGO_SECRET_KEY, DJANGO_ADMIN_PATH, POSTGRES_PASSWORD и прочее, см. ENVIRONMENT_VARIABLES.md
 ```
 
 Сборка и запуск приложения (Nginx пока не запускается — нет сертификата):
@@ -117,7 +117,8 @@ curl -I http://reduction.uz/                   # 301 на https
 curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 ```
 
-- Войти в CMS `https://reduction.uz/admin/`, настроить 2FA (приложение-аутентификатор).
+- Войти в CMS `https://reduction.uz/<DJANGO_ADMIN_PATH>/` (адрес — в `.env` на сервере,
+  `grep DJANGO_ADMIN_PATH .env`), настроить 2FA (приложение-аутентификатор).
 - Заполнить «Настройки → Сведения о Фонде» на всех языках (после подтверждения данных).
 - Проверить SSL: https://www.ssllabs.com/ssltest/ (ожидается оценка A или выше).
 - Подключить внешний мониторинг доступности адреса `https://reduction.uz/healthz/`
@@ -130,7 +131,7 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 14 дней. Ежедневный запуск через cron (`crontab -e`):
 
 ```cron
-15 3 * * * cd /opt/reduction && BACKUP_DIR=/var/backups/reduction ./deploy/scripts/backup.sh >> /var/log/reduction-backup.log 2>&1
+15 3 * * * cd /opt/reduction-uz && BACKUP_DIR=/var/backups/reduction ./deploy/scripts/backup.sh >> /var/log/reduction-backup.log 2>&1
 ```
 
 Рекомендации:
@@ -151,7 +152,7 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 ## 7. Обновление сайта
 
 ```bash
-cd /opt/reduction
+cd /opt/reduction-uz
 ./deploy/scripts/backup.sh                  # копия перед обновлением
 git pull
 docker compose build --pull
@@ -215,5 +216,15 @@ docker compose exec web python manage.py convert_uz_latin
 
 Журналы контейнеров ротируются (5 файлов по 10 МБ на сервис).
 
-Дополнительно вход в CMS можно ограничить IP-адресами фонда: см. закомментированный
-блок `location /admin/` в `deploy/nginx/reduction.conf`.
+Адрес CMS задаётся переменной `DJANGO_ADMIN_PATH` (случайная строка, например
+`openssl rand -hex 12`), по `/admin/` сайт отвечает 404. Чтобы сменить адрес:
+
+```bash
+cd /opt/reduction-uz
+nano .env                                   # DJANGO_ADMIN_PATH=<новое значение>
+docker compose up -d web bot                # пересоздать контейнеры с новым .env
+```
+
+Nginx править не нужно: ограничения для входа и загрузки видео в его конфигурации
+действуют при любом адресе админки. Дополнительно вход в CMS можно ограничить
+IP-адресами фонда: см. комментарий в `deploy/nginx/reduction.conf`.

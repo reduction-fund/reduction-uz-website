@@ -198,7 +198,8 @@ class Command(BaseCommand):
                 pages[f"{section['slug']}/{child['slug']}"] = self._ensure_everywhere(child, parents, locales)
         self._ensure_quick_links(homes, pages)
         self._ensure_settings(pages)
-        self.stdout.write(self.style.SUCCESS(f"Готово. Создано страниц: {self.created}. Редактирование: /admin/"))
+        done = f"Готово. Создано страниц: {self.created}. Редактирование: /{settings.ADMIN_PATH}/"
+        self.stdout.write(self.style.SUCCESS(done))
 
     # ------------------------------------------------------------------
 

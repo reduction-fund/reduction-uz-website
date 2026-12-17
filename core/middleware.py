@@ -53,7 +53,7 @@ class SecurityHeadersMiddleware:
                 "upgrade-insecure-requests",
             ]
         )
-        self.exempt = tuple(getattr(settings, "CSP_EXEMPT_PREFIXES", ["/admin/"]))
+        self.exempt = tuple(getattr(settings, "CSP_EXEMPT_PREFIXES", [settings.ADMIN_URL_PREFIX]))
         self.permissions_policy = (
             "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()"
         )
@@ -79,7 +79,9 @@ class SiteLocaleMiddleware(LocaleMiddleware):
     по-прежнему следуют настройкам браузера сотрудника.
     """
 
-    STAFF_PREFIXES = ("/admin/", "/documents/")
+    @staticmethod
+    def staff_prefixes() -> tuple[str, ...]:
+        return (settings.ADMIN_URL_PREFIX, "/documents/")
 
     def process_request(self, request):
         # Узбекская латиница живёт без префикса: /uz-latn/… → /… (старые ссылки и закладки).
@@ -89,7 +91,7 @@ class SiteLocaleMiddleware(LocaleMiddleware):
             target = path[len(default_prefix) :] or "/"
             query = request.META.get("QUERY_STRING", "")
             return HttpResponsePermanentRedirect(f"{target}?{query}" if query else target)
-        if path.startswith(self.STAFF_PREFIXES):
+        if path.startswith(self.staff_prefixes()):
             # Без префикса LocaleMiddleware выбрал бы язык по умолчанию: сотрудникам — язык браузера.
             translation.activate(translation.get_language_from_request(request))
             request.LANGUAGE_CODE = translation.get_language()

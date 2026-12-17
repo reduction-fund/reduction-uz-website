@@ -7,6 +7,7 @@
 import logging
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -19,7 +20,8 @@ from .telegram import TelegramAPI, TelegramError, TelegramNetworkError
 
 logger = logging.getLogger("antikor")
 
-PENDING_CARDS_INTERVAL = 300  # секунд между попытками дослать недоставленные карточки
+PENDING_CARDS_INTERVAL = 60  # секунд между попытками дослать недоставленные карточки
+BACKGROUND_WORKERS = 4  # потоки для второстепенных вызовов Telegram (ответ на нажатие, реакции)
 COMMAND_LANGUAGES = [(None, "ru"), ("ru", "ru"), ("uz", "uz-latn"), ("en", "en")]
 
 
@@ -52,6 +54,16 @@ class BotRunner:
         self.failures = 0
         self.next_pending_check = 0.0
         self._status = None
+        self.executor = ThreadPoolExecutor(max_workers=BACKGROUND_WORKERS, thread_name_prefix="telegram")
+
+    def background(self, func, *args) -> None:
+        def task():
+            try:
+                func(*args)
+            except Exception:
+                logger.exception("Ошибка фонового вызова Telegram")
+
+        self.executor.submit(task)
 
     # ------------------------------------------------------------------
 
@@ -110,7 +122,7 @@ class BotRunner:
         if config.token != self.token and not self.connect(config):
             return
 
-        bot = AppealBot(self.api, config.operator_chat_id)
+        bot = AppealBot(self.api, config.operator_chat_id, background=self.background)
         try:
             updates = self.api.get_updates(self.offset, timeout=self.poll_timeout)
         except TelegramError as exc:
@@ -149,6 +161,7 @@ class BotRunner:
             bot.deliver_pending_cards()
 
     def connect(self, config: BotConfig) -> bool:
+        self.close_api()
         api = self.api_factory(config.token)
         try:
             me = api.get_me()
@@ -183,10 +196,17 @@ class BotRunner:
             )
         return True
 
+    def close_api(self) -> None:
+        close = getattr(self.api, "close", None)
+        if close is not None:
+            close()
+
     def shutdown(self) -> None:
-        """Подтверждает Telegram уже обработанные обновления, чтобы они не пришли повторно."""
+        """Дожидается фоновых вызовов и подтверждает Telegram обработанные обновления."""
+        self.executor.shutdown(wait=True)
         if self.api is not None and self.offset is not None:
             try:
                 self.api.get_updates(self.offset, timeout=0)
             except (TelegramError, TelegramNetworkError):
                 pass
+        self.close_api()

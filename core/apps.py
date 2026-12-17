@@ -6,6 +6,7 @@ class CoreConfig(AppConfig):
     verbose_name = "Ядро сайта"
 
     def ready(self) -> None:
+        from . import checks  # noqa: F401 — регистрирует системные проверки
         from .languages import register_language_info
 
         register_language_info()

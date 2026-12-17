@@ -2,14 +2,26 @@
 
 Боту нужно всего несколько методов, поэтому сторонняя библиотека не используется.
 Токен не попадает ни в журналы, ни в тексты ошибок.
+
+Скорость: соединение с Telegram держится открытым (keep-alive) и используется повторно.
+Без этого каждый вызов заново проходит DNS, TCP и TLS — из Узбекистана это 0,5–1 с
+на каждое сообщение бота. Соединения отдельные для каждого потока: фоновые вызовы
+(снять кнопки, ответить на нажатие) не ждут основной цикл и не мешают ему.
 """
 
+import base64
+import http.client
 import json
+import ssl
+import threading
 import time
-import urllib.error
 import urllib.request
+from urllib.parse import unquote, urlsplit
 
 API_BASE = "https://api.telegram.org"
+# Сбои соединения, после которых запрос безопасно повторить на новом соединении:
+# сервер закрыл простаивавшее соединение до того, как принял запрос.
+STALE_CONNECTION_ERRORS = (http.client.RemoteDisconnected, BrokenPipeError, ConnectionResetError)
 
 
 class TelegramError(Exception):
@@ -26,39 +38,126 @@ class TelegramNetworkError(Exception):
     """Нет связи с Telegram (сеть, DNS, тайм-аут)."""
 
 
+def _proxy_for(scheme: str, host: str) -> str | None:
+    """Прокси из окружения (HTTPS_PROXY, NO_PROXY) — как у urllib; на сервере обычно не задан."""
+    proxy = urllib.request.getproxies().get(scheme)
+    if not proxy or urllib.request.proxy_bypass(host):
+        return None
+    return proxy
+
+
 class TelegramAPI:
     def __init__(self, token: str, base_url: str = API_BASE, timeout: float = 15):
         self._token = token
-        self._base = base_url.rstrip("/")
+        parts = urlsplit(base_url.rstrip("/"))
+        self._scheme = parts.scheme or "https"
+        self._host = parts.hostname or "api.telegram.org"
+        self._port = parts.port
+        self._prefix = parts.path
         self.timeout = timeout
+        self._local = threading.local()
+        self._open = set()  # соединения всех потоков — чтобы закрыть их при остановке
+        self._lock = threading.Lock()
+        self._ssl_context = ssl.create_default_context() if self._scheme == "https" else None
 
     def __repr__(self) -> str:  # токен не выводится
         return "<TelegramAPI>"
 
+    # ------------------------------------------------------------ соединение
+
+    def _new_connection(self, timeout: float):
+        default_port = 443 if self._scheme == "https" else 80
+        proxy = _proxy_for(self._scheme, self._host)
+        if proxy:
+            # Через прокси: CONNECT к Telegram, затем TLS поверх туннеля.
+            parts = urlsplit(proxy)
+            headers = {}
+            if parts.username:
+                credentials = f"{unquote(parts.username)}:{unquote(parts.password or '')}".encode()
+                headers["Proxy-Authorization"] = "Basic " + base64.b64encode(credentials).decode()
+            if self._scheme == "https":
+                conn = http.client.HTTPSConnection(
+                    parts.hostname, parts.port or 80, timeout=timeout, context=self._ssl_context
+                )
+            else:
+                conn = http.client.HTTPConnection(parts.hostname, parts.port or 80, timeout=timeout)
+            conn.set_tunnel(self._host, self._port or default_port, headers=headers)
+            return conn
+        if self._scheme == "https":
+            return http.client.HTTPSConnection(self._host, self._port, timeout=timeout, context=self._ssl_context)
+        return http.client.HTTPConnection(self._host, self._port, timeout=timeout)
+
+    def _connection(self, timeout: float):
+        conn = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = self._local.conn = self._new_connection(timeout)
+            with self._lock:
+                self._open.add(conn)
+        conn.timeout = timeout
+        if conn.sock is not None:
+            conn.sock.settimeout(timeout)
+        return conn
+
+    def _drop_connection(self) -> None:
+        conn = getattr(self._local, "conn", None)
+        self._local.conn = None
+        if conn is not None:
+            with self._lock:
+                self._open.discard(conn)
+            conn.close()
+
+    def close(self) -> None:
+        """Закрывает соединения всех потоков."""
+        self._local.conn = None
+        with self._lock:
+            connections, self._open = self._open, set()
+        for conn in connections:
+            conn.close()
+
+    def _request(self, method: str, data: bytes, timeout: float) -> tuple[int, bytes]:
+        path = f"{self._prefix}/bot{self._token}/{method}"
+        headers = {"Content-Type": "application/json", "Connection": "keep-alive"}
+        for attempt in range(2):
+            conn = self._connection(timeout)
+            reused = conn.sock is not None
+            try:
+                conn.request("POST", path, body=data, headers=headers)
+                response = conn.getresponse()
+                body = response.read()
+            except STALE_CONNECTION_ERRORS:
+                self._drop_connection()
+                if reused and attempt == 0:
+                    continue  # простаивавшее соединение закрыто сервером — повторяем на новом
+                raise
+            except Exception:
+                self._drop_connection()
+                raise
+            if response.will_close:
+                self._drop_connection()
+            return response.status, body
+        raise TelegramNetworkError("connection closed")  # pragma: no cover
+
+    # ------------------------------------------------------------ вызов метода
+
     def call(self, method: str, payload: dict | None = None, timeout: float | None = None):
-        url = f"{self._base}/bot{self._token}/{method}"
         data = json.dumps(payload or {}).encode()
-        # Адрес всегда https://api.telegram.org (или заданный администратором), не от пользователя.
-        request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})  # noqa: S310
         for attempt in range(2):
             try:
-                with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:  # noqa: S310  # nosec B310
-                    body = json.load(response)
-            except urllib.error.HTTPError as exc:
-                try:
-                    body = json.load(exc)
-                except ValueError:
-                    raise TelegramError(f"HTTP {exc.code}", exc.code) from None
-            except (urllib.error.URLError, TimeoutError, OSError) as exc:
-                reason = getattr(exc, "reason", exc)
-                raise TelegramNetworkError(str(reason)) from None
+                status, raw = self._request(method, data, timeout or self.timeout)
+            except (OSError, http.client.HTTPException) as exc:
+                # Текст ошибки не содержит токена: адрес запроса в исключения не попадает.
+                raise TelegramNetworkError(exc.__class__.__name__ + (f": {exc}" if str(exc) else "")) from None
+            try:
+                body = json.loads(raw or b"{}")
+            except ValueError:
+                raise TelegramError(f"HTTP {status}", status) from None
             if body.get("ok"):
                 return body.get("result")
             retry_after = (body.get("parameters") or {}).get("retry_after")
             if retry_after and retry_after <= 30 and attempt == 0:
                 time.sleep(retry_after)
                 continue
-            raise TelegramError(body.get("description", "unknown error"), body.get("error_code"), retry_after)
+            raise TelegramError(body.get("description", "unknown error"), body.get("error_code") or status, retry_after)
         raise TelegramError("too many requests", 429)
 
     # --- методы, которые использует бот ---

@@ -45,8 +45,8 @@ def translation_missing(request, page_id: int):
 @cache_control(max_age=86400, public=True)
 def robots_txt(request):
     lines = [
+        # Адрес админки сюда не пишем: robots.txt читает кто угодно.
         "User-agent: *",
-        "Disallow: /admin/",
         "Disallow: /search/",
         "Disallow: /*/search/",
         "Disallow: /translation-missing/",

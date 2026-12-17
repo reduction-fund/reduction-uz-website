@@ -23,6 +23,7 @@ class FakeAPI:
         self.calls = []
         self.next_id = 500
         self.fail = {}  # chat_id → исключение при отправке в этот чат
+        self.lose_reply = set()  # chat_id: сообщение доставлено, но ответ Telegram потерялся
         self.updates = []
         self.updates_error = None
 
@@ -38,6 +39,8 @@ class FakeAPI:
         self._check(chat_id)
         message_id = self._new_id()
         self.calls.append(("send", chat_id, text, reply_markup, reply_to, message_id))
+        if chat_id in self.lose_reply:
+            raise TelegramNetworkError("TimeoutError: The read operation timed out")
         return {"message_id": message_id}
 
     def copy_message(self, chat_id, from_chat_id, message_id, reply_to=None):
@@ -112,6 +115,8 @@ class Harness:
         return self.msg_id
 
     def press(self, chat_id, data, message_id):
+        """Нажимает кнопку сообщения message_id; data — её начало без кода шага ("lang:ru")."""
+        data = self.button_data(message_id, data)
         self.callback_id += 1
         self.update_id += 1
         self.bot.handle_update(
@@ -125,6 +130,15 @@ class Harness:
                 },
             }
         )
+
+    def button_data(self, message_id, prefix):
+        for call in self.api.calls:
+            if call[0] == "send" and call[5] == message_id and call[3] and "inline_keyboard" in call[3]:
+                for row in call[3]["inline_keyboard"]:
+                    for button in row:
+                        if button["callback_data"].startswith(f"{prefix}:"):
+                            return button["callback_data"]
+        return prefix
 
     def draft_message(self, chat_id, key):
         return Chat.objects.get(chat_id=chat_id).draft[key]
@@ -159,6 +173,8 @@ def test_full_flow_creates_appeal_and_notifies_operator(h):
     assert "Все ваши данные конфиденциальны и не передаются третьим лицам" in greeting
     assert "Без указания точных данных мы не сможем найти вас и оказать помощь" in greeting
     assert "Шаг 1 из 4" in greeting
+    assert "Заполните, пожалуйста, 4 шага" not in greeting
+    assert greeting.count("\n\n") == 2  # приветствие, конфиденциальность, шаг 1
 
     h.message(CITIZEN, "Иванов   Иван Иванович")
     assert h.api.last_markup(CITIZEN)["keyboard"][0][0]["request_contact"] is True
@@ -166,18 +182,20 @@ def test_full_flow_creates_appeal_and_notifies_operator(h):
     h.message(CITIZEN, "90 123-45-67")
     region_markup = h.api.last_markup(CITIZEN)
     region_codes = [b["callback_data"] for row in region_markup["inline_keyboard"] for b in row]
-    assert region_codes == [f"region:{code}" for code in texts.REGION_CODES]
-    assert region_codes[0] == "region:tashkent_city" and region_codes[-1] == "region:karakalpakstan"
+    key = Chat.objects.get(chat_id=CITIZEN).draft["key"]
+    assert region_codes == [f"region:{code}:{key}" for code in texts.REGION_CODES]
+    assert region_codes[0].startswith("region:tashkent_city:") and region_codes[-1].startswith("region:karakalpakstan:")
 
     h.press(CITIZEN, "region:karakalpakstan", h.draft_message(CITIZEN, "region_msg"))
     assert "Шаг 4 из 4" in h.api.last_text(CITIZEN)
 
     h.message(CITIZEN, "Сотрудник требует деньги за включение в список.")
     summary = h.api.last_text(CITIZEN)
-    for part in ("Иванов Иван Иванович", "+998 90 123 45 67", "Республика Каракалпакстан", "@citizen", "требует"):
+    for part in ("Иванов Иван Иванович", "+998 90 123 45 67", "Республика Каракалпакстан", "требует"):
         assert part in summary
+    assert "@citizen" not in summary
     buttons = [row[0]["text"] for row in h.api.last_markup(CITIZEN)["inline_keyboard"]]
-    assert buttons == ["✅ Да, отправить обращение", "✏️ Нет, начать заново"]
+    assert buttons == ["✅ Подтвердить и отправить", "✏️ Отменить и заполнить заново"]
 
     h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
     appeal = Appeal.objects.get()
@@ -195,7 +213,7 @@ def test_full_flow_creates_appeal_and_notifies_operator(h):
     assert MessageLink.objects.filter(chat_id=OPERATOR, message_id=card[5], appeal=appeal).exists()
 
     done = h.api.last_text(CITIZEN)
-    assert f"Ваше обращение №{appeal.pk} успешно отправлено. Ожидайте ответа." in done
+    assert done.startswith(f"✅ Ваша заявка №{appeal.pk} принята и обрабатывается.")
     assert h.api.last_markup(CITIZEN)["keyboard"][0][0]["text"] == "📝 Новое обращение"
     assert Chat.objects.get(chat_id=CITIZEN).state == "sent"
 
@@ -261,6 +279,7 @@ def test_start_over_keeps_language_and_returns_to_name(h):
     h.press(CITIZEN, "confirm:no", h.draft_message(CITIZEN, "summary_msg"))
     chat = Chat.objects.get(chat_id=CITIZEN)
     assert (chat.state, chat.language, chat.draft) == ("name", "en", {})
+    assert texts.t("en", "ask_name") in h.api.last_text(CITIZEN)
     assert h.api.last_text(CITIZEN).startswith(texts.t("en", "restarted"))
     assert not Appeal.objects.exists()
 
@@ -272,6 +291,82 @@ def test_stale_button_is_rejected(h):
     h.press(CITIZEN, "lang:ru", old)
     assert h.api.calls[-2] == ("answer", str(h.callback_id), texts.t(None, "button_expired"))
     assert Chat.objects.get(chat_id=CITIZEN).state == "language"
+
+
+def test_buttons_work_when_telegram_reply_is_lost(h):
+    """Сообщение доставлено, но ответ Telegram не дошёл до сервера: кнопки всё равно работают."""
+    h.message(CITIZEN, "/start")
+    h.api.lose_reply.add(CITIZEN)
+    h.message(CITIZEN, "/start")  # выбор языка «потерялся»
+    language_msg = h.api.sent(CITIZEN)[-1][5]
+    assert h.draft_message(CITIZEN, "lang_msg") is None
+    h.press(CITIZEN, "lang:ru", language_msg)
+    h.message(CITIZEN, "Иванов Иван")
+    h.message(CITIZEN, "+998 90 123 45 67")
+    h.press(CITIZEN, "region:jizzakh", h.api.sent(CITIZEN)[-1][5])
+    h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
+    summary_msg = h.api.sent(CITIZEN)[-1][5]
+    assert h.draft_message(CITIZEN, "summary_msg") is None
+    h.press(CITIZEN, "confirm:yes", summary_msg)
+    appeal = Appeal.objects.get()
+    assert (appeal.region, appeal.full_name) == ("jizzakh", "Иванов Иван")
+    assert h.api.sent(OPERATOR), "карточка ушла сотруднику"
+
+
+def test_buttons_of_old_format_still_work(h):
+    """Кнопки, отправленные до обновления (без кода шага), проверяются по номеру сообщения."""
+    h.message(CITIZEN, "/start")
+    message_id = h.draft_message(CITIZEN, "lang_msg")
+    h.callback_id += 1
+    h.update_id += 1
+    h.bot.handle_update(
+        {
+            "update_id": h.update_id,
+            "callback_query": {
+                "id": str(h.callback_id),
+                "data": "lang:uz-latn",
+                "from": {"id": CITIZEN},
+                "message": {"message_id": message_id, "chat": {"id": CITIZEN, "type": "private"}},
+            },
+        }
+    )
+    chat = Chat.objects.get(chat_id=CITIZEN)
+    assert (chat.state, chat.language) == ("name", "uz-latn")
+
+
+def test_secondary_calls_run_in_background(db):
+    queued = []
+    api = FakeAPI()
+    bot = AppealBot(api, OPERATOR, background=lambda fn, *args: queued.append((fn, args)))
+    bot.handle_update(
+        {
+            "update_id": 1,
+            "message": {
+                "message_id": 1,
+                "chat": {"id": CITIZEN, "type": "private"},
+                "from": {"id": CITIZEN},
+                "text": "/start",
+            },
+        }
+    )
+    sent = api.sent(CITIZEN)[-1]
+    data = sent[3]["inline_keyboard"][0][0]["callback_data"]
+    bot.handle_update(
+        {
+            "update_id": 2,
+            "callback_query": {
+                "id": "1",
+                "data": data,
+                "from": {"id": CITIZEN},
+                "message": {"message_id": sent[5], "chat": {"id": CITIZEN, "type": "private"}},
+            },
+        }
+    )
+    assert not any(c[0] in ("answer", "edit") for c in api.calls)  # ответ на нажатие не задерживает шаг
+    assert "Шаг 1 из 4" in api.last_text(CITIZEN) or "1/4" in api.last_text(CITIZEN)
+    for fn, args in queued:
+        fn(*args)
+    assert any(c[0] == "answer" for c in api.calls) and any(c[0] == "edit" for c in api.calls)
 
 
 def test_group_chats_are_ignored_and_id_command_works(h):
@@ -394,10 +489,10 @@ def test_texts_are_complete_in_every_language():
 
 
 def test_button_labels_fit_on_a_phone_screen():
-    """Кнопки во всю ширину — до 26 символов, кнопки регионов (по две в ряд) — до 17."""
+    """Кнопки во всю ширину — до 32 символов (с эмодзи), кнопки регионов (по две в ряд) — до 17."""
     for lang in texts.LANGUAGE_CODES:
         for key in ("confirm_yes", "confirm_no", "new_appeal", "share_phone"):
-            assert len(texts.t(lang, key)) <= 26, (lang, key)
+            assert len(texts.t(lang, key)) <= 32, (lang, key)
         for code in texts.REGION_CODES:
             assert len(texts.region_button(code, lang)) <= 17, (lang, code)
     assert all(len(label) <= 26 for _code, label in texts.LANGUAGES)

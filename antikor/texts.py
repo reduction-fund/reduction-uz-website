@@ -151,8 +151,7 @@ _REGION_INDEX = dict(REGIONS)
 
 TEXTS = {
     "ru": {
-        "welcome": "Здравствуйте! Это официальный бот Фонда для сообщений о фактах коррупции.\n\n"
-        "Заполните, пожалуйста, 4 шага: Ф. И. О., телефон, регион и текст обращения.",
+        "welcome": "Здравствуйте! Это официальный бот Фонда для сообщений о фактах коррупции.",
         "privacy": "🔒 Все ваши данные конфиденциальны и не передаются третьим лицам.\n"
         "⚠️ Без указания точных данных мы не сможем найти вас и оказать помощь.",
         "ask_name": "<b>Шаг 1 из 4.</b> Введите вашу фамилию, имя и отчество:",
@@ -173,13 +172,12 @@ TEXTS = {
         "text_only": "Пожалуйста, сначала опишите обращение текстом. "
         "Фото и документы можно будет отправить после отправки обращения.",
         "summary": "📋 <b>Проверьте данные обращения</b>\n\n"
-        "👤 Ф. И. О.: {name}\n📞 Телефон: {phone}\n📍 Регион: {region}\n💬 Telegram: {username}\n\n"
+        "👤 Ф. И. О.: {name}\n📞 Телефон: {phone}\n📍 Регион: {region}\n\n"
         "📝 Текст обращения:\n{text}\n\n<b>Всё верно?</b>",
-        "not_specified": "не указан",
-        "confirm_yes": "✅ Да, отправить обращение",
-        "confirm_no": "✏️ Нет, начать заново",
+        "confirm_yes": "✅ Подтвердить и отправить",
+        "confirm_no": "✏️ Отменить и заполнить заново",
         "restarted": "Хорошо, заполним заново.",
-        "sent": "✅ Ваше обращение №{number} успешно отправлено. Ожидайте ответа.\n\n"
+        "sent": "✅ Ваша заявка №{number} принята и обрабатывается.\n\n"
         "Если хотите что-то добавить (уточнения, фото, документы), просто отправьте сюда — "
         "мы передадим это вместе с обращением.",
         "new_appeal": "📝 Новое обращение",
@@ -192,8 +190,7 @@ TEXTS = {
         "command_start": "Новое обращение",
     },
     "uz-latn": {
-        "welcome": "Assalomu alaykum! Bu Jamğarmaning korrupsiya holatlari haqida xabar beriş uçun rasmiy boti.\n\n"
-        "Iltimos, 4 ta qadamni töldiring: F. I. Ş., telefon raqami, hudud va murojaat matni.",
+        "welcome": "Assalomu alaykum! Bu Jamğarmaning korrupsiya holatlari haqida xabar beriş uçun rasmiy boti.",
         "privacy": "🔒 Barça maʼlumotlaringiz maxfiy saqlanadi va uçinçi şaxslarga berilmaydi.\n"
         "⚠️ Aniq maʼlumotlar körsatilmasa, biz sizni topa olmaymiz va yordam bera olmaymiz.",
         "ask_name": "<b>1/4-qadam.</b> Familiya, ism va otangizning ismini kiriting:",
@@ -214,13 +211,12 @@ TEXTS = {
         "text_only": "Iltimos, avval murojaatni matn körinişida yozing. "
         "Rasm va hujjatlarni murojaat yuborilgandan keyin jönatişingiz mumkin.",
         "summary": "📋 <b>Murojaat maʼlumotlarini tekşiring</b>\n\n"
-        "👤 F. I. Ş.: {name}\n📞 Telefon: {phone}\n📍 Hudud: {region}\n💬 Telegram: {username}\n\n"
+        "👤 F. I. Ş.: {name}\n📞 Telefon: {phone}\n📍 Hudud: {region}\n\n"
         "📝 Murojaat matni:\n{text}\n\n<b>Hammasi töğrimi?</b>",
-        "not_specified": "körsatilmagan",
-        "confirm_yes": "✅ Ha, murojaatni yuboriş",
-        "confirm_no": "✏️ Yöq, qaytadan boşlaş",
+        "confirm_yes": "✅ Tasdiqlaş va yuboriş",
+        "confirm_no": "✏️ Bekor qiliş va qayta töldiriş",
         "restarted": "Yaxşi, qaytadan töldiramiz.",
-        "sent": "✅ №{number} murojaatingiz muvaffaqiyatli yuborildi. Javobni kuting.\n\n"
+        "sent": "✅ №{number} arizangiz qabul qilindi va körib çiqilmoqda.\n\n"
         "Qöşimça maʼlumot (aniqlik, rasm, hujjat) bermoqçi bölsangiz, şu yerga yuboring — "
         "biz uni murojaatingizga qöşib beramiz.",
         "new_appeal": "📝 Yangi murojaat",
@@ -233,8 +229,7 @@ TEXTS = {
         "command_start": "Yangi murojaat",
     },
     "uz-cyrl": {
-        "welcome": "Ассалому алайкум! Бу Жамғарманинг коррупция ҳолатлари ҳақида хабар бериш учун расмий боти.\n\n"
-        "Илтимос, 4 та қадамни тўлдиринг: Ф. И. Ш., телефон рақами, ҳудуд ва мурожаат матни.",
+        "welcome": "Ассалому алайкум! Бу Жамғарманинг коррупция ҳолатлари ҳақида хабар бериш учун расмий боти.",
         "privacy": "🔒 Барча маълумотларингиз махфий сақланади ва учинчи шахсларга берилмайди.\n"
         "⚠️ Аниқ маълумотлар кўрсатилмаса, биз сизни топа олмаймиз ва ёрдам бера олмаймиз.",
         "ask_name": "<b>1/4-қадам.</b> Фамилия, исм ва отангизнинг исмини киритинг:",
@@ -255,13 +250,12 @@ TEXTS = {
         "text_only": "Илтимос, аввал мурожаатни матн кўринишида ёзинг. "
         "Расм ва ҳужжатларни мурожаат юборилгандан кейин жўнатишингиз мумкин.",
         "summary": "📋 <b>Мурожаат маълумотларини текширинг</b>\n\n"
-        "👤 Ф. И. Ш.: {name}\n📞 Телефон: {phone}\n📍 Ҳудуд: {region}\n💬 Telegram: {username}\n\n"
+        "👤 Ф. И. Ш.: {name}\n📞 Телефон: {phone}\n📍 Ҳудуд: {region}\n\n"
         "📝 Мурожаат матни:\n{text}\n\n<b>Ҳаммаси тўғрими?</b>",
-        "not_specified": "кўрсатилмаган",
-        "confirm_yes": "✅ Ҳа, мурожаатни юбориш",
-        "confirm_no": "✏️ Йўқ, қайтадан бошлаш",
+        "confirm_yes": "✅ Тасдиқлаш ва юбориш",
+        "confirm_no": "✏️ Бекор қилиш ва қайта тўлдириш",
         "restarted": "Яхши, қайтадан тўлдирамиз.",
-        "sent": "✅ №{number} мурожаатингиз муваффақиятли юборилди. Жавобни кутинг.\n\n"
+        "sent": "✅ №{number} аризангиз қабул қилинди ва кўриб чиқилмоқда.\n\n"
         "Қўшимча маълумот (аниқлик, расм, ҳужжат) бермоқчи бўлсангиз, шу ерга юборинг — "
         "биз уни мурожаатингизга қўшиб берамиз.",
         "new_appeal": "📝 Янги мурожаат",
@@ -274,8 +268,7 @@ TEXTS = {
         "command_start": "Янги мурожаат",
     },
     "en": {
-        "welcome": "Hello! This is the Fund's official bot for reporting corruption.\n\n"
-        "Please complete 4 steps: full name, phone number, region and the text of your report.",
+        "welcome": "Hello! This is the Fund's official bot for reporting corruption.",
         "privacy": "🔒 All your data is confidential and is not shared with third parties.\n"
         "⚠️ Without accurate details we will not be able to find you and help.",
         "ask_name": "<b>Step 1 of 4.</b> Enter your full name (surname, first name, patronymic):",
@@ -295,13 +288,12 @@ TEXTS = {
         "text_only": "Please describe your report in text first. "
         "You can send photos and documents after submitting it.",
         "summary": "📋 <b>Please check your report</b>\n\n"
-        "👤 Full name: {name}\n📞 Phone: {phone}\n📍 Region: {region}\n💬 Telegram: {username}\n\n"
+        "👤 Full name: {name}\n📞 Phone: {phone}\n📍 Region: {region}\n\n"
         "📝 Report:\n{text}\n\n<b>Is everything correct?</b>",
-        "not_specified": "not set",
-        "confirm_yes": "✅ Yes, send my report",
-        "confirm_no": "✏️ No, start over",
+        "confirm_yes": "✅ Confirm and send",
+        "confirm_no": "✏️ Cancel and start over",
         "restarted": "OK, let's start over.",
-        "sent": "✅ Your report No. {number} has been sent. Please wait for a reply.\n\n"
+        "sent": "✅ Your request No. {number} has been received and is being processed.\n\n"
         "If you want to add anything (details, photos, documents), just send it here — "
         "we will attach it to your report.",
         "new_appeal": "📝 New report",

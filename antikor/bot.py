@@ -12,6 +12,7 @@
 import html
 import logging
 import re
+import secrets
 from datetime import timedelta
 
 from django.db import transaction
@@ -88,11 +89,23 @@ def inline_keyboard(rows: list[list[tuple[str, str]]]) -> dict:
 
 REMOVE_KEYBOARD = {"remove_keyboard": True}
 
+# Кнопки шага проверяются по коду в callback_data, а не по номеру сообщения: если Telegram
+# доставил сообщение, но ответ сервера потерялся (медленная связь), номер неизвестен,
+# а кнопки всё равно должны работать. Код меняется на каждом шаге — старые кнопки не действуют.
+STEP_MESSAGE_KEYS = {"lang": "lang_msg", "region": "region_msg", "confirm": "summary_msg"}
+
+
+def new_step_key() -> str:
+    return secrets.token_hex(3)
+
 
 class AppealBot:
-    def __init__(self, api, operator_chat_id: int | None):
+    def __init__(self, api, operator_chat_id: int | None, background=None):
         self.api = api
         self.operator_chat_id = operator_chat_id
+        # Вызовы, результата которых заявитель не ждёт (ответ на нажатие, снять кнопки,
+        # реакция), выполняются в фоне: следующий шаг приходит без задержки.
+        self.background = background
 
     # ------------------------------------------------------------------ вход
 
@@ -117,6 +130,13 @@ class AppealBot:
             method(*args)
         except (TelegramError, TelegramNetworkError) as exc:
             logger.info("Telegram: %s", exc)
+
+    def later(self, method, *args) -> None:
+        """Необязательный вызов Telegram: в фоне, если есть пул потоков, иначе сразу."""
+        if self.background is None:
+            self.quietly(method, *args)
+        else:
+            self.background(self.quietly, method, *args)
 
     def link(self, chat_id: int, message_id: int | None, appeal: Appeal) -> None:
         if message_id:
@@ -208,11 +228,13 @@ class AppealBot:
     # ------------------------------------------------------------ шаги
 
     def ask_language(self, chat: Chat) -> None:
-        markup = inline_keyboard([[(label, f"lang:{code}")] for code, label in texts.LANGUAGES])
-        message_id = self.send(chat.chat_id, texts.CHOOSE_LANGUAGE, markup)
+        key = new_step_key()
+        markup = inline_keyboard([[(label, f"lang:{code}:{key}")] for code, label in texts.LANGUAGES])
         chat.state = State.LANGUAGE
-        chat.draft = {"lang_msg": message_id}
+        chat.draft = {"key": key}
         chat.save(update_fields=["state", "draft", "updated_at"])
+        chat.draft["lang_msg"] = self.send(chat.chat_id, texts.CHOOSE_LANGUAGE, markup)
+        chat.save(update_fields=["draft", "updated_at"])
 
     def on_language_message(self, chat: Chat, message: dict) -> None:
         self.ask_language(chat)
@@ -269,10 +291,13 @@ class AppealBot:
 
     def ask_region(self, chat: Chat) -> None:
         lang = chat.language
-        buttons = [(texts.region_button(code, lang), f"region:{code}") for code in texts.REGION_CODES]
+        key = chat.draft["key"] = new_step_key()
+        buttons = [(texts.region_button(code, lang), f"region:{code}:{key}") for code in texts.REGION_CODES]
         rows = [buttons[i : i + 2] for i in range(0, len(buttons), 2)]
-        chat.draft["region_msg"] = self.send(chat.chat_id, texts.t(lang, "ask_region"), inline_keyboard(rows))
+        chat.draft["region_msg"] = None
         chat.save(update_fields=["state", "draft", "updated_at"])
+        chat.draft["region_msg"] = self.send(chat.chat_id, texts.t(lang, "ask_region"), inline_keyboard(rows))
+        chat.save(update_fields=["draft", "updated_at"])
 
     def on_region_message(self, chat: Chat, message: dict) -> None:
         self.send(chat.chat_id, texts.t(chat.language, "use_buttons"))
@@ -295,25 +320,32 @@ class AppealBot:
         self.send_summary(chat)
 
     def send_summary(self, chat: Chat) -> None:
+        """Сводка обращения (Ф. И. О., телефон, регион, текст) с кнопками «Подтвердить» и «Отменить»."""
         lang = chat.language
         draft = chat.draft
-        username = f"@{chat.username}" if chat.username else texts.t(lang, "not_specified")
         text = texts.t(
             lang,
             "summary",
             name=esc(draft["name"]),
             phone=esc(draft["phone"]),
             region=esc(texts.region_name(draft["region"], lang)),
-            username=esc(username),
             text=esc(draft["text"]),
         )
+        key = draft["key"] = new_step_key()
         markup = inline_keyboard(
-            [[(texts.t(lang, "confirm_yes"), "confirm:yes")], [(texts.t(lang, "confirm_no"), "confirm:no")]]
+            [
+                [(texts.t(lang, "confirm_yes"), f"confirm:yes:{key}")],
+                [(texts.t(lang, "confirm_no"), f"confirm:no:{key}")],
+            ]
         )
-        if draft.get("summary_msg"):
-            self.quietly(self.api.remove_inline_keyboard, chat.chat_id, draft["summary_msg"])
-        draft["summary_msg"] = self.send(chat.chat_id, text, markup)
+        previous = draft.get("summary_msg")
+        if previous:
+            self.later(self.api.remove_inline_keyboard, chat.chat_id, previous)
+        # Сначала сохраняем шаг: даже если ответ Telegram потеряется, кнопки сводки сработают.
+        draft["summary_msg"] = None
         chat.save(update_fields=["state", "draft", "updated_at"])
+        draft["summary_msg"] = self.send(chat.chat_id, text, markup)
+        chat.save(update_fields=["draft", "updated_at"])
 
     # ------------------------------------------------------------ кнопки
 
@@ -321,36 +353,39 @@ class AppealBot:
         message = callback.get("message") or {}
         chat_id = (message.get("chat") or {}).get("id")
         message_id = message.get("message_id")
-        action, _sep, value = (callback.get("data") or "").partition(":")
+        action, value, key = ((callback.get("data") or "").split(":") + ["", ""])[:3]
         if chat_id is None:
-            self.quietly(self.api.answer_callback, callback["id"])
+            self.later(self.api.answer_callback, callback["id"])
             return
         chat = self.get_chat(callback.get("from"), chat_id)
         draft = chat.draft or {}
+        if key:
+            current = key == draft.get("key")
+        else:  # кнопки, отправленные до появления кодов шага
+            current = message_id is not None and message_id == draft.get(STEP_MESSAGE_KEYS.get(action, ""))
 
-        if action == "lang" and chat.state == State.LANGUAGE and message_id == draft.get("lang_msg"):
-            if value in texts.LANGUAGE_CODES:
-                self.quietly(self.api.answer_callback, callback["id"])
-                chat.language = value
-                chat.save(update_fields=["language", "updated_at"])
-                self.quietly(self.api.edit_message_text, chat_id, message_id, f"🌐 {esc(texts.language_label(value))}")
-                self.begin(chat)
-                return
-        elif action == "region" and chat.state == State.REGION and message_id == draft.get("region_msg"):
-            if value in texts.REGION_CODES:
-                self.quietly(self.api.answer_callback, callback["id"])
-                lang = chat.language
-                chat.draft["region"] = value
-                chat.state = State.TEXT
-                chat.save(update_fields=["state", "draft", "updated_at"])
-                question = texts.t(lang, "ask_region")
-                region = esc(texts.region_name(value, lang))
-                self.quietly(self.api.edit_message_text, chat_id, message_id, f"{question}\n📍 <b>{region}</b>")
-                self.send(chat_id, texts.t(lang, "ask_text", limit=TEXT_LIMIT))
-                return
-        elif action == "confirm" and chat.state == State.CONFIRM and message_id == draft.get("summary_msg"):
-            self.quietly(self.api.answer_callback, callback["id"])
-            self.quietly(self.api.remove_inline_keyboard, chat_id, message_id)
+        if action == "lang" and chat.state == State.LANGUAGE and current and value in texts.LANGUAGE_CODES:
+            self.later(self.api.answer_callback, callback["id"])
+            chat.language = value
+            chat.save(update_fields=["language", "updated_at"])
+            self.later(self.api.edit_message_text, chat_id, message_id, f"🌐 {esc(texts.language_label(value))}")
+            self.begin(chat)
+            return
+        if action == "region" and chat.state == State.REGION and current and value in texts.REGION_CODES:
+            self.later(self.api.answer_callback, callback["id"])
+            lang = chat.language
+            chat.draft["region"] = value
+            chat.draft["region_msg"] = message_id
+            chat.state = State.TEXT
+            chat.save(update_fields=["state", "draft", "updated_at"])
+            question = texts.t(lang, "ask_region")
+            region = esc(texts.region_name(value, lang))
+            self.later(self.api.edit_message_text, chat_id, message_id, f"{question}\n📍 <b>{region}</b>")
+            self.send(chat_id, texts.t(lang, "ask_text", limit=TEXT_LIMIT))
+            return
+        if action == "confirm" and chat.state == State.CONFIRM and current and value in ("yes", "no"):
+            self.later(self.api.answer_callback, callback["id"])
+            self.later(self.api.remove_inline_keyboard, chat_id, message_id)
             if value == "yes":
                 self.submit(chat)
             else:
@@ -358,9 +393,9 @@ class AppealBot:
             return
 
         # Кнопка от старого сообщения (например, после /start или повторного нажатия).
-        self.quietly(self.api.answer_callback, callback["id"], texts.t(chat.language, "button_expired"))
+        self.later(self.api.answer_callback, callback["id"], texts.t(chat.language, "button_expired"))
         if message_id:
-            self.quietly(self.api.remove_inline_keyboard, chat_id, message_id)
+            self.later(self.api.remove_inline_keyboard, chat_id, message_id)
 
     # ------------------------------------------------------------ отправка обращения
 
@@ -456,10 +491,17 @@ class AppealBot:
             else:
                 for item in sent:
                     self.link(op, item.get("message_id"), appeal)
+        if self.background is None:
+            self.acknowledge(chat.chat_id, message["message_id"], chat.language, appeal.number)
+        else:
+            self.background(self.acknowledge, chat.chat_id, message["message_id"], chat.language, appeal.number)
+
+    def acknowledge(self, chat_id: int, message_id: int, language: str, number: int) -> None:
+        """Отмечает дополнение реакцией 👍, а если реакции недоступны — коротким сообщением."""
         try:
-            self.api.set_reaction(chat.chat_id, message["message_id"], REACTION)
+            self.api.set_reaction(chat_id, message_id, REACTION)
         except (TelegramError, TelegramNetworkError):
-            self.send(chat.chat_id, texts.t(chat.language, "followup_saved", number=appeal.number))
+            self.send(chat_id, texts.t(language, "followup_saved", number=number))
 
     def deliver_answer(self, appeal: Appeal, message: dict) -> None:
         """Пересылает заявителю ответ сотрудника (текст, фото, документ и т.д.) от имени бота."""

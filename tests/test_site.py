@@ -399,9 +399,69 @@ def test_admin_requires_login(site_tree):
     assert "Content-Security-Policy" not in response
 
 
+@pytest.fixture
+def secret_admin_path():
+    """Админка по адресу из DJANGO_ADMIN_PATH: URLconf пересобирается с другим путём."""
+    from django.urls import clear_url_caches
+
+    import config.urls
+
+    prefix = "/k7f2-panel/"
+    with override_settings(ADMIN_PATH="k7f2-panel", ADMIN_URL_PREFIX=prefix, CSP_EXEMPT_PREFIXES=[prefix]):
+        importlib.reload(config.urls)
+        clear_url_caches()
+        yield prefix
+    importlib.reload(config.urls)
+    clear_url_caches()
+
+
+def test_admin_moves_to_secret_path(site_tree, secret_admin_path):
+    from django.utils import translation
+
+    from core.middleware import SiteLocaleMiddleware
+
+    response = Client().get(secret_admin_path)
+    assert response.status_code == 302
+    assert response["Location"].startswith(f"{secret_admin_path}login/")
+    assert "Content-Security-Policy" not in response
+    login = Client().get(f"{secret_admin_path}login/", HTTP_ACCEPT_LANGUAGE="ru")
+    assert login.status_code == 200 and "Content-Security-Policy" not in login
+    assert Client().get("/admin/").status_code == 404
+    assert Client().get("/admin/login/").status_code == 404
+
+    request = RequestFactory(HTTP_ACCEPT_LANGUAGE="ru").get(f"{secret_admin_path}login/")
+    SiteLocaleMiddleware(lambda r: None).process_request(request)
+    assert request.LANGUAGE_CODE == "ru"
+    translation.deactivate()
+
+
+def test_deploy_check_warns_about_default_admin_path():
+    from core.checks import admin_path_check
+
+    with override_settings(ADMIN_PATH="admin"):
+        assert [w.id for w in admin_path_check(None)] == ["core.W001"]
+    with override_settings(ADMIN_PATH="k7f2-panel"):
+        assert admin_path_check(None) == []
+
+
+def test_admin_path_is_validated(monkeypatch):
+    from django.core.exceptions import ImproperlyConfigured
+
+    import config.settings.base as base
+
+    monkeypatch.setenv("DJANGO_ADMIN_PATH", "../etc")
+    with pytest.raises(ImproperlyConfigured):
+        importlib.reload(base)
+    monkeypatch.setenv("DJANGO_ADMIN_PATH", "/abc-123/")
+    importlib.reload(base)
+    assert base.ADMIN_URL_PREFIX == "/abc-123/"
+    monkeypatch.delenv("DJANGO_ADMIN_PATH")
+    importlib.reload(base)
+
+
 def test_robots_and_sitemap(site_tree):
     robots = Client().get("/robots.txt").content.decode()
-    assert "Disallow: /admin/" in robots
+    assert "admin" not in robots  # адрес админки не раскрываем
     assert "Sitemap: http://testserver/sitemap.xml" in robots
     sitemap = Client().get("/sitemap.xml")
     assert sitemap.status_code == 200

@@ -11,6 +11,7 @@
 | `DJANGO_ALLOWED_HOSTS` | нет | `reduction.uz,www.reduction.uz` | Допустимые имена хоста, через запятую |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | нет | `https://reduction.uz,https://www.reduction.uz` | Доверенные источники для форм CMS |
 | `WAGTAILADMIN_BASE_URL` | нет | `https://reduction.uz` | Адрес сайта в письмах и ссылках CMS |
+| `DJANGO_ADMIN_PATH` | рекомендуется | `admin` | Адрес админки: `https://reduction.uz/<значение>/`. Задайте случайный (`openssl rand -hex 12`), чтобы вход в CMS нельзя было найти перебором. Только латиница, цифры, `-`, `_`. Пока стоит `admin`, `check --deploy` выдаёт предупреждение `core.W001`. После смены перезапустите `web` и `bot` |
 | `DJANGO_ADMINS_EMAILS` | нет | — | Адреса для писем об ошибках сервера (через запятую) |
 | `DJANGO_SECURE_SSL_REDIRECT` | нет | `true` | Перенаправление HTTP → HTTPS на уровне Django |
 | `DJANGO_HSTS_SECONDS` | нет | `31536000` | Срок HSTS |

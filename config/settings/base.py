@@ -6,6 +6,7 @@
 """
 
 import os
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -234,6 +235,13 @@ FILE_UPLOAD_TEMP_DIR = env("FILE_UPLOAD_TEMP_DIR", str(MEDIA_ROOT / ".upload-tmp
 # --------------------------------------------------------------------------
 
 WAGTAIL_SITE_NAME = "reduction.uz"
+
+# Адрес админки. На сервере задайте случайный (DJANGO_ADMIN_PATH, например результат
+# `openssl rand -hex 12`), чтобы вход в CMS нельзя было найти перебором /admin/, /cms/ и т. п.
+ADMIN_PATH = (env("DJANGO_ADMIN_PATH", "admin") or "admin").strip("/")
+if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", ADMIN_PATH):
+    raise ImproperlyConfigured("DJANGO_ADMIN_PATH: только латинские буквы, цифры, «-» и «_» (до 64 символов)")
+ADMIN_URL_PREFIX = f"/{ADMIN_PATH}/"
 WAGTAILADMIN_BASE_URL = env("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 
 WAGTAILSEARCH_BACKENDS = {
@@ -322,7 +330,7 @@ CSP_FRAME_SOURCES = [
     "https://yandex.com",
     "https://www.google.com",
 ]
-CSP_EXEMPT_PREFIXES = ["/admin/"]
+CSP_EXEMPT_PREFIXES = [ADMIN_URL_PREFIX]
 
 # --------------------------------------------------------------------------
 # Почта (необязательно)

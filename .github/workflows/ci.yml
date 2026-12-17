@@ -87,6 +87,7 @@ jobs:
             python manage.py check --deploy --fail-level WARNING
         env:
           DJANGO_SETTINGS_MODULE: config.settings.production
+          DJANGO_ADMIN_PATH: ci-${{ github.run_id }}
       - name: Pytest
         run: pytest
 
