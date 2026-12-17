@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:28+0500\n"
+"POT-Creation-Date: 2026-12-17 09:27+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Cyrl\n"
 "Language: uz-Cyrl\n"
@@ -28,6 +28,9 @@ msgstr "Сайтдан қидириш"
 
 msgid "Skip to main content"
 msgstr "Асосий мазмунга ўтиш"
+
+msgid "Back to top"
+msgstr "Юқорига"
 
 msgid "Report corruption via Telegram"
 msgstr "Коррупция ҳақида Telegram орқали хабар беринг"
@@ -90,8 +93,56 @@ msgstr "Расмий веб-сайт"
 msgid "Quick links"
 msgstr "Тезкор ҳаволалар"
 
+msgid "Move left"
+msgstr "Чапга суриш"
+
+msgid "Move right"
+msgstr "Ўнгга суриш"
+
+msgid "Hide"
+msgstr "Яшириш"
+
+#, python-brace-format
+msgid "“{title}” is hidden"
+msgstr "«{title}» яширилди"
+
+#, python-brace-format
+msgid "“{title}”: position {position} of {total}"
+msgstr "«{title}»: {total} тадан {position}-ўрин"
+
+msgid "Sorted alphabetically"
+msgstr "Алифбо бўйича сараланди"
+
+msgid "Default order restored"
+msgstr "Асл тартиб тикланди"
+
+msgid "Change undone"
+msgstr "Ўзгариш бекор қилинди"
+
 msgid "external site"
 msgstr "ташқи сайт"
+
+msgid ""
+"Drag the tiles or use the arrow buttons. The order is saved only in this "
+"browser."
+msgstr ""
+"Плиткаларни судранг ёки ўқли тугмалардан фойдаланинг. Тартиб фақат шу "
+"браузерда сақланади."
+
+msgid "Sort A–Z"
+msgstr "Алифбо бўйича"
+
+msgid "Reset"
+msgstr "Аслига қайтариш"
+
+msgid "Customize"
+msgstr "Созлаш"
+
+msgid "Done"
+msgstr "Тайёр"
+
+msgid "Undo"
+msgstr "Бекор қилиш"
 
 msgid "News"
 msgstr "Янгиликлар"

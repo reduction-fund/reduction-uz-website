@@ -15,7 +15,10 @@
     <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link rel="stylesheet" href="{% static 'css/motion.css' %}">
     <script src="{% static 'js/site.js' %}" defer></script>
+    <script src="{% static 'js/motion.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
     {% block structured_data %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -25,6 +28,10 @@
         {% block content %}{% endblock %}
     </main>
     {% include "includes/footer.html" %}
+    <button class="back-to-top" type="button" hidden>
+        <span class="back-to-top__icon">{% icon "arrow-up" %}</span>
+        <span class="back-to-top__label"><span>{% translate "Back to top" %}</span></span>
+    </button>
 </body>
 </html>
 {% endwith %}

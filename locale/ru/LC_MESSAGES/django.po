@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:28+0500\n"
+"POT-Creation-Date: 2026-12-17 09:27+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -29,6 +29,9 @@ msgstr "Поиск по сайту"
 
 msgid "Skip to main content"
 msgstr "Перейти к основному содержанию"
+
+msgid "Back to top"
+msgstr "Наверх"
 
 msgid "Report corruption via Telegram"
 msgstr "Сообщить о коррупции через Telegram"
@@ -91,8 +94,56 @@ msgstr "Официальный веб-сайт"
 msgid "Quick links"
 msgstr "Быстрые ссылки"
 
+msgid "Move left"
+msgstr "Переместить влево"
+
+msgid "Move right"
+msgstr "Переместить вправо"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+#, python-brace-format
+msgid "“{title}” is hidden"
+msgstr "«{title}»: плитка скрыта"
+
+#, python-brace-format
+msgid "“{title}”: position {position} of {total}"
+msgstr "«{title}»: место {position} из {total}"
+
+msgid "Sorted alphabetically"
+msgstr "Отсортировано по алфавиту"
+
+msgid "Default order restored"
+msgstr "Исходный порядок восстановлен"
+
+msgid "Change undone"
+msgstr "Изменение отменено"
+
 msgid "external site"
 msgstr "внешний сайт"
+
+msgid ""
+"Drag the tiles or use the arrow buttons. The order is saved only in this "
+"browser."
+msgstr ""
+"Перетаскивайте плитки или используйте кнопки со стрелками. Порядок "
+"сохраняется только в этом браузере."
+
+msgid "Sort A–Z"
+msgstr "По алфавиту"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Customize"
+msgstr "Настроить"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Undo"
+msgstr "Отменить"
 
 msgid "News"
 msgstr "Новости"
