@@ -1,15 +1,19 @@
 {% extends "base.html" %}
-{% load i18n wagtailcore_tags %}
+{% load i18n wagtailcore_tags site_tags %}
 {% block content %}
 {% include "includes/page_header.html" with title=page.title lead=page.intro %}
 <div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
     {% include "includes/section_menu.html" %}
     <div class="page-content stream">
+        {% with anticorruption=site.anticorruption_page|localized_page %}
+        {% if anticorruption and anticorruption.pk == page.pk %}{% include "includes/anticor.html" %}{% endif %}
         {% if page.body %}
-            {% include "includes/streamfield.html" with blocks=page.body %}
-        {% elif not child_pages %}
+            {# На странице обращения блок «Telegram-бот» из текста не дублирует блок выше #}
+            {% include "includes/streamfield.html" with blocks=page.body anticor_page=anticorruption.pk|default_if_none:0 %}
+        {% elif not child_pages and not anticorruption or not child_pages and anticorruption.pk != page.pk %}
             {% include "includes/empty_page.html" %}
         {% endif %}
+        {% endwith %}
         {% if child_pages %}{% include "includes/page_cards.html" with pages=child_pages %}{% endif %}
     </div>
 </div>

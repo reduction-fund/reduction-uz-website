@@ -17,7 +17,7 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": MultilingualSitemap}}, name="sitemap"),
     path("robots.txt", core_views.robots_txt, name="robots_txt"),
     # Старый сайт использовал префиксы /uz/ и /kaa/: постоянное перенаправление на новую главную.
-    re_path(r"^(?:uz|kaa)(?:/.*)?$", RedirectView.as_view(url="/uz-latn/", permanent=True)),
+    re_path(r"^(?:uz|kaa)(?:/.*)?$", RedirectView.as_view(url="/", permanent=True)),
 ]
 
 urlpatterns += i18n_patterns(
@@ -28,7 +28,9 @@ urlpatterns += i18n_patterns(
         name="translation_missing",
     ),
     path("", include(wagtail_urls)),
-    prefix_default_language=True,
+    # Узбекская латиница (язык по умолчанию) — без префикса: reduction.uz/, reduction.uz/search/.
+    # Остальные языки — /uz-cyrl/, /ru/, /en/.
+    prefix_default_language=False,
 )
 
 if settings.DEBUG:

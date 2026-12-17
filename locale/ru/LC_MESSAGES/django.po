@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 11:17+0500\n"
+"POT-Creation-Date: 2026-12-17 12:18+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -148,6 +148,12 @@ msgstr "Новости"
 msgid "All news"
 msgstr "Все новости"
 
+msgid "Documents"
+msgstr "Документы"
+
+msgid "All documents"
+msgstr "Все документы"
+
 msgid "Report corruption"
 msgstr "Сообщить о коррупции"
 
@@ -160,15 +166,6 @@ msgstr ""
 
 msgid "Telegram bot"
 msgstr "Telegram-бот"
-
-msgid "Learn more"
-msgstr "Подробнее"
-
-msgid "Documents"
-msgstr "Документы"
-
-msgid "All documents"
-msgstr "Все документы"
 
 msgid "Breadcrumbs"
 msgstr "Навигационная цепочка"
@@ -227,6 +224,9 @@ msgstr "Открыть подменю: %(title)s"
 
 msgid "Go to the website"
 msgstr "Перейти на сайт"
+
+msgid "Learn more"
+msgstr "Подробнее"
 
 msgid "Pages"
 msgstr "Страницы"

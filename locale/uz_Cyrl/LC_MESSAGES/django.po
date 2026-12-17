@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 11:17+0500\n"
+"POT-Creation-Date: 2026-12-17 12:18+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Cyrl\n"
 "Language: uz-Cyrl\n"
@@ -147,6 +147,12 @@ msgstr "Янгиликлар"
 msgid "All news"
 msgstr "Барча янгиликлар"
 
+msgid "Documents"
+msgstr "Ҳужжатлар"
+
+msgid "All documents"
+msgstr "Барча ҳужжатлар"
+
 msgid "Report corruption"
 msgstr "Коррупция ҳақида хабар беринг"
 
@@ -159,15 +165,6 @@ msgstr ""
 
 msgid "Telegram bot"
 msgstr "Telegram бот"
-
-msgid "Learn more"
-msgstr "Батафсил"
-
-msgid "Documents"
-msgstr "Ҳужжатлар"
-
-msgid "All documents"
-msgstr "Барча ҳужжатлар"
 
 msgid "Breadcrumbs"
 msgstr "Навигация занжири"
@@ -226,6 +223,9 @@ msgstr "Ички менюни очиш: %(title)s"
 
 msgid "Go to the website"
 msgstr "Сайтга ўтиш"
+
+msgid "Learn more"
+msgstr "Батафсил"
 
 msgid "Pages"
 msgstr "Саҳифалар"

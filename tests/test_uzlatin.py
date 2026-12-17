@@ -118,6 +118,6 @@ def test_search_understands_old_spelling(site_tree):
     page = StandardPage(title="Qoratoş köçasi", slug="qoratosh", intro="Toşkent şahri")
     parent.add_child(instance=page)
     get_search_backend().add(page)
-    html = Client().get("/uz-latn/search/", {"q": "Qoratosh"}).content.decode()
+    html = Client().get("/search/", {"q": "Qoratosh"}).content.decode()
     assert page.url in html
     assert 'value="Qoratosh"' in html  # в поле поиска остаётся то, что ввёл посетитель

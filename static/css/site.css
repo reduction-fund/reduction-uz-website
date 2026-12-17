@@ -269,8 +269,6 @@ html:not(.js) .lang-menu:focus-within .lang-menu__panel {
 .lang-switcher a:hover { background: var(--primary-soft); color: var(--primary-strong); }
 .lang-switcher a.is-active { background: var(--primary-soft); color: var(--primary-strong); font-weight: 700; }
 .lang-switcher__full { flex: 1 1 auto; }
-.lang-switcher__short { color: var(--text-muted); font-size: .78rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
-.lang-switcher__check { width: 16px; height: 16px; color: var(--primary); }
 
 .masthead { background: var(--surface); border-bottom: 1px solid var(--border); }
 .masthead__inner { display: flex; align-items: center; gap: 24px; padding-top: 16px; padding-bottom: 16px; }
@@ -466,6 +464,10 @@ html:not(.js) .lang-menu:focus-within .lang-menu__panel {
 .anticor__title { margin: 0 0 .3em; color: #fff; }
 .anticor__text p { margin: 0; color: #dbe7f6; max-width: 60ch; }
 .anticor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: flex-end; }
+/* На странице обращения блок стоит в колонке рядом с меню раздела: кнопки — отдельной строкой */
+.anticor--page { padding: 0; margin-bottom: 24px; }
+.anticor--page .anticor__inner { grid-template-columns: auto minmax(0, 1fr); padding: 28px; }
+.anticor--page .anticor__actions { grid-column: 1 / -1; justify-content: flex-start; }
 .anticor__more { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-weight: 600; }
 .anticor__more:hover { color: #fff; }
 .anticor__more .icon { width: 1em; height: 1em; }
@@ -839,7 +841,7 @@ a.link-card__link:hover { box-shadow: var(--shadow); border-color: var(--primary
     .page-header__icon .icon { width: 24px; height: 24px; }
     .person-card { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 16px; }
     .person-card__photo img, .person-card__placeholder { width: 84px; height: 105px; }
-    .anticor__inner { grid-template-columns: 1fr; }
+    .anticor__inner, .anticor--page .anticor__inner { grid-template-columns: 1fr; }
     .anticor__icon { width: 52px; height: 52px; }
     .event-row { align-items: flex-start; }
     .event-row__date { width: 76px; min-height: 70px; }

@@ -9,19 +9,43 @@ LANGS = ["uz-latn", "uz-cyrl", "ru", "en"]
 pytestmark = pytest.mark.django_db
 
 
-def test_root_redirects_to_default_language(site_tree):
-    response = Client().get("/")
-    assert response.status_code == 302
-    assert response["Location"] == "/uz-latn/"
+def lang_url(lang, path=""):
+    """Адрес на языке: узбекская латиница — без префикса, остальные — /uz-cyrl/, /ru/, /en/."""
+    prefix = "" if lang == settings.LANGUAGE_CODE else f"/{lang}"
+    return f"{prefix}/{path}"
 
 
-@pytest.mark.parametrize("accept", ["ru", "en-US,en;q=0.9", "uz-Cyrl"])
-def test_root_always_opens_uzbek_latin(site_tree, accept):
-    # По требованию заказчика reduction.uz открывается на латинице при любом языке браузера
-    response = Client(HTTP_ACCEPT_LANGUAGE=accept).get("/")
-    assert response.status_code == 302
-    assert response["Location"] == "/uz-latn/"
-    assert Client(HTTP_ACCEPT_LANGUAGE=accept).get("/search/")["Location"] == "/uz-latn/search/"
+@pytest.mark.parametrize("accept", ["", "ru", "en-US,en;q=0.9", "uz-Cyrl"])
+def test_root_is_uzbek_latin_without_prefix(site_tree, accept):
+    # По требованию заказчика reduction.uz — сам сайт на латинице, без /uz-latn/ и без перенаправления
+    client = Client(HTTP_ACCEPT_LANGUAGE=accept)
+    response = client.get("/")
+    assert response.status_code == 200
+    assert '<html lang="uz-Latn">' in response.content.decode()
+    assert client.get("/search/").status_code == 200
+    assert client.get("/fund/about/").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("/uz-latn/", "/"),
+        ("/uz-latn", "/"),
+        ("/uz-latn/fund/about/", "/fund/about/"),
+        ("/uz-latn/search/?q=a", "/search/?q=a"),
+    ],
+)
+def test_old_uz_latn_prefix_redirects(site_tree, old, new):
+    response = Client().get(old)
+    assert response.status_code == 301
+    assert response["Location"] == new
+
+
+def test_other_languages_keep_prefix(site_tree):
+    html = Client().get("/").content.decode()
+    for href in ('href="/uz-cyrl/"', 'href="/ru/"', 'href="/en/"', 'href="/"'):
+        assert href in html
+    assert 'href="/uz-latn/' not in html
 
 
 def test_admin_keeps_browser_language(site_tree):
@@ -37,7 +61,7 @@ def test_admin_keeps_browser_language(site_tree):
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_home_page_in_each_language(site_tree, lang):
-    response = Client().get(f"/{lang}/")
+    response = Client().get(lang_url(lang))
     assert response.status_code == 200
     html = response.content.decode()
     hreflang = {"uz-latn": "uz-Latn", "uz-cyrl": "uz-Cyrl", "ru": "ru", "en": "en"}[lang]
@@ -68,7 +92,7 @@ SUBSECTIONS = [
 @pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("path", SECTIONS + SUBSECTIONS)
 def test_site_structure_exists_in_each_language(site_tree, lang, path):
-    assert Client().get(f"/{lang}/{path}/").status_code == 200
+    assert Client().get(lang_url(lang, f"{path}/")).status_code == 200
 
 
 def test_site_structure_matches_sitemap(site_tree):
@@ -114,26 +138,27 @@ def test_external_link_page_goes_to_external_site(site_tree):
     assert 'href="https://online-mahalla.uz/" target="_blank" rel="noopener"' in html
 
 
-def test_quick_links_and_anticorruption_block_on_home(site_tree):
+def test_quick_links_on_home_and_bot_link(site_tree):
     from antikor.models import TelegramBotSettings
 
     html = Client().get("/ru/").content.decode()
     assert "Сообщить о коррупции" in html
     assert 'href="/ru/services/loan/"' in html
-    # Ссылка на бота Фонда есть сразу (миграция), ещё до ввода токена
+    # Ссылка на бота Фонда (в подвале) есть сразу (миграция), ещё до ввода токена
     assert 'href="https://t.me/Jamgarma_antikor_bot"' in html
     bot = TelegramBotSettings.load()
     bot.bot_username = ""
     bot.save()
     html = Client().get("/ru/").content.decode()
     assert "t.me/Jamgarma_antikor_bot" not in html and "{% icon" not in html
-    assert 'class="button button--light" href="https://t.me/' not in html  # кнопки бота нет
+    appeal = Client().get("/ru/contact/anti-corruption-appeal/").content.decode()
+    assert 'class="button button--light" href="https://t.me/' not in appeal  # кнопки бота нет
     bot.bot_username = "example_test_bot"
     bot.save()
     html = Client().get("/ru/").content.decode()
     assert 'href="https://t.me/example_test_bot"' in html
     appeal = Client().get("/ru/contact/anti-corruption-appeal/").content.decode()
-    assert 'href="https://t.me/example_test_bot"' in appeal
+    assert 'class="button button--light" href="https://t.me/example_test_bot"' in appeal
 
 
 def test_repealed_documents_are_not_on_home(site_tree):
@@ -165,7 +190,7 @@ def test_interface_is_translated(site_tree):
     html = Client().get("/uz-cyrl/").content.decode()
     assert "Расмий веб-сайт" in html
     assert "Official website" not in html
-    html = Client().get("/uz-latn/").content.decode()
+    html = Client().get("/").content.decode()
     assert "Rasmiy veb-sayt" in html
 
 
@@ -192,7 +217,7 @@ def test_fund_contacts_and_social_links(site_tree):
     contacts = Client().get("/ru/contact/contacts/").content.decode()
     assert "улица Караташ" in contacts and "Дружба народов" in contacts
     assert 'href="https://t.me/Jamgarma_antikor_bot"' in contacts
-    latin = Client().get("/uz-latn/contact/contacts/").content.decode()
+    latin = Client().get("/contact/contacts/").content.decode()
     assert "Toşkent şahri, Qoratoş köçasi" in latin
 
 
@@ -201,14 +226,34 @@ def test_language_menu_lists_all_languages(site_tree):
     assert 'class="lang-menu__toggle"' in html and 'aria-controls="lang-menu-panel"' in html
     assert '<span class="lang-menu__current">English</span>' in html
     for code in LANGS:
-        assert f'href="/{code}/"' in html
+        assert f'href="{lang_url(code)}"' in html
+    # В списке только названия языков, без кодов «ÖZ», «RU»
+    panel = html.split('id="lang-menu-panel"', 1)[1].split("</nav>", 1)[0]
+    assert "lang-switcher__short" not in panel and "lang-switcher__check" not in panel
+    for label in ("Özbekça", "Ўзбекча", "Русский", "English"):
+        assert f'<span class="lang-switcher__full">{label}</span>' in panel
+
+
+def test_anticorruption_block_only_on_appeal_page(site_tree):
+    for lang in LANGS:
+        home = Client().get(lang_url(lang)).content.decode()
+        assert 'class="anticor' not in home
+    appeal = Client().get("/ru/contact/anti-corruption-appeal/").content.decode()
+    assert 'class="anticor anticor--page"' in appeal and "+998 71 238 69 96" in appeal
+    assert appeal.count('href="https://t.me/Jamgarma_antikor_bot"') == 2  # блок и подвал, без дубля
+    assert 'class="bot-card"' not in appeal
+    assert 'class="button button--light" href="https://t.me/Jamgarma_antikor_bot"' in appeal
+    latin = Client().get("/contact/anti-corruption-appeal/").content.decode()
+    assert 'class="anticor anticor--page"' in latin
+    other = Client().get("/ru/contact/contacts/").content.decode()
+    assert 'class="anticor' not in other
 
 
 @pytest.mark.parametrize("lang", ["uz-latn"])
 def test_uzbek_latin_uses_new_letters(site_tree, lang):
     from core.uzlatin import needs_conversion
 
-    html = Client().get(f"/{lang}/").content.decode()
+    html = Client().get(lang_url(lang)).content.decode()
     assert "Özbekça" in html and "Bosh sahifa" not in html
     assert "Jamğarma haqida" in html
     body = html.partition("<body")[2]
@@ -255,10 +300,10 @@ def test_cover_alt_text_is_per_language_page(ru_news):
 
 def test_untranslated_page_links_to_notice_not_other_language(ru_news):
     html = Client().get("/ru/press/news/test-news/").content.decode()
-    missing_url = f"/uz-latn/translation-missing/{ru_news.pk}/"
+    missing_url = f"/translation-missing/{ru_news.pk}/"
     assert missing_url in html
     # hreflang только для существующих переводов
-    assert 'hreflang="uz-Latn" href="http://testserver/uz-latn/press/news/test-news/"' not in html
+    assert 'hreflang="uz-Latn" href="http://testserver/press/news/test-news/"' not in html
 
     response = Client().get(missing_url)
     assert response.status_code == 404
@@ -280,7 +325,7 @@ def test_translation_missing_redirects_when_translation_exists(site_tree):
 
 def test_news_listing_is_per_language(ru_news):
     assert "Тестовая новость" in Client().get("/ru/press/news/").content.decode()
-    assert "Тестовая новость" not in Client().get("/uz-latn/press/news/").content.decode()
+    assert "Тестовая новость" not in Client().get("/press/news/").content.decode()
     assert "Тестовая новость" in Client().get("/ru/").content.decode()
     assert "Тестовая новость" not in Client().get("/en/").content.decode()
 
@@ -303,14 +348,15 @@ def test_search_page_is_noindex(site_tree):
 @pytest.mark.parametrize(
     "path",
     [
+        "/debt-check/",
         "/uz-latn/debt-check/",
         "/ru/debt-check/",
-        "/uz-latn/profile/",
-        "/uz-latn/dashboard/",
+        "/profile/",
+        "/dashboard/",
         "/auth/myid/login/",
         "/auth/myid/callback/",
-        "/uz-latn/guides/",
-        "/uz-latn/leaders/",
+        "/guides/",
+        "/leaders/",
         "/ru/api/profile/data/",
     ],
 )
@@ -323,7 +369,7 @@ def test_legacy_financial_and_personal_routes_are_gone(site_tree, path):
 def test_old_language_prefixes_redirect_to_new_home(site_tree, path):
     response = Client().get(path)
     assert response.status_code == 301
-    assert response["Location"] == "/uz-latn/"
+    assert response["Location"] == "/"
 
 
 def test_no_legacy_debt_models_or_settings():
@@ -361,7 +407,7 @@ def test_robots_and_sitemap(site_tree):
     assert sitemap.status_code == 200
     content = sitemap.content.decode()
     for lang in LANGS:
-        assert f"http://testserver/{lang}/press/news/" in content
+        assert f"http://testserver{lang_url(lang)}press/news/" in content
     assert 'hreflang="uz-Cyrl" href="http://testserver/uz-cyrl/press/news/"' in content
 
 
@@ -407,7 +453,7 @@ OFFICIAL_NAMES = {
 
 @pytest.mark.parametrize("lang", OFFICIAL_NAMES)
 def test_official_fund_name_on_every_language(site_tree, lang):
-    html = Client().get(f"/{lang}/").content.decode()
+    html = Client().get(lang_url(lang)).content.decode()
     assert OFFICIAL_NAMES[lang] in html
     assert "фонд по сокращению бедности" not in html
 
@@ -428,3 +474,15 @@ def test_org_name_migration_keeps_custom_name(db):
     assert site_settings.org_name_ru == OFFICIAL_NAMES["ru"]
     assert site_settings.org_name_uz_latn == OFFICIAL_NAMES["uz-latn"]
     assert site_settings.org_name_en == "Custom name"
+
+
+def test_telegram_bot_block_still_works_on_other_pages(site_tree):
+    from wagtail.models import Locale
+
+    from pages.models import StandardPage
+
+    page = StandardPage.objects.get(locale=Locale.objects.get(language_code="ru"), slug="about")
+    page.body = [("telegram_bot", None)]
+    page.save_revision().publish()
+    html = Client().get("/ru/fund/about/").content.decode()
+    assert 'class="bot-card"' in html and 'class="anticor' not in html

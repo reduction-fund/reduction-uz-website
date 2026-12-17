@@ -42,7 +42,7 @@
                             <li>
                                 <a href="{{ lang.url }}" hreflang="{{ lang.hreflang }}" lang="{{ lang.hreflang }}"
                                    {% if lang.active %}aria-current="true" class="is-active"{% endif %}
-                                   {% if not lang.available %}rel="nofollow" title="{% translate 'Not yet translated' %}"{% endif %}><span class="lang-switcher__full">{{ lang.label }}</span><span class="lang-switcher__short" aria-hidden="true">{{ lang.short }}</span>{% if lang.active %}{% icon "check" "lang-switcher__check" %}{% endif %}</a>
+                                   {% if not lang.available %}rel="nofollow" title="{% translate 'Not yet translated' %}"{% endif %}><span class="lang-switcher__full">{{ lang.label }}</span></a>
                             </li>
                         {% endfor %}
                         </ul>

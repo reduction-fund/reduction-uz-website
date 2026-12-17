@@ -1,4 +1,4 @@
-{% load i18n site_tags %}{% with bot=settings.antikor.TelegramBotSettings %}{% if bot.enabled and bot.bot_url %}
+{% load i18n site_tags %}{% with bot=settings.antikor.TelegramBotSettings %}{% if bot.enabled and bot.bot_url and anticor_page != page.pk %}
 <section class="bot-card" aria-labelledby="bot-card-title">
     <span class="bot-card__icon">{% icon "send" %}</span>
     <div class="bot-card__text">

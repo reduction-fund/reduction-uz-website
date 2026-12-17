@@ -47,7 +47,9 @@ def robots_txt(request):
     lines = [
         "User-agent: *",
         "Disallow: /admin/",
+        "Disallow: /search/",
         "Disallow: /*/search/",
+        "Disallow: /translation-missing/",
         "Disallow: /*/translation-missing/",
         "",
         f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",

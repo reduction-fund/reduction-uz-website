@@ -2,7 +2,7 @@
 
 from django.conf import settings
 from django.db import DatabaseError, connection
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponsePermanentRedirect
 from django.middleware.locale import LocaleMiddleware
 from django.utils import translation
 
@@ -74,16 +74,28 @@ class SiteLocaleMiddleware(LocaleMiddleware):
     Стандартный LocaleMiddleware выбирает язык по cookie и заголовку
     Accept-Language: браузер с русским интерфейсом открыл бы reduction.uz
     на русском. По требованию заказчика адрес без языка (``/``, ``/search/``
-    и т. п.) открывается на LANGUAGE_CODE. Админка и служебные адреса
+    и т. п.) — это узбекская латиница (LANGUAGE_CODE), а адреса с префиксом
+    ``/uz-latn/`` постоянно перенаправляются на адрес без него. Админка и служебные адреса
     по-прежнему следуют настройкам браузера сотрудника.
     """
 
     STAFF_PREFIXES = ("/admin/", "/documents/")
 
     def process_request(self, request):
-        super().process_request(request)
+        # Узбекская латиница живёт без префикса: /uz-latn/… → /… (старые ссылки и закладки).
+        default_prefix = f"/{settings.LANGUAGE_CODE}"
         path = request.path_info
-        if path.startswith(self.STAFF_PREFIXES) or translation.get_language_from_path(path):
-            return
-        translation.activate(settings.LANGUAGE_CODE)
-        request.LANGUAGE_CODE = translation.get_language()
+        if path.lower() == default_prefix or path.lower().startswith(default_prefix + "/"):
+            target = path[len(default_prefix) :] or "/"
+            query = request.META.get("QUERY_STRING", "")
+            return HttpResponsePermanentRedirect(f"{target}?{query}" if query else target)
+        if path.startswith(self.STAFF_PREFIXES):
+            # Без префикса LocaleMiddleware выбрал бы язык по умолчанию: сотрудникам — язык браузера.
+            translation.activate(translation.get_language_from_request(request))
+            request.LANGUAGE_CODE = translation.get_language()
+            return None
+        super().process_request(request)
+        if not translation.get_language_from_path(path):
+            translation.activate(settings.LANGUAGE_CODE)
+            request.LANGUAGE_CODE = translation.get_language()
+        return None
