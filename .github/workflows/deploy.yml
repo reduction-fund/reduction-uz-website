@@ -1,7 +1,12 @@
-# Ручное развёртывание production (reduction.uz) на VPS.
+# Развёртывание production (reduction.uz) на VPS.
 #
-# Запуск: Actions → «Развёртывание (production)» → Run workflow → ветка main.
-# Автоматического запуска нет. На VPS выполняется ровно одна команда:
+# Когда запускается:
+#   - автоматически — после успешного CI на push в main (событие workflow_run);
+#   - вручную — Actions → «Развёртывание (production)» → Run workflow → ветка main.
+# CI из других веток, проверки pull request (в том числе из форков), отменённые
+# и упавшие прогоны CI развёртывание не запускают: см. задание «Проверка условий».
+#
+# На VPS выполняется ровно одна команда:
 #   sudo -n /usr/local/sbin/reduction-deploy
 # Сам сценарий развёртывания и правило sudoers для него хранятся только на сервере.
 #
@@ -15,26 +20,93 @@ name: Развёртывание (production)
 
 on:
   workflow_dispatch:
+  # workflow_run всегда берёт этот файл из ветки main, поэтому изменить
+  # условия развёртывания из другой ветки или pull request нельзя.
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 # Токен GITHUB_TOKEN не нужен: код не скачивается, всё делает сервер.
 permissions: {}
 
-# Одновременно идёт не больше одного развёртывания; начатое не отменяется,
-# следующий запуск ждёт его завершения.
-concurrency:
-  group: production-deploy
-  cancel-in-progress: false
-
 jobs:
+  gate:
+    name: Проверка условий
+    # Прогоны CI не из push в main этого репозитория отсекаются здесь же, без runner.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - name: Проверка ветки и прогона CI
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          CI_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CI_EVENT: ${{ github.event.workflow_run.event }}
+          CI_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            workflow_dispatch)
+              if [ "$REF" != "refs/heads/main" ]; then
+                echo "::error::Развёртывание разрешено только из ветки main (выбрано: $REF)."
+                exit 1
+              fi
+              ;;
+            workflow_run)
+              # Повтор условий задания: на случай, если их случайно ослабят в if.
+              if [ "$CI_CONCLUSION" != "success" ] || [ "$CI_BRANCH" != "main" ] \
+                || [ "$CI_EVENT" != "push" ] || [ "$CI_REPO" != "$REPO" ]; then
+                echo "::error::Прогон CI не подходит для развёртывания."
+                exit 1
+              fi
+              # Сервер разворачивает текущий main. Если после проверенного коммита
+              # в main уже пришёл новый, ждём его CI: он запустит развёртывание сам.
+              tip="$(git ls-remote --exit-code "$SERVER_URL/$REPO.git" refs/heads/main | cut -f1)"
+              if [ "$tip" != "$CI_SHA" ]; then
+                echo "::notice::main уже ушёл вперёд (${tip:0:7}), развёртывание ${CI_SHA:0:7} пропущено — его выполнит CI нового коммита."
+                echo "deploy=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              ;;
+            *)
+              echo "::error::Неожиданное событие: $EVENT."
+              exit 1
+              ;;
+          esac
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
   deploy:
     name: Развёртывание на VPS
+    needs: gate
+    if: needs.gate.outputs.deploy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Одновременно идёт не больше одного развёртывания; начатое не отменяется,
+    # следующий запуск ждёт его завершения. Пропущенные запуски получают свою
+    # группу, чтобы не вытеснить из очереди ожидающее настоящее развёртывание.
+    concurrency:
+      group: ${{ needs.gate.outputs.deploy == 'true' && 'production-deploy' || format('production-deploy-skipped-{0}', github.run_id) }}
+      cancel-in-progress: false
     steps:
       - name: Проверка ветки
         env:
           REF: ${{ github.ref }}
         run: |
+          # И для ручного запуска, и для workflow_run здесь должна быть ветка main.
           if [ "$REF" != "refs/heads/main" ]; then
             echo "::error::Развёртывание разрешено только из ветки main (выбрано: $REF)."
             exit 1
