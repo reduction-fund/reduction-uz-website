@@ -1,0 +1,98 @@
+# Ручное развёртывание production (reduction.uz) на VPS.
+#
+# Запуск: Actions → «Развёртывание (production)» → Run workflow → ветка main.
+# Автоматического запуска нет. На VPS выполняется ровно одна команда:
+#   sudo -n /usr/local/sbin/reduction-deploy
+# Сам сценарий развёртывания и правило sudoers для него хранятся только на сервере.
+#
+# Секреты репозитория (Settings → Secrets and variables → Actions):
+#   DEPLOY_SSH_KEY      — приватный SSH-ключ для входа на VPS;
+#   DEPLOY_KNOWN_HOSTS  — публичный ключ VPS в формате known_hosts (ssh-keyscan, сверенный с сервером);
+#   DEPLOY_HOST         — адрес VPS;
+#   DEPLOY_USER         — пользователь VPS.
+
+name: Развёртывание (production)
+
+on:
+  workflow_dispatch:
+
+# Токен GITHUB_TOKEN не нужен: код не скачивается, всё делает сервер.
+permissions: {}
+
+# Одновременно идёт не больше одного развёртывания; начатое не отменяется,
+# следующий запуск ждёт его завершения.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Развёртывание на VPS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Проверка ветки
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Развёртывание разрешено только из ветки main (выбрано: $REF)."
+            exit 1
+          fi
+
+      - name: Проверка секретов
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          missing=0
+          for name in DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST DEPLOY_USER; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Не задан секрет $name."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Подготовка SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/reduction_deploy_key
+          chmod 600 ~/.ssh/reduction_deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          if ! ssh-keygen -y -f ~/.ssh/reduction_deploy_key >/dev/null; then
+            echo "::error::DEPLOY_SSH_KEY не является корректным приватным ключом без пароля."
+            exit 1
+          fi
+
+      - name: Развёртывание
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          # Код завершения ssh — это код завершения команды на сервере (или 255 при ошибке
+          # подключения), поэтому любая ошибка завершает шаг с ненулевым кодом.
+          ssh -T \
+            -i ~/.ssh/reduction_deploy_key \
+            -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o "UserKnownHostsFile=~/.ssh/known_hosts" \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=4 \
+            -- "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            'sudo -n /usr/local/sbin/reduction-deploy'
+
+      - name: Удаление ключа с runner
+        if: always()
+        run: rm -f ~/.ssh/reduction_deploy_key
