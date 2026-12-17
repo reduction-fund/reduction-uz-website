@@ -73,8 +73,9 @@ jobs:
                 echo "::error::Прогон CI не подходит для развёртывания."
                 exit 1
               fi
-              # Сервер разворачивает текущий main. Если после проверенного коммита
-              # в main уже пришёл новый, ждём его CI: он запустит развёртывание сам.
+              # Ранний отсев: если после проверенного коммита в main уже пришёл новый,
+              # не встаём в очередь — развёртывание запустит CI нового коммита.
+              # Решающая проверка повторяется в задании deploy перед SSH.
               tip="$(git ls-remote --exit-code "$SERVER_URL/$REPO.git" refs/heads/main | cut -f1)"
               if [ "$tip" != "$CI_SHA" ]; then
                 echo "::notice::main уже ушёл вперёд (${tip:0:7}), развёртывание ${CI_SHA:0:7} пропущено — его выполнит CI нового коммита."
@@ -145,7 +146,39 @@ jobs:
             exit 1
           fi
 
+      # Сервер разворачивает текущую вершину main (git pull), а не конкретный коммит.
+      # Пока это задание ждало своей очереди (concurrency), в main мог прийти новый
+      # коммит, чей CI ещё не завершён. Поэтому вершина main сверяется с коммитом,
+      # прошедшим CI, уже после получения блокировки — непосредственно перед SSH.
+      - name: Проверка актуальности main
+        id: fresh
+        env:
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != "workflow_run" ]; then
+            # Ручной запуск: разворачивается текущий main, как и раньше.
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! [[ "$CI_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Не удалось определить коммит, прошедший CI."
+            exit 1
+          fi
+          tip="$(git ls-remote --exit-code "$SERVER_URL/$REPO.git" refs/heads/main | cut -f1)"
+          if [ "$tip" != "$CI_SHA" ]; then
+            echo "::notice::main уже ушёл вперёд (${tip:0:7}), развёртывание ${CI_SHA:0:7} пропущено — его выполнит CI нового коммита."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "main = ${CI_SHA:0:7}, коммит прошёл CI — развёртываю."
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
       - name: Развёртывание
+        if: steps.fresh.outputs.deploy == 'true'
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
