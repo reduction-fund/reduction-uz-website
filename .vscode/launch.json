@@ -1,0 +1,33 @@
+{
+  // Запуск сайта и Telegram-бота из VS Code (вкладка «Запуск и отладка», F5).
+  // Нужно расширение Python и выбранный интерпретатор из .venv.
+  // Порядок первого запуска — docs/TELEGRAM_BOT.md.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Сайт (runserver)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "127.0.0.1:8000"],
+      "django": true,
+      "justMyCode": true
+    },
+    {
+      "name": "Бот (runbot)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runbot"],
+      "django": true,
+      "justMyCode": true
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Сайт + бот",
+      "configurations": ["Сайт (runserver)", "Бот (runbot)"],
+      "stopAll": true
+    }
+  ]
+}

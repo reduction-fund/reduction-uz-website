@@ -101,6 +101,16 @@ class SiteSettings(BaseGenericSetting):
         help_text="Например, https://yandex.uz/map-widget/v1/?... — из кнопки «Поделиться → Виджет».",
     )
     map_link = models.URLField("Ссылка на карту", blank=True)
+    anticorruption_page = models.ForeignKey(
+        "wagtailcore.Page",
+        verbose_name="Страница «Обращение по противодействию коррупции»",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="На неё ведёт блок «Сообщите о коррупции» на главной. "
+        "Выберите страницу на любом языке — посетитель попадёт на её перевод.",
+    )
 
     # Официальные социальные сети
     telegram_url = models.URLField("Telegram", blank=True)
@@ -134,6 +144,7 @@ class SiteSettings(BaseGenericSetting):
                         heading="Связь",
                     ),
                     MultiFieldPanel([FieldPanel("map_embed_url"), FieldPanel("map_link")], heading="Карта"),
+                    FieldPanel("anticorruption_page"),
                 ],
                 heading="Контакты",
             ),

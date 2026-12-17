@@ -1,22 +1,22 @@
-{% load i18n wagtailcore_tags %}
+{% load i18n wagtailcore_tags site_tags %}
 <nav class="main-nav" id="main-nav" aria-label="{% translate 'Main menu' %}">
     <div class="container">
         <ul class="main-nav__list">
-            {% if home %}
-            <li class="main-nav__item"><a class="main-nav__link" href="{% pageurl home %}"{% if request.path == home.url %} aria-current="page"{% endif %}>{% translate "Home" %}</a></li>
-            {% endif %}
             {% for item in items %}
             <li class="main-nav__item{% if item.children %} has-children{% endif %}{% if item.active %} is-active{% endif %}">
-                <a class="main-nav__link" href="{% pageurl item.page %}"{% if item.active %} aria-current="true"{% endif %}>{{ item.page.title }}</a>
+                <a class="main-nav__link" {% link_attrs item.page %}{% if item.active %} aria-current="true"{% endif %}>{{ item.page.title }}</a>
                 {% if item.children %}
                 <button class="submenu-toggle" type="button" aria-expanded="false" aria-controls="submenu-{{ item.page.pk }}">
+                    {% icon "chevron-down" %}
                     <span class="visually-hidden">{% blocktranslate with title=item.page.title %}Open submenu: {{ title }}{% endblocktranslate %}</span>
                 </button>
-                <ul class="submenu" id="submenu-{{ item.page.pk }}">
-                    {% for child in item.children %}
-                    <li><a href="{% pageurl child %}">{{ child.title }}</a></li>
-                    {% endfor %}
-                </ul>
+                <div class="submenu" id="submenu-{{ item.page.pk }}">
+                    <ul class="submenu__list">
+                        {% for child in item.children %}
+                        <li><a {% link_attrs child %}{% if page and page.pk == child.pk %} aria-current="page"{% endif %}>{{ child.title }}{% if child.is_external_link %}{% icon "external" "icon--inline" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% endif %}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
                 {% endif %}
             </li>
             {% endfor %}

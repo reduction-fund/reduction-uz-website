@@ -5,7 +5,8 @@
   Переводчики         — правят любые страницы (языковые версии), без публикации.
   Редакторы           — проверяют, правят и публикуют материалы.
   Администраторы      — всё содержимое, рубрики, «Сведения о Фонде», медиатека.
-  Суперпользователь   — флаг is_superuser (управление пользователями и настройками).
+  Антикоррупция       — только просмотр обращений из Telegram-бота (без доступа к страницам).
+  Суперпользователь   — флаг is_superuser (пользователи, настройки, токен Telegram-бота).
 
     python manage.py setup_roles
 """
@@ -70,6 +71,10 @@ MODEL_PERMS = {
     ],
 }
 
+# Роль без прав на страницы: просмотр обращений антикоррупционного бота.
+ANTICORRUPTION_GROUP = "Антикоррупция"
+ANTICORRUPTION_PERMS = ["antikor.view_appeal"]
+
 
 class Command(BaseCommand):
     help = "Создаёт группы ролей сотрудников и назначает им права."
@@ -97,6 +102,13 @@ class Command(BaseCommand):
                 perm = Permission.objects.get(content_type__app_label=app_label, codename=codename)
                 group.permissions.add(perm)
             self.stdout.write(f"  роль «{name}»: готова")
+
+        group, _ = Group.objects.get_or_create(name=ANTICORRUPTION_GROUP)
+        group.permissions.add(access_admin)
+        for full in ANTICORRUPTION_PERMS:
+            app_label, codename = full.split(".")
+            group.permissions.add(Permission.objects.get(content_type__app_label=app_label, codename=codename))
+        self.stdout.write(f"  роль «{ANTICORRUPTION_GROUP}»: готова")
 
         # Согласование публикаций: задача стандартного процесса Wagtail назначается редакторам.
         editors = Group.objects.get(name="Редакторы")

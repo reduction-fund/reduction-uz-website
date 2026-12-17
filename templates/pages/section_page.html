@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title lead=page.intro header_icon=page.icon %}
+<div class="container page-body">
+    {% if child_pages %}
+        {% include "includes/page_cards.html" with pages=child_pages %}
+    {% elif not page.body %}
+        {% include "includes/empty_page.html" %}
+    {% endif %}
+    {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
+</div>
+{% endblock %}

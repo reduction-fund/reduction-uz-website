@@ -10,6 +10,7 @@ from wagtail.snippets.models import register_snippet
 from core.blocks import BodyBlock
 from core.models import MultilingualNameMixin
 from news.models import paginate
+from pages.models import CONTAINER_PAGE_TYPES, SectionMenuMixin
 
 
 @register_snippet
@@ -28,11 +29,17 @@ class DocumentCategory(MultilingualNameMixin, models.Model):
         return self.name_uz_latn
 
 
-class DocumentIndexPage(Page):
+class DocumentIndexPage(SectionMenuMixin, Page):
     intro = models.TextField("Краткое описание", blank=True, max_length=600)
+    show_on_home = models.BooleanField(
+        "Показывать документы на главной странице",
+        default=True,
+        help_text="Снимите отметку для раздела утративших силу документов.",
+    )
 
     content_panels = Page.content_panels + [FieldPanel("intro")]
-    parent_page_types = ["home.HomePage", "pages.StandardPage"]
+    settings_panels = Page.settings_panels + [FieldPanel("show_on_home")]
+    parent_page_types = CONTAINER_PAGE_TYPES
     subpage_types = ["site_documents.DocumentPage"]
     template = "documents/document_index_page.html"
 

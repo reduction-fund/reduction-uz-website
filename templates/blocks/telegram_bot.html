@@ -1,0 +1,10 @@
+{% load i18n site_tags %}{% with bot=settings.antikor.TelegramBotSettings %}{% if bot.enabled and bot.bot_url %}
+<section class="bot-card" aria-labelledby="bot-card-title">
+    <span class="bot-card__icon">{% icon "send" %}</span>
+    <div class="bot-card__text">
+        <h2 class="bot-card__title" id="bot-card-title">{% translate "Report corruption via Telegram" %}</h2>
+        <p>{% translate "Write to our official Telegram bot. Your data is confidential and is not shared with third parties." %}</p>
+    </div>
+    <a class="button" href="{{ bot.bot_url }}" target="_blank" rel="noopener">{% icon "send" %}{% translate "Write to the bot" %}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a>
+</section>
+{% endif %}{% endwith %}

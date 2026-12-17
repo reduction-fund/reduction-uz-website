@@ -5,19 +5,12 @@
 <div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
     {% include "includes/section_menu.html" %}
     <div class="page-content stream">
-        {% include "includes/streamfield.html" with blocks=page.body %}
-        {% if child_pages %}
-        <ul class="card-grid card-grid--pages">
-            {% for child in child_pages %}
-            <li class="link-card">
-                <a class="link-card__link" href="{% pageurl child %}">
-                    <span class="link-card__title">{{ child.title }}</span>
-                    {% if child.intro %}<span class="link-card__text">{{ child.intro|truncatechars:180 }}</span>{% endif %}
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
+        {% if page.body %}
+            {% include "includes/streamfield.html" with blocks=page.body %}
+        {% elif not child_pages %}
+            {% include "includes/empty_page.html" %}
         {% endif %}
+        {% if child_pages %}{% include "includes/page_cards.html" with pages=child_pages %}{% endif %}
     </div>
 </div>
 {% endblock %}

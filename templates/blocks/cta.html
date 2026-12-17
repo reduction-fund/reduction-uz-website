@@ -1,0 +1,8 @@
+{% load wagtailcore_tags site_tags %}<section class="cta">
+    <div class="cta__text">
+        <h2 class="cta__title">{{ value.title }}</h2>
+        {% if value.text %}<p>{{ value.text }}</p>{% endif %}
+    </div>
+    {% if value.page %}{% with target=value.page|localized_page %}<a class="button button--light" {% link_attrs target %}>{{ value.button_text }}{% icon "arrow-right" %}</a>{% endwith %}
+    {% elif value.url %}<a class="button button--light" href="{{ value.url }}" rel="noopener">{{ value.button_text }}{% icon "external" %}</a>{% endif %}
+</section>

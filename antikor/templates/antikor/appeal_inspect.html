@@ -1,0 +1,23 @@
+{% extends "wagtailadmin/generic/inspect.html" %}
+
+{% block fields_output %}
+    {{ block.super }}
+    <h2 class="w-h2">Переписка по обращению</h2>
+    {% with conversation=object.messages.all %}
+        {% if conversation %}
+            <ol class="antikor-thread">
+                {% for item in conversation %}
+                    <li>
+                        <strong>{{ item.get_direction_display }}</strong>
+                        · {{ item.created_at|date:"d.m.Y H:i" }}
+                        {% if item.kind != "text" %}· вложение: {{ item.kind }}{% endif %}
+                        {% if item.text %}<div style="white-space: pre-wrap">{{ item.text }}</div>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+            <p class="help-block">Вложения (фото, документы, голосовые) хранятся в Telegram — в чате ответственного сотрудника.</p>
+        {% else %}
+            <p>Уточнений и ответов пока нет.</p>
+        {% endif %}
+    {% endwith %}
+{% endblock %}

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:41+0500\n"
+"POT-Creation-Date: 2026-12-16 17:28+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: en\n"
 "Language: en\n"
@@ -27,6 +27,20 @@ msgstr ""
 msgid "Skip to main content"
 msgstr ""
 
+msgid "Report corruption via Telegram"
+msgstr ""
+
+msgid ""
+"Write to our official Telegram bot. Your data is confidential and is not "
+"shared with third parties."
+msgstr ""
+
+msgid "Write to the bot"
+msgstr ""
+
+msgid "opens in a new tab"
+msgstr ""
+
 msgid "Translation not available"
 msgstr ""
 
@@ -48,7 +62,7 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
-msgid "There are no documents in this language yet."
+msgid "Nothing was found. Try changing your query."
 msgstr ""
 
 msgid "Number"
@@ -66,10 +80,33 @@ msgstr ""
 msgid "Official source"
 msgstr ""
 
+msgid "Official website"
+msgstr ""
+
+msgid "Quick links"
+msgstr ""
+
+msgid "external site"
+msgstr ""
+
 msgid "News"
 msgstr ""
 
 msgid "All news"
+msgstr ""
+
+msgid "Report corruption"
+msgstr ""
+
+msgid ""
+"If you have encountered corruption, let us know. Your data is confidential "
+"and is not shared with third parties."
+msgstr ""
+
+msgid "Telegram bot"
+msgstr ""
+
+msgid "Learn more"
 msgstr ""
 
 msgid "Documents"
@@ -84,7 +121,10 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-msgid "Contacts"
+msgid "This section is being prepared"
+msgstr ""
+
+msgid "Information will be published soon."
 msgstr ""
 
 msgid "Phone"
@@ -93,22 +133,16 @@ msgstr ""
 msgid "Hotline"
 msgstr ""
 
-msgid "Email"
-msgstr ""
-
 msgid "Official social media"
 msgstr ""
 
-msgid "opens in a new tab"
-msgstr ""
-
-msgid "Sections"
+msgid "Site map"
 msgstr ""
 
 msgid "When using site materials, a link to the source is required."
 msgstr ""
 
-msgid "Official website"
+msgid "Dark theme"
 msgstr ""
 
 msgid "Language"
@@ -127,6 +161,9 @@ msgstr ""
 msgid "Open submenu: %(title)s"
 msgstr ""
 
+msgid "Go to the website"
+msgstr ""
+
 msgid "Pages"
 msgstr ""
 
@@ -136,10 +173,28 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-msgid "Categories"
+msgid "Upcoming events"
 msgstr ""
 
-msgid "There are no publications in this language yet."
+msgid "No upcoming events are planned yet."
+msgstr ""
+
+msgid "Past events"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "End"
+msgstr ""
+
+msgid "Location"
+msgstr ""
+
+msgid "Events calendar"
+msgstr ""
+
+msgid "Categories"
 msgstr ""
 
 msgid "More news"
@@ -154,6 +209,9 @@ msgstr ""
 msgid "Fax"
 msgstr ""
 
+msgid "Email"
+msgstr ""
+
 msgid "Working hours"
 msgstr ""
 
@@ -166,11 +224,41 @@ msgstr ""
 msgid "Open in maps"
 msgstr ""
 
+msgid "Reception days"
+msgstr ""
+
+msgid "Biography"
+msgstr ""
+
 #, python-format
 msgid "Found %(counter)s result"
 msgid_plural "Found %(counter)s results"
 msgstr[0] "Found %(counter)s result"
 msgstr[1] "Found %(counter)s results"
 
-msgid "Nothing was found. Try changing your query."
+msgid "Status"
+msgstr ""
+
+msgid "Published"
+msgstr ""
+
+msgid "Deadline"
+msgstr ""
+
+msgid "There are no announcements yet."
+msgstr ""
+
+msgid "All announcements"
+msgstr ""
+
+msgid "Accepting applications"
+msgstr ""
+
+msgid "Applications closed"
+msgstr ""
+
+msgid "Results announced"
+msgstr ""
+
+msgid "Cancelled"
 msgstr ""

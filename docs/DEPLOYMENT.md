@@ -4,13 +4,18 @@
 
 ## 1. Требования к серверу
 
-| Параметр | Минимум | Рекомендуется |
-|---|---|---|
-| CPU | 2 vCPU | 2–4 vCPU |
-| Память | 2 ГБ | 4 ГБ |
-| Диск | 30 ГБ SSD | 60 ГБ SSD (рост медиафайлов и копий) |
-| ОС | Ubuntu 24.04 LTS или Debian 13 | |
-| Сеть | Публичный IPv4, открытые порты 80 и 443 | |
+| Параметр | Минимум | Рекомендуется | Сервер фонда |
+|---|---|---|---|
+| CPU | 2 vCPU | 2–4 vCPU | 4 ядра |
+| Память | 2 ГБ | 4 ГБ | 8 ГБ |
+| Диск | 30 ГБ SSD | 60 ГБ SSD (рост медиафайлов и копий) | 120 ГБ NVMe |
+| ОС | Ubuntu 24.04 LTS или Debian 13 | Ubuntu 26.04 LTS | Ubuntu 26.04 LTS |
+| Сеть | Публичный IPv4, открытые порты 80 и 443 | | TAS-IX 200 Мбит/с, интернет 30 Мбит/с |
+
+Сервера фонда хватает с запасом для сайта и Telegram-бота: в работе все
+контейнеры вместе занимают порядка 1–1,5 ГБ памяти. Посетители из Узбекистана
+идут через TAS-IX. Боту нужен выход в интернет к `api.telegram.org` (исходящий
+HTTPS; входящие порты для бота не нужны, он сам опрашивает Telegram).
 
 Желательно, чтобы VPS находился в Узбекистане (требования к размещению
 государственных ресурсов уточнить у фонда) и чтобы провайдер делал снимки диска.
@@ -43,7 +48,14 @@ sudo ufw enable
 > во внешнюю сеть не выходят.
 
 Docker Engine и плагин Compose — из официального репозитория Docker:
-https://docs.docker.com/engine/install/ubuntu/
+https://docs.docker.com/engine/install/ubuntu/ (перед установкой убедитесь,
+что ваша версия Ubuntu есть в списке поддерживаемых на этой странице).
+Пакет `docker.io` из репозитория Ubuntu тоже подойдёт, если в нём есть
+плагин Compose v2 (`docker compose version`).
+
+Часовой пояс сервера на работу сайта не влияет (приложение хранит время в UTC
+и показывает по Ташкенту), но для удобства чтения журналов:
+`sudo timedatectl set-timezone Asia/Tashkent`.
 
 ## 3. Установка
 
@@ -59,12 +71,21 @@ nano .env        # DJANGO_SECRET_KEY, POSTGRES_PASSWORD и прочее, см. E
 
 ```bash
 docker compose build --pull
-docker compose up -d db web scheduler
+docker compose up -d db web scheduler bot
 docker compose ps                     # web должен стать healthy
 docker compose exec web python manage.py bootstrap_site --hostname reduction.uz --port 443
 docker compose exec web python manage.py setup_roles
 docker compose exec web python manage.py createsuperuser
 ```
+
+`bootstrap_site` создаёт структуру сайта на 4 языках: 7 разделов и 36 подразделов
+по карте сайта (пустые страницы-заготовки), быстрые ссылки на главной.
+Команду можно запускать повторно: существующие страницы она не трогает.
+
+Сервис `bot` (Telegram-бот «Антикоррупция») стартует вместе с сайтом и ждёт,
+пока в админке не будет указан токен: **Настройки → Telegram-бот (антикоррупция)**. После
+сохранения токена бот подключается сам примерно за 30 секунд, перезапуск не нужен.
+Порядок настройки — [TELEGRAM_BOT.md](TELEGRAM_BOT.md).
 
 ## 4. DNS и сертификат
 
@@ -154,6 +175,8 @@ docker compose ps && docker image prune -f
 |---|---|
 | Состояние сервисов | `docker compose ps` |
 | Журналы приложения | `docker compose logs -f web` |
+| Журналы Telegram-бота | `docker compose logs -f bot` |
+| Перезапуск бота | `docker compose restart bot` |
 | Журналы Nginx | `docker compose logs -f nginx` |
 | Перезапуск | `docker compose restart web` |
 | Консоль Django | `docker compose exec web python manage.py shell` |

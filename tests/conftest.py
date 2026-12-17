@@ -2,12 +2,25 @@ import pytest
 from django.core.management import call_command
 
 
+@pytest.fixture(scope="session")
+def django_db_setup(django_db_setup, django_db_blocker):
+    """Структура сайта (языки, главные страницы, 7 разделов с подразделами) создаётся один раз.
+
+    Каждый тест работает в транзакции, которая откатывается, поэтому изменения
+    одного теста не видны другим.
+    """
+    with django_db_blocker.unblock():
+        call_command("bootstrap_site", hostname="testserver", port=80, verbosity=0)
+
+
 @pytest.fixture
 def site_tree(db):
-    """Языки, главные страницы и базовые разделы на четырёх языках."""
-    call_command("bootstrap_site", hostname="testserver", port=80, verbosity=0)
+    """Главные страницы на четырёх языках (структура уже создана в django_db_setup)."""
+    from django.core.cache import cache
+
     from home.models import HomePage
 
+    cache.clear()  # кэш адресов сайтов Wagtail не должен переживать тест
     return {p.locale.language_code: p for p in HomePage.objects.select_related("locale")}
 
 
@@ -18,7 +31,7 @@ def ru_news(site_tree):
 
     from news.models import NewsIndexPage, NewsPage
 
-    index = NewsIndexPage.objects.get(locale=Locale.objects.get(language_code="ru"))
+    index = NewsIndexPage.objects.get(locale=Locale.objects.get(language_code="ru"), slug="news")
     page = NewsPage(
         title="Тестовая новость о работе фонда",
         slug="test-news",

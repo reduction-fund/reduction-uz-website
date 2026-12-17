@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags wagtailimages_tags site_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title lead=page.intro %}
+<div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
+    {% include "includes/section_menu.html" %}
+    <div class="page-content">
+        {% with people=page.people.all %}
+        {% if people %}
+        <div class="people">
+            {% for person in people %}
+            {% ifchanged person.group %}{% if person.group %}<h2 class="people__group">{{ person.group }}</h2>{% endif %}{% endifchanged %}
+            <article class="person-card">
+                <div class="person-card__photo">
+                    {% if person.photo %}{% picture person.photo format-{webp,jpeg} fill-240x300 loading="lazy" alt="" %}
+                    {% else %}<span class="person-card__placeholder" aria-hidden="true">{% icon "users" %}</span>{% endif %}
+                </div>
+                <div class="person-card__body">
+                    <h3 class="person-card__name">{{ person.full_name }}</h3>
+                    <p class="person-card__position">{{ person.position }}</p>
+                    {% if person.phone or person.email or person.reception %}
+                    <ul class="person-card__contacts">
+                        {% if person.phone %}<li>{% icon "phone" %}<a href="tel:{{ person.phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ person.phone }}</a></li>{% endif %}
+                        {% if person.email %}<li>{% icon "mail" %}<a href="mailto:{{ person.email }}">{{ person.email }}</a></li>{% endif %}
+                        {% if person.reception %}<li>{% icon "clock" %}<span>{% translate "Reception days" %}: {{ person.reception }}</span></li>{% endif %}
+                    </ul>
+                    {% endif %}
+                    {% if person.biography %}
+                    <details class="person-card__bio">
+                        <summary>{% translate "Biography" %}</summary>
+                        <div class="rich-text">{{ person.biography|richtext }}</div>
+                    </details>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% elif not page.body %}
+            {% include "includes/empty_page.html" %}
+        {% endif %}
+        {% endwith %}
+        {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
+    </div>
+</div>
+{% endblock %}

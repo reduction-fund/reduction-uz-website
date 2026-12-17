@@ -2,20 +2,24 @@
 <header class="site-header">
     <div class="topbar">
         <div class="container topbar__inner">
-            <p class="topbar__label">{% translate "Official website" %}</p>
+            <p class="topbar__label">{% icon "shield" %}<span>{% translate "Official website" %}</span></p>
             <div class="topbar__right">
                 {% if site.trust_phone %}
                 <a class="topbar__phone" href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">
-                    <span class="visually-hidden">{% translate "Hotline" %}:</span>{{ site.trust_phone }}
+                    {% icon "phone" %}<span class="topbar__phone-label">{% translate "Hotline" %}:</span> {{ site.trust_phone }}
                 </a>
                 {% endif %}
+                <button class="theme-toggle" type="button" aria-pressed="false" hidden>
+                    {% icon "moon" "theme-toggle__moon" %}{% icon "sun" "theme-toggle__sun" %}
+                    <span class="visually-hidden">{% translate "Dark theme" %}</span>
+                </button>
                 <nav class="lang-switcher" aria-label="{% translate 'Language' %}">
                     <ul>
                     {% for lang in langs %}
                         <li>
                             <a href="{{ lang.url }}" hreflang="{{ lang.hreflang }}" lang="{{ lang.hreflang }}"
                                {% if lang.active %}aria-current="true" class="is-active"{% endif %}
-                               {% if not lang.available %}rel="nofollow" title="{% translate 'Not yet translated' %}"{% endif %}>{{ lang.label }}</a>
+                               {% if not lang.available %}rel="nofollow" title="{% translate 'Not yet translated' %}"{% endif %}><span class="lang-switcher__full">{{ lang.label }}</span><span class="lang-switcher__short" aria-hidden="true">{{ lang.short }}</span></a>
                         </li>
                     {% endfor %}
                     </ul>
@@ -24,20 +28,23 @@
         </div>
     </div>
 
-    <div class="container masthead">
-        <a class="brand" href="{% if home %}{% pageurl home %}{% else %}/{% endif %}">
-            <img class="brand__logo" src="{% static 'img/logo-96.png' %}" width="56" height="51" alt="">
-            <span class="brand__name">{% firstof site.org_name "reduction.uz" %}</span>
-        </a>
-        <form class="search-form" role="search" action="{% url 'search' %}" method="get">
-            <label class="visually-hidden" for="header-search">{% translate "Search the site" %}</label>
-            <input id="header-search" type="search" name="q" placeholder="{% translate 'Search the site' %}" maxlength="200">
-            <button type="submit">{% translate "Search" %}</button>
-        </form>
-        <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false">
-            <span class="nav-toggle__bars" aria-hidden="true"></span>
-            <span class="nav-toggle__label">{% translate "Menu" %}</span>
-        </button>
+    <div class="masthead">
+        <div class="container masthead__inner">
+            <a class="brand" href="{% if home %}{% pageurl home %}{% else %}/{% endif %}">
+                <img class="brand__logo" src="{% static 'img/logo-96.png' %}" width="56" height="51" alt="">
+                <span class="brand__name">{% firstof site.org_name "reduction.uz" %}</span>
+            </a>
+            <form class="search-form" role="search" action="{% url 'search' %}" method="get">
+                <label class="visually-hidden" for="header-search">{% translate "Search the site" %}</label>
+                {% icon "search" "search-form__icon" %}
+                <input id="header-search" type="search" name="q" placeholder="{% translate 'Search the site' %}" maxlength="200">
+                <button type="submit">{% translate "Search" %}</button>
+            </form>
+            <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false">
+                {% icon "menu" "nav-toggle__open" %}{% icon "close" "nav-toggle__close" %}
+                <span class="nav-toggle__label">{% translate "Menu" %}</span>
+            </button>
+        </div>
     </div>
 
     {% main_menu %}
@@ -45,6 +52,6 @@
 
 {% if page and page.specific.announcement %}
 <div class="announcement" role="note">
-    <div class="container">{{ page.specific.announcement|richtext }}</div>
+    <div class="container announcement__inner">{% icon "info" %}<div>{{ page.specific.announcement|richtext }}</div></div>
 </div>
 {% endif %}

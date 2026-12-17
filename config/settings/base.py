@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "pages",
     "news",
     "documents",
+    "tenders",
+    "antikor",
     "search",
     # Wagtail
     "wagtail.contrib.settings",
@@ -327,6 +329,17 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "noreply@reduction.uz")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# --------------------------------------------------------------------------
+# Антикоррупционный Telegram-бот (antikor)
+# --------------------------------------------------------------------------
+# Обычно токен и ID сотрудника задаются в админке («Настройки» → «Telegram-бот (антикоррупция)»).
+# Переменные окружения, если заданы, имеют приоритет над админкой.
+
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", "")
+_operator_chat_id = env("TELEGRAM_OPERATOR_CHAT_ID")
+TELEGRAM_OPERATOR_CHAT_ID = int(_operator_chat_id) if _operator_chat_id else None
+TELEGRAM_API_BASE = env("TELEGRAM_API_BASE", "https://api.telegram.org")
 
 # --------------------------------------------------------------------------
 # Журналирование: в stdout (собирается Docker)

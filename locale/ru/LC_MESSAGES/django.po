@@ -3,14 +3,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:41+0500\n"
+"POT-Creation-Date: 2026-12-16 17:28+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 msgid "Search"
 msgstr "Поиск"
@@ -28,6 +29,22 @@ msgstr "Поиск по сайту"
 
 msgid "Skip to main content"
 msgstr "Перейти к основному содержанию"
+
+msgid "Report corruption via Telegram"
+msgstr "Сообщить о коррупции через Telegram"
+
+msgid ""
+"Write to our official Telegram bot. Your data is confidential and is not "
+"shared with third parties."
+msgstr ""
+"Напишите в наш официальный Telegram-бот. Ваши данные конфиденциальны и не "
+"передаются третьим лицам."
+
+msgid "Write to the bot"
+msgstr "Написать в бот"
+
+msgid "opens in a new tab"
+msgstr "откроется в новой вкладке"
 
 msgid "Translation not available"
 msgstr "Перевод недоступен"
@@ -50,8 +67,8 @@ msgstr "Год"
 msgid "Apply"
 msgstr "Применить"
 
-msgid "There are no documents in this language yet."
-msgstr "На этом языке документов пока нет."
+msgid "Nothing was found. Try changing your query."
+msgstr "Ничего не найдено. Попробуйте изменить запрос."
 
 msgid "Number"
 msgstr "Номер"
@@ -68,11 +85,36 @@ msgstr "Скачать"
 msgid "Official source"
 msgstr "Официальный источник"
 
+msgid "Official website"
+msgstr "Официальный веб-сайт"
+
+msgid "Quick links"
+msgstr "Быстрые ссылки"
+
+msgid "external site"
+msgstr "внешний сайт"
+
 msgid "News"
 msgstr "Новости"
 
 msgid "All news"
 msgstr "Все новости"
+
+msgid "Report corruption"
+msgstr "Сообщить о коррупции"
+
+msgid ""
+"If you have encountered corruption, let us know. Your data is confidential "
+"and is not shared with third parties."
+msgstr ""
+"Если вы столкнулись с коррупцией, сообщите нам. Ваши данные конфиденциальны "
+"и не передаются третьим лицам."
+
+msgid "Telegram bot"
+msgstr "Telegram-бот"
+
+msgid "Learn more"
+msgstr "Подробнее"
 
 msgid "Documents"
 msgstr "Документы"
@@ -86,8 +128,11 @@ msgstr "Навигационная цепочка"
 msgid "Home"
 msgstr "Главная"
 
-msgid "Contacts"
-msgstr "Контакты"
+msgid "This section is being prepared"
+msgstr "Раздел готовится"
+
+msgid "Information will be published soon."
+msgstr "Информация будет опубликована в ближайшее время."
 
 msgid "Phone"
 msgstr "Телефон"
@@ -95,23 +140,17 @@ msgstr "Телефон"
 msgid "Hotline"
 msgstr "Телефон доверия"
 
-msgid "Email"
-msgstr "Эл. почта"
-
 msgid "Official social media"
 msgstr "Официальные социальные сети"
 
-msgid "opens in a new tab"
-msgstr "откроется в новой вкладке"
-
-msgid "Sections"
-msgstr "Разделы"
+msgid "Site map"
+msgstr "Карта сайта"
 
 msgid "When using site materials, a link to the source is required."
 msgstr "При использовании материалов сайта ссылка на источник обязательна."
 
-msgid "Official website"
-msgstr "Официальный веб-сайт"
+msgid "Dark theme"
+msgstr "Тёмная тема"
 
 msgid "Language"
 msgstr "Язык"
@@ -129,6 +168,9 @@ msgstr "Главное меню"
 msgid "Open submenu: %(title)s"
 msgstr "Открыть подменю: %(title)s"
 
+msgid "Go to the website"
+msgstr "Перейти на сайт"
+
 msgid "Pages"
 msgstr "Страницы"
 
@@ -138,11 +180,29 @@ msgstr "Назад"
 msgid "Next"
 msgstr "Далее"
 
+msgid "Upcoming events"
+msgstr "Предстоящие события"
+
+msgid "No upcoming events are planned yet."
+msgstr "Предстоящих событий пока нет."
+
+msgid "Past events"
+msgstr "Прошедшие события"
+
+msgid "Start"
+msgstr "Начало"
+
+msgid "End"
+msgstr "Окончание"
+
+msgid "Location"
+msgstr "Место проведения"
+
+msgid "Events calendar"
+msgstr "Календарь событий"
+
 msgid "Categories"
 msgstr "Рубрики"
-
-msgid "There are no publications in this language yet."
-msgstr "На этом языке публикаций пока нет."
 
 msgid "More news"
 msgstr "Другие новости"
@@ -156,6 +216,9 @@ msgstr "Адрес"
 msgid "Fax"
 msgstr "Факс"
 
+msgid "Email"
+msgstr "Эл. почта"
+
 msgid "Working hours"
 msgstr "График работы"
 
@@ -168,6 +231,12 @@ msgstr "Карта"
 msgid "Open in maps"
 msgstr "Открыть на карте"
 
+msgid "Reception days"
+msgstr "Приёмные дни"
+
+msgid "Biography"
+msgstr "Биография"
+
 #, python-format
 msgid "Found %(counter)s result"
 msgid_plural "Found %(counter)s results"
@@ -175,5 +244,29 @@ msgstr[0] "Найдено результатов: %(counter)s"
 msgstr[1] "Найдено результатов: %(counter)s"
 msgstr[2] "Найдено результатов: %(counter)s"
 
-msgid "Nothing was found. Try changing your query."
-msgstr "Ничего не найдено. Попробуйте изменить запрос."
+msgid "Status"
+msgstr "Статус"
+
+msgid "Published"
+msgstr "Опубликовано"
+
+msgid "Deadline"
+msgstr "Срок подачи заявок"
+
+msgid "There are no announcements yet."
+msgstr "Объявлений пока нет."
+
+msgid "All announcements"
+msgstr "Все объявления"
+
+msgid "Accepting applications"
+msgstr "Идёт приём заявок"
+
+msgid "Applications closed"
+msgstr "Приём заявок завершён"
+
+msgid "Results announced"
+msgstr "Итоги подведены"
+
+msgid "Cancelled"
+msgstr "Отменён"
