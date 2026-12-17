@@ -28,7 +28,8 @@ class TelegramBotSettings(BaseGenericSetting):
         "Имя бота в Telegram",
         max_length=64,
         blank=True,
-        help_text="Заполняется автоматически после проверки токена.",
+        help_text="По нему на сайте строится ссылка t.me/… на бота. Можно указать до ввода токена; "
+        "после проверки токена имя подставится автоматически.",
     )
     operator_chat_id = models.BigIntegerField(
         "Telegram ID ответственного сотрудника",
@@ -44,7 +45,7 @@ class TelegramBotSettings(BaseGenericSetting):
                 FieldPanel("enabled"),
                 FieldPanel("token"),
                 FieldPanel("clear_token"),
-                FieldPanel("bot_username", read_only=True),
+                FieldPanel("bot_username"),
             ],
             heading="Бот",
         ),

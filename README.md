@@ -2,8 +2,8 @@
 
 Информационный сайт (новости, документы, сведения о фонде, контакты)
 и антикоррупционный Telegram-бот
-**Kambagʻallikni qisqartirish davlat maqsadli jamgʻarmasi** на четырёх языках:
-oʻzbekcha (lotin), ўзбекча (кирилл), русский, English.
+**Kambağallikni qisqartiriş davlat maqsadli jamğarmasi** на четырёх языках:
+özbekça (lotin), ўзбекча (кирилл), русский, English.
 
 > Наименование фонда и все контактные данные на сайте нужно подтвердить
 > у фонда: см. [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md).

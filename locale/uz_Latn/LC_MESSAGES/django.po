@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:27+0500\n"
+"POT-Creation-Date: 2026-12-17 11:17+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -20,14 +20,14 @@ msgstr "Sahifa topilmadi"
 
 msgid "The page may have been moved or deleted. Use the menu or search."
 msgstr ""
-"Sahifa koʻchirilgan yoki oʻchirilgan boʻlishi mumkin. Menyu yoki qidiruvdan "
+"Sahifa köçirilgan yoki öçirilgan bölişi mumkin. Menyu yoki qidiruvdan "
 "foydalaning."
 
 msgid "Search the site"
-msgstr "Saytdan qidirish"
+msgstr "Saytdan qidiriş"
 
 msgid "Skip to main content"
-msgstr "Asosiy mazmunga oʻtish"
+msgstr "Asosiy mazmunga ötiş"
 
 msgid "Back to top"
 msgstr "Yuqoriga"
@@ -40,19 +40,19 @@ msgid ""
 "shared with third parties."
 msgstr ""
 "Rasmiy Telegram botimizga yozing. Maʼlumotlaringiz maxfiy saqlanadi va "
-"uchinchi shaxslarga berilmaydi."
+"uçinçi şaxslarga berilmaydi."
 
 msgid "Write to the bot"
-msgstr "Botga yozish"
+msgstr "Botga yoziş"
 
 msgid "opens in a new tab"
-msgstr "yangi oynada ochiladi"
+msgstr "yangi oynada oçiladi"
 
 msgid "Translation not available"
 msgstr "Tarjima mavjud emas"
 
 msgid "This material has not yet been published in the selected language."
-msgstr "Ushbu material tanlangan tilda hali eʼlon qilinmagan."
+msgstr "Uşbu material tanlangan tilda hali eʼlon qilinmagan."
 
 msgid "It is available in:"
 msgstr "Material quyidagi tillarda mavjud:"
@@ -61,16 +61,16 @@ msgid "Document type"
 msgstr "Hujjat turi"
 
 msgid "All"
-msgstr "Barchasi"
+msgstr "Barçasi"
 
 msgid "Year"
 msgstr "Yil"
 
 msgid "Apply"
-msgstr "Qoʻllash"
+msgstr "Qöllaş"
 
 msgid "Nothing was found. Try changing your query."
-msgstr "Hech narsa topilmadi. Soʻrovni oʻzgartirib koʻring."
+msgstr "Heç narsa topilmadi. Sörovni özgartirib köring."
 
 msgid "Number"
 msgstr "Raqami"
@@ -82,73 +82,70 @@ msgid "Issued by"
 msgstr "Qabul qilgan organ"
 
 msgid "Download"
-msgstr "Yuklab olish"
+msgstr "Yuklab oliş"
 
 msgid "Official source"
 msgstr "Rasmiy manba"
-
-msgid "Official website"
-msgstr "Rasmiy veb-sayt"
 
 msgid "Quick links"
 msgstr "Tezkor havolalar"
 
 msgid "Move left"
-msgstr "Chapga surish"
+msgstr "Çapga suriş"
 
 msgid "Move right"
-msgstr "Oʻngga surish"
+msgstr "Öngga suriş"
 
 msgid "Hide"
-msgstr "Yashirish"
+msgstr "Yaşiriş"
 
 #, python-brace-format
 msgid "“{title}” is hidden"
-msgstr "«{title}» yashirildi"
+msgstr "«{title}» yaşirildi"
 
 #, python-brace-format
 msgid "“{title}”: position {position} of {total}"
-msgstr "«{title}»: {total} tadan {position}-oʻrin"
+msgstr "«{title}»: {total} tadan {position}-örin"
 
 msgid "Sorted alphabetically"
-msgstr "Alifbo boʻyicha saralandi"
+msgstr "Alifbo böyiça saralandi"
 
 msgid "Default order restored"
 msgstr "Asl tartib tiklandi"
 
 msgid "Change undone"
-msgstr "Oʻzgarish bekor qilindi"
+msgstr "Özgariş bekor qilindi"
 
 msgid "external site"
-msgstr "tashqi sayt"
+msgstr "taşqi sayt"
 
 msgid ""
 "Drag the tiles or use the arrow buttons. The order is saved only in this "
 "browser."
 msgstr ""
-"Plitkalarni sudrang yoki oʻqli tugmalardan foydalaning. Tartib faqat shu "
+"Plitkalarni sudrang yoki öqli tugmalardan foydalaning. Tartib faqat şu "
 "brauzerda saqlanadi."
 
 msgid "Sort A–Z"
-msgstr "Alifbo boʻyicha"
+msgstr "Alifbo böyiça"
 
 msgid "Reset"
-msgstr "Asliga qaytarish"
+msgstr "Asliga qaytariş"
 
 msgid "Customize"
-msgstr "Sozlash"
+msgstr "Sozlaş"
 
 msgid "Done"
 msgstr "Tayyor"
 
 msgid "Undo"
-msgstr "Bekor qilish"
+msgstr "Bekor qiliş"
 
 msgid "News"
 msgstr "Yangiliklar"
 
 msgid "All news"
-msgstr "Barcha yangiliklar"
+msgstr "Barça yangiliklar"
 
 msgid "Report corruption"
 msgstr "Korrupsiya haqida xabar bering"
@@ -157,8 +154,8 @@ msgid ""
 "If you have encountered corruption, let us know. Your data is confidential "
 "and is not shared with third parties."
 msgstr ""
-"Agar korrupsiya holatiga duch kelgan boʻlsangiz, bizga xabar bering. "
-"Maʼlumotlaringiz maxfiy saqlanadi va uchinchi shaxslarga berilmaydi."
+"Agar korrupsiya holatiga duç kelgan bölsangiz, bizga xabar bering. "
+"Maʼlumotlaringiz maxfiy saqlanadi va uçinçi şaxslarga berilmaydi."
 
 msgid "Telegram bot"
 msgstr "Telegram bot"
@@ -170,16 +167,16 @@ msgid "Documents"
 msgstr "Hujjatlar"
 
 msgid "All documents"
-msgstr "Barcha hujjatlar"
+msgstr "Barça hujjatlar"
 
 msgid "Breadcrumbs"
 msgstr "Navigatsiya zanjiri"
 
 msgid "Home"
-msgstr "Bosh sahifa"
+msgstr "Boş sahifa"
 
 msgid "This section is being prepared"
-msgstr "Boʻlim tayyorlanmoqda"
+msgstr "Bölim tayyorlanmoqda"
 
 msgid "Information will be published soon."
 msgstr "Maʼlumot tez orada eʼlon qilinadi."
@@ -188,7 +185,13 @@ msgid "Phone"
 msgstr "Telefon"
 
 msgid "Hotline"
-msgstr "Ishonch telefoni"
+msgstr "Işonç telefoni"
+
+msgid "Anti-corruption Telegram bot"
+msgstr "Korrupsiyaga qarşi Telegram-bot"
+
+msgid "We are on social media"
+msgstr "Biz ijtimoiy tarmoqlarda"
 
 msgid "Official social media"
 msgstr "Rasmiy ijtimoiy tarmoqlar"
@@ -197,11 +200,13 @@ msgid "Site map"
 msgstr "Sayt xaritasi"
 
 msgid "When using site materials, a link to the source is required."
-msgstr ""
-"Sayt materiallaridan foydalanilganda manbaga havola koʻrsatilishi shart."
+msgstr "Sayt materiallaridan foydalanilganda manbaga havola körsatilişi şart."
+
+msgid "Official website"
+msgstr "Rasmiy veb-sayt"
 
 msgid "Dark theme"
-msgstr "Qorongʻi mavzu"
+msgstr "Qoronği mavzu"
 
 msgid "Language"
 msgstr "Til"
@@ -217,10 +222,10 @@ msgstr "Asosiy menyu"
 
 #, python-format
 msgid "Open submenu: %(title)s"
-msgstr "Ichki menyuni ochish: %(title)s"
+msgstr "Içki menyuni oçiş: %(title)s"
 
 msgid "Go to the website"
-msgstr "Saytga oʻtish"
+msgstr "Saytga ötiş"
 
 msgid "Pages"
 msgstr "Sahifalar"
@@ -232,22 +237,22 @@ msgid "Next"
 msgstr "Keyingi"
 
 msgid "Upcoming events"
-msgstr "Yaqinlashayotgan tadbirlar"
+msgstr "Yaqinlaşayotgan tadbirlar"
 
 msgid "No upcoming events are planned yet."
-msgstr "Hozircha rejalashtirilgan tadbirlar yoʻq."
+msgstr "Hozirça rejalaştirilgan tadbirlar yöq."
 
 msgid "Past events"
-msgstr "Oʻtgan tadbirlar"
+msgstr "Ötgan tadbirlar"
 
 msgid "Start"
-msgstr "Boshlanishi"
+msgstr "Boşlanişi"
 
 msgid "End"
-msgstr "Tugashi"
+msgstr "Tugaşi"
 
 msgid "Location"
-msgstr "Oʻtkazilish joyi"
+msgstr "Ötkaziliş joyi"
 
 msgid "Events calendar"
 msgstr "Tadbirlar taqvimi"
@@ -256,7 +261,7 @@ msgid "Categories"
 msgstr "Ruknlar"
 
 msgid "More news"
-msgstr "Boshqa yangiliklar"
+msgstr "Boşqa yangiliklar"
 
 msgid "Contact details"
 msgstr "Aloqa maʼlumotlari"
@@ -268,10 +273,13 @@ msgid "Fax"
 msgstr "Faks"
 
 msgid "Email"
-msgstr "Elektron pochta"
+msgstr "Elektron poçta"
 
 msgid "Working hours"
-msgstr "Ish tartibi"
+msgstr "Iş tartibi"
+
+msgid "How to get here"
+msgstr "Qanday yetib boriş mumkin"
 
 msgid "Contact details will be published soon."
 msgstr "Aloqa maʼlumotlari tez orada eʼlon qilinadi."
@@ -280,7 +288,7 @@ msgid "Map"
 msgstr "Xarita"
 
 msgid "Open in maps"
-msgstr "Xaritada ochish"
+msgstr "Xaritada oçiş"
 
 msgid "Reception days"
 msgstr "Qabul kunlari"
@@ -301,13 +309,13 @@ msgid "Published"
 msgstr "Eʼlon qilingan"
 
 msgid "Deadline"
-msgstr "Qabul qilish muddati"
+msgstr "Qabul qiliş muddati"
 
 msgid "There are no announcements yet."
-msgstr "Hozircha eʼlonlar yoʻq."
+msgstr "Hozirça eʼlonlar yöq."
 
 msgid "All announcements"
-msgstr "Barcha eʼlonlar"
+msgstr "Barça eʼlonlar"
 
 msgid "Accepting applications"
 msgstr "Arizalar qabul qilinmoqda"

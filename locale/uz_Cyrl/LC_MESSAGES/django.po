@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:27+0500\n"
+"POT-Creation-Date: 2026-12-17 11:17+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Cyrl\n"
 "Language: uz-Cyrl\n"
@@ -86,9 +86,6 @@ msgstr "Юклаб олиш"
 
 msgid "Official source"
 msgstr "Расмий манба"
-
-msgid "Official website"
-msgstr "Расмий веб-сайт"
 
 msgid "Quick links"
 msgstr "Тезкор ҳаволалар"
@@ -190,6 +187,12 @@ msgstr "Телефон"
 msgid "Hotline"
 msgstr "Ишонч телефони"
 
+msgid "Anti-corruption Telegram bot"
+msgstr "Коррупцияга қарши Telegram-бот"
+
+msgid "We are on social media"
+msgstr "Биз ижтимоий тармоқларда"
+
 msgid "Official social media"
 msgstr "Расмий ижтимоий тармоқлар"
 
@@ -198,6 +201,9 @@ msgstr "Сайт харитаси"
 
 msgid "When using site materials, a link to the source is required."
 msgstr "Сайт материалларидан фойдаланилганда манбага ҳавола кўрсатилиши шарт."
+
+msgid "Official website"
+msgstr "Расмий веб-сайт"
 
 msgid "Dark theme"
 msgstr "Қоронғи мавзу"
@@ -271,6 +277,9 @@ msgstr "Электрон почта"
 
 msgid "Working hours"
 msgstr "Иш тартиби"
+
+msgid "How to get here"
+msgstr "Қандай етиб бориш мумкин"
 
 msgid "Contact details will be published soon."
 msgstr "Алоқа маълумотлари тез орада эълон қилинади."

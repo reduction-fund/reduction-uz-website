@@ -28,7 +28,7 @@ def translated_value(obj, base: str, lang: str | None = None) -> str:
 class MultilingualNameMixin(models.Model):
     """Название на четырёх языках для справочников (категории и т.п.)."""
 
-    name_uz_latn = models.CharField("Название (Oʻzbekcha)", max_length=150)
+    name_uz_latn = models.CharField("Название (Özbekça)", max_length=150)
     name_uz_cyrl = models.CharField("Название (Ўзбекча)", max_length=150, blank=True)
     name_ru = models.CharField("Название (Русский)", max_length=150, blank=True)
     name_en = models.CharField("Название (English)", max_length=150, blank=True)
@@ -64,8 +64,9 @@ def validate_map_embed_url(value: str) -> None:
 class SiteSettings(BaseGenericSetting):
     """Сведения о Фонде, которые выводятся в шапке, подвале и на странице контактов.
 
-    Все поля пустые по умолчанию: контакты и наименования вносит ответственный
-    сотрудник по официальным данным Фонда.
+    Контакты, адрес, часы работы и соцсети заполняет миграция
+    ``core.0004_fund_contacts`` по официальным данным Фонда (gov.uz/mj),
+    только если поле пустое. Дальше их ведёт ответственный сотрудник в админке.
     """
 
     # Наименование Фонда
@@ -88,6 +89,11 @@ class SiteSettings(BaseGenericSetting):
     working_hours_uz_cyrl = models.TextField("График работы", blank=True)
     working_hours_ru = models.TextField("График работы", blank=True)
     working_hours_en = models.TextField("График работы", blank=True)
+
+    directions_uz_latn = models.TextField("Как добраться", blank=True, help_text="Метро, автобусы, ориентиры.")
+    directions_uz_cyrl = models.TextField("Как добраться", blank=True, help_text="Метро, автобусы, ориентиры.")
+    directions_ru = models.TextField("Как добраться", blank=True, help_text="Метро, автобусы, ориентиры.")
+    directions_en = models.TextField("Как добраться", blank=True, help_text="Метро, автобусы, ориентиры.")
 
     # Контакты (общие для всех языков)
     phone = models.CharField("Телефон", max_length=50, blank=True)
@@ -127,6 +133,7 @@ class SiteSettings(BaseGenericSetting):
                 FieldPanel(f"org_short_name_{suffix}"),
                 FieldPanel(f"address_{suffix}"),
                 FieldPanel(f"working_hours_{suffix}"),
+                FieldPanel(f"directions_{suffix}"),
             ],
             heading=LANG_LABELS[code],
         )
@@ -181,6 +188,10 @@ class SiteSettings(BaseGenericSetting):
     @property
     def working_hours(self) -> str:
         return translated_value(self, "working_hours")
+
+    @property
+    def directions(self) -> str:
+        return translated_value(self, "directions")
 
     @property
     def social_links(self) -> list[dict]:

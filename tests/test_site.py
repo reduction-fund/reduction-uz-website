@@ -1,6 +1,6 @@
 import pytest
 from django.conf import settings
-from django.test import Client, override_settings
+from django.test import Client, RequestFactory, override_settings
 
 LANGS = ["uz-latn", "uz-cyrl", "ru", "en"]
 
@@ -13,9 +13,24 @@ def test_root_redirects_to_default_language(site_tree):
     assert response["Location"] == "/uz-latn/"
 
 
-def test_root_respects_accept_language(site_tree):
-    response = Client(HTTP_ACCEPT_LANGUAGE="ru").get("/")
-    assert response["Location"] == "/ru/"
+@pytest.mark.parametrize("accept", ["ru", "en-US,en;q=0.9", "uz-Cyrl"])
+def test_root_always_opens_uzbek_latin(site_tree, accept):
+    # По требованию заказчика reduction.uz открывается на латинице при любом языке браузера
+    response = Client(HTTP_ACCEPT_LANGUAGE=accept).get("/")
+    assert response.status_code == 302
+    assert response["Location"] == "/uz-latn/"
+    assert Client(HTTP_ACCEPT_LANGUAGE=accept).get("/search/")["Location"] == "/uz-latn/search/"
+
+
+def test_admin_keeps_browser_language(site_tree):
+    from django.utils import translation
+
+    from core.middleware import SiteLocaleMiddleware
+
+    request = RequestFactory(HTTP_ACCEPT_LANGUAGE="ru").get("/admin/login/")
+    SiteLocaleMiddleware(lambda r: None).process_request(request)
+    assert request.LANGUAGE_CODE == "ru"
+    translation.deactivate()
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -26,7 +41,7 @@ def test_home_page_in_each_language(site_tree, lang):
     hreflang = {"uz-latn": "uz-Latn", "uz-cyrl": "uz-Cyrl", "ru": "ru", "en": "en"}[lang]
     assert f'<html lang="{hreflang}">' in html
     # Переключатель содержит все четыре языка
-    for label in ("Oʻzbekcha", "Ўзбекча", "Русский", "English"):
+    for label in ("Özbekça", "Ўзбекча", "Русский", "English"):
         assert label in html
 
 
@@ -103,9 +118,14 @@ def test_quick_links_and_anticorruption_block_on_home(site_tree):
     html = Client().get("/ru/").content.decode()
     assert "Сообщить о коррупции" in html
     assert 'href="/ru/services/loan/"' in html
-    # Пока бот не настроен, кнопки бота нет
-    assert "t.me/" not in html
+    # Ссылка на бота Фонда есть сразу (миграция), ещё до ввода токена
+    assert 'href="https://t.me/Jamgarma_antikor_bot"' in html
     bot = TelegramBotSettings.load()
+    bot.bot_username = ""
+    bot.save()
+    html = Client().get("/ru/").content.decode()
+    assert "t.me/Jamgarma_antikor_bot" not in html and "{% icon" not in html
+    assert 'class="button button--light" href="https://t.me/' not in html  # кнопки бота нет
     bot.bot_username = "example_test_bot"
     bot.save()
     html = Client().get("/ru/").content.decode()
@@ -145,6 +165,54 @@ def test_interface_is_translated(site_tree):
     assert "Official website" not in html
     html = Client().get("/uz-latn/").content.decode()
     assert "Rasmiy veb-sayt" in html
+
+
+def test_official_website_label_only_in_footer(site_tree):
+    html = Client().get("/ru/").content.decode()
+    header, _, rest = html.partition("</header>")
+    main, _, footer = rest.partition('<footer class="site-footer">')
+    assert "Официальный веб-сайт" not in header
+    assert "Официальный веб-сайт" not in main
+    assert footer.count("Официальный веб-сайт") == 1
+
+
+def test_fund_contacts_and_social_links(site_tree):
+    html = Client().get("/ru/").content.decode()
+    for url in (
+        "https://t.me/maqsadlijamgarma",
+        "https://www.instagram.com/maqsadlijamgarma/",
+        "https://www.facebook.com/maqsadlijamgarma",
+        "https://www.youtube.com/@Maqsadlijamgarma",
+    ):
+        assert html.count(f'href="{url}"') == 2  # в шапке и в подвале
+    assert "info@reduction.uz" in html and "+998 71 238 69 96" in html
+    assert "#telegram" in html and "#youtube" in html  # иконки соцсетей
+    contacts = Client().get("/ru/contact/contacts/").content.decode()
+    assert "улица Караташ" in contacts and "Дружба народов" in contacts
+    assert 'href="https://t.me/Jamgarma_antikor_bot"' in contacts
+    latin = Client().get("/uz-latn/contact/contacts/").content.decode()
+    assert "Toşkent şahri, Qoratoş köçasi" in latin
+
+
+def test_language_menu_lists_all_languages(site_tree):
+    html = Client().get("/en/").content.decode()
+    assert 'class="lang-menu__toggle"' in html and 'aria-controls="lang-menu-panel"' in html
+    assert '<span class="lang-menu__current">English</span>' in html
+    for code in LANGS:
+        assert f'href="/{code}/"' in html
+
+
+@pytest.mark.parametrize("lang", ["uz-latn"])
+def test_uzbek_latin_uses_new_letters(site_tree, lang):
+    from core.uzlatin import needs_conversion
+
+    html = Client().get(f"/{lang}/").content.decode()
+    assert "Özbekça" in html and "Bosh sahifa" not in html
+    assert "Jamğarma haqida" in html
+    body = html.partition("<body")[2]
+    for old in ("oʻ", "gʻ", "Oʻ", "Gʻ"):
+        assert old not in body
+    assert not needs_conversion("Jamğarma haqida")
 
 
 def test_hreflang_alternates_on_home(site_tree):
@@ -193,7 +261,7 @@ def test_untranslated_page_links_to_notice_not_other_language(ru_news):
     response = Client().get(missing_url)
     assert response.status_code == 404
     body = response.content.decode()
-    assert "Ushbu material tanlangan tilda hali eʼlon qilinmagan." in body
+    assert "Uşbu material tanlangan tilda hali eʼlon qilinmagan." in body
     assert "/ru/press/news/test-news/" in body
     assert "Текст новости." not in body  # текст на другом языке не подставляется
     assert 'name="robots" content="noindex"' in body

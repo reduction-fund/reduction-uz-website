@@ -1,4 +1,4 @@
-{% load static i18n wagtailcore_tags site_tags %}{% locale_home as home %}{% sitemap_sections as sitemap %}
+{% load static i18n wagtailcore_tags site_tags %}{% locale_home as home %}{% sitemap_sections as sitemap %}{% with bot=settings.antikor.TelegramBotSettings %}
 <footer class="site-footer">
     <div class="container site-footer__top">
         <section class="site-footer__about" aria-labelledby="footer-org">
@@ -12,11 +12,13 @@
                 {% if site.trust_phone %}<li>{% icon "shield" %}<span>{% translate "Hotline" %}: <a href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.trust_phone }}</a></span></li>{% endif %}
                 {% if site.email %}<li>{% icon "mail" %}<span><a href="mailto:{{ site.email }}">{{ site.email }}</a></span></li>{% endif %}
                 {% if site.working_hours %}<li>{% icon "clock" %}<span>{{ site.working_hours|linebreaksbr }}</span></li>{% endif %}
+                {% if bot.bot_url %}<li>{% icon "send" %}<span>{% translate "Anti-corruption Telegram bot" %}: <a href="{{ bot.bot_url }}" target="_blank" rel="noopener">@{{ bot.bot_username }}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a></span></li>{% endif %}
             </ul>
             {% if site.social_links %}
+            <h2 class="site-footer__title site-footer__title--social">{% translate "We are on social media" %}</h2>
             <ul class="social-links" aria-label="{% translate 'Official social media' %}">
                 {% for link in site.social_links %}
-                <li><a href="{{ link.url }}" rel="noopener" target="_blank">{{ link.label }}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a></li>
+                <li><a class="social-links__link social-links__link--{{ link.key }}" href="{{ link.url }}" rel="noopener" target="_blank">{% icon link.key %}<span>{{ link.label }}</span><span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a></li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -39,6 +41,7 @@
     <div class="site-footer__bottom">
         <div class="container site-footer__bottom-inner">
             <p>© {% now "Y" %} {% firstof site.org_name "reduction.uz" %}. {% translate "When using site materials, a link to the source is required." %}</p>
+            <p class="site-footer__official">{% icon "shield" %}<span>{% translate "Official website" %}</span></p>
         </div>
     </div>
-</footer>
+</footer>{% endwith %}

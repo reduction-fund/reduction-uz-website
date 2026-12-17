@@ -91,7 +91,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "core.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
+    "core.middleware.SiteLocaleMiddleware",  # LocaleMiddleware: без языка в адресе — uz-latn
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -172,7 +172,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "uz-latn"
 
 LANGUAGES = [
-    ("uz-latn", "Oʻzbekcha"),
+    ("uz-latn", "Özbekça"),
     ("uz-cyrl", "Ўзбекча"),
     ("ru", "Русский"),
     ("en", "English"),
@@ -184,7 +184,7 @@ WAGTAIL_CONTENT_LANGUAGES = LANGUAGES
 # Язык интерфейса административной панели выбирает сам сотрудник.
 WAGTAILADMIN_PERMITTED_LANGUAGES = [
     ("ru", "Русский"),
-    ("uz", "Oʻzbekcha"),
+    ("uz", "Özbekça"),
     ("en", "English"),
 ]
 

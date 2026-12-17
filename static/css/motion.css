@@ -65,8 +65,14 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 /* Языки */
 .lang-switcher.ti-host a { position: relative; z-index: 1; }
 .lang-switcher.ti-host a:hover, .lang-switcher.ti-host a.is-active { background: transparent; }
-.lang-switcher .ti__active { background: #fff; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
-.lang-switcher .ti__hover { background: rgba(255, 255, 255, .15); border-radius: 999px; }
+.lang-switcher .ti__active { background: var(--primary-soft); border-radius: var(--radius-sm); }
+.lang-switcher .ti__hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); border-radius: var(--radius-sm); }
+/* Пункты списка языков появляются лесенкой */
+.lang-switcher li { opacity: 0; translate: 0 -4px; transition: opacity .2s ease, translate .3s var(--ease-out); }
+.lang-switcher li:nth-child(2) { transition-delay: 30ms; } .lang-switcher li:nth-child(3) { transition-delay: 60ms; } .lang-switcher li:nth-child(4) { transition-delay: 90ms; }
+.lang-menu.is-open .lang-switcher li, html:not(.js) .lang-menu:focus-within .lang-switcher li { opacity: 1; translate: 0 0; }
+@media (hover: hover) and (pointer: fine) { .lang-menu:hover .lang-switcher li { opacity: 1; translate: 0 0; } }
+.lang-menu__toggle:active { scale: .95; }
 
 /* Фильтры (рубрики, статусы тендеров) */
 .filter-chips.ti-host a { position: relative; z-index: 1; background: transparent; }
@@ -204,7 +210,7 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 @keyframes pop-in { from { opacity: 0; scale: .92; } }
 
 /* fill-mode backwards: после окончания анимация не держит значения и не мешает перетаскиванию */
-.hero__eyebrow, .hero__title, .hero__text { animation: rise .8s var(--ease-out) backwards; }
+.hero__title, .hero__text { animation: rise .8s var(--ease-out) backwards; }
 .hero__title { animation-delay: .07s; }
 .hero__text { animation-delay: .14s; }
 .quick-grid > li { animation: rise .7s var(--ease-out) backwards; animation-delay: calc(.18s + var(--i, 0) * 55ms); }

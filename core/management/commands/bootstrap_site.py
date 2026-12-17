@@ -20,7 +20,7 @@ from core.models import SiteSettings
 from home.models import HomePage
 
 LANGS = ("uz-latn", "uz-cyrl", "ru", "en")
-HOME_TITLES = {"uz-latn": "Bosh sahifa", "uz-cyrl": "Бош саҳифа", "ru": "Главная", "en": "Home"}
+HOME_TITLES = {"uz-latn": "Boş sahifa", "uz-cyrl": "Бош саҳифа", "ru": "Главная", "en": "Home"}
 
 
 def item(slug, model, uz, cy, ru, en, **extra):
@@ -35,13 +35,13 @@ DOCS = "site_documents.DocumentIndexPage"
 # Карта сайта: раздел → подразделы. Порядок здесь = порядок в меню.
 STRUCTURE = [
     item(
-        "fund", "pages.SectionPage", "Jamgʻarma haqida", "Жамғарма ҳақида", "О Фонде", "About the Fund",
+        "fund", "pages.SectionPage", "Jamğarma haqida", "Жамғарма ҳақида", "О Фонде", "About the Fund",
         icon="building",
         children=[
-            item("about", STANDARD, "Jamgʻarma haqida", "Жамғарма ҳақида", "О Фонде", "About the Fund"),
+            item("about", STANDARD, "Jamğarma haqida", "Жамғарма ҳақида", "О Фонде", "About the Fund"),
             item("tasks", STANDARD, "Vazifa va funksiyalar", "Вазифа ва функциялар", "Задачи и функции",
                  "Tasks and functions"),
-            item("structure", STANDARD, "Tashkiliy tuzilma", "Ташкилий тузилма", "Структура организации",
+            item("structure", STANDARD, "Taşkiliy tuzilma", "Ташкилий тузилма", "Структура организации",
                  "Organizational structure"),
             item("leadership", PEOPLE, "Rahbariyat", "Раҳбарият", "Руководство", "Leadership"),
             item("central-office", PEOPLE, "Markaziy apparat", "Марказий аппарат", "Центральный аппарат",
@@ -57,7 +57,7 @@ STRUCTURE = [
             item("partners", STANDARD, "Hamkorlarimiz", "Ҳамкорларимиз", "Наши партнёры", "Our partners"),
             item("tenders", "tenders.TenderIndexPage", "Tender va tanlovlar", "Тендер ва танловлар",
                  "Тендеры и конкурсы", "Tenders and competitions"),
-            item("anti-corruption", STANDARD, "Korrupsiyaga qarshi kurashish", "Коррупцияга қарши курашиш",
+            item("anti-corruption", STANDARD, "Korrupsiyaga qarşi kuraşiş", "Коррупцияга қарши курашиш",
                  "Противодействие коррупции", "Anti-corruption"),
         ],
     ),
@@ -66,7 +66,7 @@ STRUCTURE = [
         "Public services",
         icon="hand",
         children=[
-            item("public-services", STANDARD, "Davlat xizmatlarini koʻrsatish", "Давлат хизматларини кўрсатиш",
+            item("public-services", STANDARD, "Davlat xizmatlarini körsatiş", "Давлат хизматларини кўрсатиш",
                  "Оказание государственных услуг", "Provision of public services"),
             item("e-services", STANDARD, "Elektron davlat xizmatlari", "Электрон давлат хизматлари",
                  "Электронные государственные услуги", "Electronic public services"),
@@ -85,11 +85,11 @@ STRUCTURE = [
         children=[
             item("privacy-policy", STANDARD, "Maxfiylik siyosati", "Махфийлик сиёсати",
                  "Политика конфиденциальности", "Privacy policy"),
-            item("legislation", DOCS, "Jamgʻarma faoliyatiga oid normativ-huquqiy hujjatlar",
+            item("legislation", DOCS, "Jamğarma faoliyatiga oid normativ-huquqiy hujjatlar",
                  "Жамғарма фаолиятига оид норматив-ҳуқуқий ҳужжатлар",
                  "Нормативно-правовые акты, касающиеся деятельности Фонда",
                  "Legal acts on the Fund’s activities"),
-            item("repealed", DOCS, "Oʻz kuchini yoʻqotgan hujjatlar", "Ўз кучини йўқотган ҳужжатлар",
+            item("repealed", DOCS, "Öz kuçini yöqotgan hujjatlar", "Ўз кучини йўқотган ҳужжатлар",
                  "Утратившие силу документы", "Repealed documents", show_on_home=False),
             item("reports", DOCS, "Hisobot", "Ҳисобот", "Отчёт", "Reports"),
         ],
@@ -99,10 +99,10 @@ STRUCTURE = [
         "Digital government",
         icon="laptop",
         children=[
-            item("open-data", STANDARD, "Ochiq maʼlumotlar", "Очиқ маълумотлар", "Открытые данные", "Open data"),
+            item("open-data", STANDARD, "Oçiq maʼlumotlar", "Очиқ маълумотлар", "Открытые данные", "Open data"),
             item("e-government", STANDARD, "Elektron hukumat", "Электрон ҳукумат", "Электронное правительство",
                  "E-government"),
-            item("key-indicators", STANDARD, "Jamgʻarmaning asosiy koʻrsatkichlari",
+            item("key-indicators", STANDARD, "Jamğarmaning asosiy körsatkiçlari",
                  "Жамғарманинг асосий кўрсаткичлари", "Основные показатели Фонда", "Key indicators of the Fund"),
         ],
     ),
@@ -110,18 +110,18 @@ STRUCTURE = [
         "press", "pages.SectionPage", "Matbuot markazi", "Матбуот маркази", "Пресс-центр", "Press centre",
         icon="megaphone",
         children=[
-            item("faq", STANDARD, "Koʻp beriladigan savollar", "Кўп бериладиган саволлар",
+            item("faq", STANDARD, "Köp beriladigan savollar", "Кўп бериладиган саволлар",
                  "Часто задаваемые вопросы", "Frequently asked questions"),
-            item("glossary", STANDARD, "Sohaga oid atamalar lugʻati", "Соҳага оид атамалар луғати",
+            item("glossary", STANDARD, "Sohaga oid atamalar luğati", "Соҳага оид атамалар луғати",
                  "Глоссарий отраслевых терминов", "Glossary of terms"),
-            item("press-service", STANDARD, "Axborot xizmati bilan bogʻlanish", "Ахборот хизмати билан боғланиш",
+            item("press-service", STANDARD, "Axborot xizmati bilan boğlaniş", "Ахборот хизмати билан боғланиш",
                  "Связаться с информационной службой", "Contact the press service"),
             item("news", NEWS, "Yangiliklar", "Янгиликлар", "Новости", "News"),
-            item("speeches", NEWS, "Rahbariyat bayonotlari va chiqishlari", "Раҳбарият баёнотлари ва чиқишлари",
+            item("speeches", NEWS, "Rahbariyat bayonotlari va çiqişlari", "Раҳбарият баёнотлари ва чиқишлари",
                  "Заявления и выступления руководства", "Statements and speeches by the leadership"),
             item("events", "news.EventIndexPage", "Tadbirlar taqvimi", "Тадбирлар тақвими", "Календарь событий",
                  "Events calendar"),
-            item("meetings", NEWS, "Yigʻilishlar", "Йиғилишлар", "Заседания", "Meetings"),
+            item("meetings", NEWS, "Yiğilişlar", "Йиғилишлар", "Заседания", "Meetings"),
             item("press-conferences", NEWS, "Matbuot anjumanlari", "Матбуот анжуманлари", "Пресс-конференции",
                  "Press conferences"),
             item("press-releases", NEWS, "Press-relizlar", "Пресс-релизлар", "Пресс-релизы", "Press releases"),
@@ -132,11 +132,11 @@ STRUCTURE = [
         icon="phone",
         children=[
             item("contacts", "pages.ContactPage", "Kontaktlar", "Контактлар", "Контакты", "Contacts"),
-            item("surveys", STANDARD, "Soʻrovnomalar", "Сўровномалар", "Опросы", "Surveys"),
+            item("surveys", STANDARD, "Sörovnomalar", "Сўровномалар", "Опросы", "Surveys"),
             item("feedback", STANDARD, "Qayta aloqa", "Қайта алоқа", "Обратная связь", "Feedback"),
             item("bank-details", STANDARD, "Bank rekvizitlari", "Банк реквизитлари", "Банковские реквизиты",
                  "Bank details"),
-            item("anti-corruption-appeal", STANDARD, "Korrupsiya boʻyicha murojaat", "Коррупция бўйича мурожаат",
+            item("anti-corruption-appeal", STANDARD, "Korrupsiya böyiça murojaat", "Коррупция бўйича мурожаат",
                  "Обращение по противодействию коррупции", "Report corruption",
                  body=[("telegram_bot", None)]),
         ],
@@ -153,7 +153,7 @@ QUICK_LINKS = [
     (
         "contact/anti-corruption-appeal",
         "shield",
-        ("Korrupsiya haqida xabar berish", "Коррупция ҳақида хабар бериш", "Сообщить о коррупции", "Report corruption"),
+        ("Korrupsiya haqida xabar beriş", "Коррупция ҳақида хабар бериш", "Сообщить о коррупции", "Report corruption"),
     ),
     ("contact/contacts", "phone", None),
 ]
@@ -161,7 +161,7 @@ ANTICORRUPTION_PAGE = "contact/anti-corruption-appeal"
 
 # Наименование Фонда. Требует подтверждения (см. docs/OPEN_QUESTIONS.md).
 ORG_NAMES = {
-    "uz_latn": "Kambagʻallikni qisqartirish davlat maqsadli jamgʻarmasi",
+    "uz_latn": "Kambağallikni qisqartiriş davlat maqsadli jamğarmasi",
     "uz_cyrl": "Камбағалликни қисқартириш давлат мақсадли жамғармаси",
     "ru": "Государственный целевой фонд по сокращению бедности",
     "en": "State Targeted Fund for Poverty Reduction",
