@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 12:18+0500\n"
+"POT-Creation-Date: 2026-12-17 12:27+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -48,6 +48,19 @@ msgstr "Написать в бот"
 
 msgid "opens in a new tab"
 msgstr "откроется в новой вкладке"
+
+msgid "Download video"
+msgstr "Скачать видео"
+
+msgid "Watch the video"
+msgstr "Смотреть видео"
+
+#, python-format
+msgid "Watch on %(network)s"
+msgstr "Смотреть в %(network)s"
+
+msgid "More videos"
+msgstr "Другие видео"
 
 msgid "Translation not available"
 msgstr "Перевод недоступен"
@@ -147,6 +160,12 @@ msgstr "Новости"
 
 msgid "All news"
 msgstr "Все новости"
+
+msgid "Video"
+msgstr "Видео"
+
+msgid "All videos"
+msgstr "Все видео"
 
 msgid "Documents"
 msgstr "Документы"

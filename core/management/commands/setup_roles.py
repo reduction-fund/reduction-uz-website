@@ -50,10 +50,20 @@ MEDIA_PERMS = {
 # Кнопка «Перевести» (создание языковых версий) требует отдельного права.
 TRANSLATE = "simple_translation.submit_translation"
 
+# Библиотека «Видео» (видеоблог): загрузка видео — авторам и редакторам, удаление — администраторам.
+VIDEO_VIEW = "blog.view_video"
+VIDEO_ADD = "blog.add_video"
+VIDEO_CHANGE = "blog.change_video"
+VIDEO_DELETE = "blog.delete_video"
+
 MODEL_PERMS = {
-    "Переводчики": [TRANSLATE],
+    "Авторы": [VIDEO_VIEW, VIDEO_ADD],
+    "Переводчики": [TRANSLATE, VIDEO_VIEW],
     "Редакторы": [
         TRANSLATE,
+        VIDEO_VIEW,
+        VIDEO_ADD,
+        VIDEO_CHANGE,
         "news.add_newscategory",
         "news.change_newscategory",
         "site_documents.add_documentcategory",
@@ -61,6 +71,10 @@ MODEL_PERMS = {
     ],
     "Администраторы": [
         TRANSLATE,
+        VIDEO_VIEW,
+        VIDEO_ADD,
+        VIDEO_CHANGE,
+        VIDEO_DELETE,
         "news.add_newscategory",
         "news.change_newscategory",
         "news.delete_newscategory",

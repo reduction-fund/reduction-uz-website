@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block content %}
+{% include "includes/page_header.html" with title=page.title lead=page.intro %}
+<div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
+    {% include "includes/section_menu.html" %}
+    <div class="page-content">
+    {% if posts_page.object_list %}
+    <div class="video-grid">
+        {% for item in posts_page %}{% include "includes/video_card.html" with item=item %}{% endfor %}
+    </div>
+    {% include "includes/pagination.html" with page_obj=posts_page %}
+    {% else %}
+    {% include "includes/empty_page.html" %}
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 12:18+0500\n"
+"POT-Creation-Date: 2026-12-17 12:27+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -47,6 +47,19 @@ msgstr "Botga yoziş"
 
 msgid "opens in a new tab"
 msgstr "yangi oynada oçiladi"
+
+msgid "Download video"
+msgstr "Videoni yuklab oliş"
+
+msgid "Watch the video"
+msgstr "Videoni köriş"
+
+#, python-format
+msgid "Watch on %(network)s"
+msgstr "%(network)s'da köriş"
+
+msgid "More videos"
+msgstr "Boşqa videolar"
 
 msgid "Translation not available"
 msgstr "Tarjima mavjud emas"
@@ -146,6 +159,12 @@ msgstr "Yangiliklar"
 
 msgid "All news"
 msgstr "Barça yangiliklar"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "All videos"
+msgstr "Barça videolar"
 
 msgid "Documents"
 msgstr "Hujjatlar"

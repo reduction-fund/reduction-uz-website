@@ -1,0 +1,18 @@
+{% load i18n wagtailcore_tags wagtailimages_tags site_tags %}
+{# Карточка записи видеоблога: обложка 3:4, при наведении (мышь) видео проигрывается без звука #}
+<article class="video-card{% if item.is_vertical %} video-card--vertical{% endif %}"{% if item.video_id %} data-video-preview{% endif %}>
+    <a class="video-card__link" href="{% pageurl item %}">
+        <div class="video-card__media">
+            {% with poster=item.poster %}
+            {% if poster %}{% picture poster format-{webp,jpeg} fill-480x640-c50 loading="lazy" alt="" %}{% endif %}
+            {% if item.video_id %}<video class="video-card__preview" muted playsinline loop preload="{% if poster %}none{% else %}metadata{% endif %}"{% if poster %} data-src="{{ item.video.file.url }}"{% else %} src="{{ item.video.file.url }}#t=0.5"{% endif %} aria-hidden="true" tabindex="-1"></video>
+            {% elif not poster %}<span class="video-card__placeholder" aria-hidden="true">{% icon "video" %}</span>{% endif %}
+            {% endwith %}
+            <span class="video-card__play" aria-hidden="true">{% icon "play" %}</span>
+        </div>
+        <div class="video-card__body">
+            <time class="video-card__date" datetime="{{ item.date|date:'c' }}">{{ item.date|ldate }}</time>
+            <h3 class="video-card__title">{{ item.title }}</h3>
+        </div>
+    </a>
+</article>

@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "documents",
     "tenders",
     "antikor",
+    "blog",
     "search",
     # Wagtail
     "wagtail.contrib.settings",
@@ -222,6 +223,11 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 # прав доступа. Эти же права использует collectstatic.
 FILE_UPLOAD_PERMISSIONS = 0o644
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
+# Видео для блога: предел размера файла (Nginx пропускает загрузку видео до 520 МБ,
+# см. deploy/nginx/reduction.conf). Временный файл загрузки — на томе media,
+# а не в /tmp (в контейнере /tmp находится в оперативной памяти).
+VIDEO_MAX_UPLOAD_MB = env_int("VIDEO_MAX_UPLOAD_MB", 500)
+FILE_UPLOAD_TEMP_DIR = env("FILE_UPLOAD_TEMP_DIR", str(MEDIA_ROOT / ".upload-tmp"))
 
 # --------------------------------------------------------------------------
 # Wagtail

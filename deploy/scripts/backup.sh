@@ -34,7 +34,7 @@ echo ">> Выгрузка базы данных"
 "${compose[@]}" exec -T db pg_restore --list >/dev/null <"${db_file}"
 
 echo ">> Архивирование загруженных файлов"
-"${compose[@]}" run --rm --no-deps -T --entrypoint tar web -C /app/media -czf - . >"${media_file}"
+"${compose[@]}" run --rm --no-deps -T --entrypoint tar web -C /app/media --exclude=./.upload-tmp -czf - . >"${media_file}"
 gzip -t "${media_file}"
 
 files=("${db_file}" "${media_file}")

@@ -32,6 +32,7 @@ CONTENT_PAGE_TYPES = [
     "news.EventIndexPage",
     "site_documents.DocumentIndexPage",
     "tenders.TenderIndexPage",
+    "blog.BlogIndexPage",
 ]
 CONTAINER_PAGE_TYPES = ["home.HomePage", "pages.SectionPage", "pages.StandardPage"]
 

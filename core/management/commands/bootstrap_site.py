@@ -117,6 +117,7 @@ STRUCTURE = [
             item("press-service", STANDARD, "Axborot xizmati bilan boğlaniş", "Ахборот хизмати билан боғланиш",
                  "Связаться с информационной службой", "Contact the press service"),
             item("news", NEWS, "Yangiliklar", "Янгиликлар", "Новости", "News"),
+            item("blog", "blog.BlogIndexPage", "Videoblog", "Видеоблог", "Видеоблог", "Video blog"),
             item("speeches", NEWS, "Rahbariyat bayonotlari va çiqişlari", "Раҳбарият баёнотлари ва чиқишлари",
                  "Заявления и выступления руководства", "Statements and speeches by the leadership"),
             item("events", "news.EventIndexPage", "Tadbirlar taqvimi", "Тадбирлар тақвими", "Календарь событий",

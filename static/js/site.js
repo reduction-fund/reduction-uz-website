@@ -146,4 +146,47 @@
             }
         }
     });
+    // ---------- Видеоблог: превью при наведении, формат плеера, одно видео за раз ----------
+    ready(function () {
+        var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (canHover && !reduce) {
+            Array.prototype.forEach.call(document.querySelectorAll("[data-video-preview]"), function (card) {
+                var video = card.querySelector(".video-card__preview");
+                if (!video) { return; }
+                var timer = null;
+                card.addEventListener("mouseenter", function () {
+                    // Небольшая задержка: курсор, проходящий мимо, не запускает загрузку видео
+                    timer = window.setTimeout(function () {
+                        if (video.dataset.src && !video.getAttribute("src")) {
+                            video.setAttribute("src", video.dataset.src);
+                        }
+                        var playing = video.play();
+                        card.classList.add("is-previewing");
+                        if (playing && playing.catch) { playing.catch(function () { card.classList.remove("is-previewing"); }); }
+                    }, 180);
+                });
+                card.addEventListener("mouseleave", function () {
+                    window.clearTimeout(timer);
+                    card.classList.remove("is-previewing");
+                    if (!video.paused) { video.pause(); }
+                });
+            });
+        }
+        var players = document.querySelectorAll("[data-video-player]");
+        Array.prototype.forEach.call(players, function (player) {
+            // Формат берём из самого файла: если редактор ошибся, плеер всё равно примет нужную форму
+            player.addEventListener("loadedmetadata", function () {
+                var post = player.closest(".vpost");
+                if (post && player.videoWidth && player.videoHeight) {
+                    post.classList.toggle("vpost--vertical", player.videoHeight > player.videoWidth);
+                }
+            });
+            player.addEventListener("play", function () {
+                Array.prototype.forEach.call(players, function (other) {
+                    if (other !== player && !other.paused) { other.pause(); }
+                });
+            });
+        });
+    });
 })();

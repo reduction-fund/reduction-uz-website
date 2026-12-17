@@ -78,7 +78,7 @@ docker compose exec web python manage.py setup_roles
 docker compose exec web python manage.py createsuperuser
 ```
 
-`bootstrap_site` создаёт структуру сайта на 4 языках: 7 разделов и 36 подразделов
+`bootstrap_site` создаёт структуру сайта на 4 языках: 7 разделов и 37 подразделов
 по карте сайта (пустые страницы-заготовки), быстрые ссылки на главной.
 Команду можно запускать повторно: существующие страницы она не трогает.
 
@@ -158,6 +158,23 @@ docker compose build --pull
 docker compose up -d                        # миграции применяются при старте web
 docker compose ps && docker image prune -f
 ```
+
+После обновления, в котором появились новые разделы или роли (например,
+видеоблог), один раз выполните — существующие страницы и права не меняются,
+добавляется только недостающее:
+
+```bash
+docker compose exec web python manage.py bootstrap_site --hostname reduction.uz --port 443
+docker compose exec web python manage.py setup_roles
+```
+
+Если меняли `deploy/nginx/reduction.conf`, перезапустите Nginx:
+`docker compose restart nginx`.
+
+Видео занимают много места: следите за свободным местом на диске (`df -h`)
+и размером копий — архив медиафайлов в `backup.sh` включает видео, и каждая
+ежедневная копия хранится 14 дней. При большом объёме видео храните копии
+вне сервера (`BACKUP_RCLONE_REMOTE`) или сократите срок хранения.
 
 Если сайт уже наполнялся на узбекской латинице в старом написании
 (Oʻ, Gʻ, Sh, Ch), один раз после обновления переведите текст на новые буквы

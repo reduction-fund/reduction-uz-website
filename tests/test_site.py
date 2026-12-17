@@ -105,7 +105,7 @@ def test_site_structure_matches_sitemap(site_tree):
         "services": 6,
         "documents": 4,
         "digital": 3,
-        "press": 9,
+        "press": 10,
         "contact": 5,
     }
     for home in HomePage.objects.all():
@@ -438,7 +438,7 @@ def test_bootstrap_is_idempotent(site_tree):
     from wagtail.models import Page
 
     before = Page.objects.count()
-    assert before == 1 + 4 + 7 * 4 + 36 * 4  # корень, главные, разделы и подразделы на 4 языках
+    assert before == 1 + 4 + 7 * 4 + 37 * 4  # корень, главные, разделы и подразделы на 4 языках
     call_command("bootstrap_site", hostname="testserver", verbosity=0)
     assert Page.objects.count() == before
 

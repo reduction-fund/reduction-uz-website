@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n wagtailcore_tags wagtailimages_tags site_tags %}
+{% block content %}
+<article class="vpost{% if page.is_vertical %} vpost--vertical{% endif %}">
+    <div class="page-header">
+        <div class="container">
+            {% include "includes/breadcrumbs.html" %}
+            <h1 class="page-title">{{ page.title }}</h1>
+            <p class="article__meta"><time datetime="{{ page.date|date:'c' }}">{{ page.date|ldate:True }}</time></p>
+        </div>
+    </div>
+    <div class="container vpost__layout">
+        <div class="vpost__media">
+            {% with poster=page.poster %}
+            {% if page.video_id %}
+            {% if poster %}{% image poster width-1080 format-jpeg as poster_img %}{% endif %}
+            <video class="vplayer" controls playsinline preload="metadata" data-video-player{% if poster %} poster="{{ poster_img.url }}"{% endif %}>
+                <source src="{{ page.video.file.url }}" type="{{ page.video.mime_type }}">
+                <p><a href="{{ page.video.file.url }}">{% translate "Download video" %}</a></p>
+            </video>
+            {% elif page.youtube_id %}
+            <div class="vplayer vplayer--embed">
+                <iframe src="https://www.youtube-nocookie.com/embed/{{ page.youtube_id }}" title="{{ page.title }}" loading="lazy"
+                        allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            {% elif poster %}
+            <a class="vplayer vplayer--link" href="{{ page.video_url }}" target="_blank" rel="noopener">
+                {% picture poster format-{webp,jpeg} width-1080 alt="" %}
+                <span class="video-card__play" aria-hidden="true">{% icon "play" %}</span>
+                <span class="visually-hidden">{% translate "Watch the video" %} ({% translate "opens in a new tab" %})</span>
+            </a>
+            {% endif %}
+            {% endwith %}
+        </div>
+        <div class="vpost__text">
+            {% if page.intro %}<p class="article__lead">{{ page.intro|linebreaksbr }}</p>{% endif %}
+            {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
+            {% if page.video_url %}
+            <p class="vpost__social">
+                <a class="button button--ghost" href="{{ page.video_url }}" target="_blank" rel="noopener">
+                    {% if page.social_network == "Instagram" %}{% icon "instagram" %}{% elif page.social_network == "YouTube" %}{% icon "youtube" %}{% elif page.social_network == "Telegram" %}{% icon "telegram" %}{% elif page.social_network == "Facebook" %}{% icon "facebook" %}{% else %}{% icon "external" %}{% endif %}
+                    {% if page.social_network %}{% blocktranslate with network=page.social_network %}Watch on {{ network }}{% endblocktranslate %}{% else %}{% translate "Watch the video" %}{% endif %}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span>
+                </a>
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</article>
+{% if more_posts %}
+<section class="section section--muted" aria-labelledby="more-videos-title">
+    <div class="container">
+        <h2 class="section__title" id="more-videos-title">{% translate "More videos" %}</h2>
+        <div class="video-shelf">{% for item in more_posts %}{% include "includes/video_card.html" with item=item %}{% endfor %}</div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

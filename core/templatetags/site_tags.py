@@ -224,6 +224,12 @@ def absolute_url(context, url):
 
 
 @register.simple_tag
+def og_image_source(page):
+    """Картинка для превью ссылки в соцсетях: обложка видео или записи, иначе обложка страницы."""
+    return getattr(page, "poster", None) or getattr(page, "cover", None)
+
+
+@register.simple_tag
 def jsonld(data):
     """Структурированные данные Schema.org (JSON-LD), безопасно экранированные."""
     import json

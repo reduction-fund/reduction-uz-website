@@ -86,6 +86,20 @@
 </section>
 {% endif %}
 
+{% if latest_videos %}
+<section class="section" aria-labelledby="video-title">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title" id="video-title">{% translate "Video" %}</h2>
+            {% if blog_index %}<a class="section__more" href="{% pageurl blog_index %}">{% translate "All videos" %}{% icon "arrow-right" %}</a>{% endif %}
+        </div>
+        <div class="video-shelf">
+            {% for item in latest_videos %}{% include "includes/video_card.html" with item=item %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
 {% if page.body %}
 <section class="section section--plain">
     <div class="container stream">

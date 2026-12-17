@@ -33,6 +33,11 @@ class HomePage(Page):
     )
     news_count = models.PositiveSmallIntegerField("Количество новостей на главной", default=7)
     documents_count = models.PositiveSmallIntegerField("Количество документов на главной", default=5)
+    videos_count = models.PositiveSmallIntegerField(
+        "Количество видео на главной",
+        default=5,
+        help_text="Последние записи видеоблога. 0 — не показывать блок.",
+    )
     body = StreamField(
         BodyBlock(),
         blank=True,
@@ -44,7 +49,9 @@ class HomePage(Page):
         MultiFieldPanel([FieldPanel("hero_title"), FieldPanel("hero_text")], heading="Главный блок"),
         FieldPanel("quick_links"),
         FieldPanel("announcement"),
-        MultiFieldPanel([FieldPanel("news_count"), FieldPanel("documents_count")], heading="Ленты"),
+        MultiFieldPanel(
+            [FieldPanel("news_count"), FieldPanel("videos_count"), FieldPanel("documents_count")], heading="Ленты"
+        ),
         FieldPanel("body"),
     ]
     search_fields = Page.search_fields + [index.SearchField("hero_text"), index.SearchField("body")]
@@ -70,6 +77,18 @@ class HomePage(Page):
             context["latest_news"] = news[: max(self.news_count - 1, 0)]
         indexes = NewsIndexPage.objects.live().public().descendant_of(self)
         context["news_index"] = indexes.filter(slug="news").first() or indexes.first()
+
+        from blog.models import BlogIndexPage, BlogPostPage
+
+        if self.videos_count:
+            context["latest_videos"] = (
+                BlogPostPage.objects.live()
+                .public()
+                .filter(locale=self.locale)
+                .select_related("video", "video__poster", "cover")
+                .order_by("-date")[: self.videos_count]
+            )
+            context["blog_index"] = BlogIndexPage.objects.live().public().descendant_of(self).first()
 
         document_indexes = DocumentIndexPage.objects.live().public().descendant_of(self)
         home_sources = Q(pk__in=[])

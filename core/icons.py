@@ -17,5 +17,6 @@ ICON_CHOICES = [
     ("phone", "Контакты"),
     ("shield", "Противодействие коррупции"),
     ("globe", "Внешний сайт"),
+    ("video", "Видео"),
 ]
 ICON_KEYS = {key for key, _label in ICON_CHOICES}
