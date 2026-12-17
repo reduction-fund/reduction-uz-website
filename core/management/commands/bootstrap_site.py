@@ -159,12 +159,12 @@ QUICK_LINKS = [
 ]
 ANTICORRUPTION_PAGE = "contact/anti-corruption-appeal"
 
-# Наименование Фонда. Требует подтверждения (см. docs/OPEN_QUESTIONS.md).
+# Официальное наименование Фонда (как на gov.uz/mj), подтверждено заказчиком.
 ORG_NAMES = {
-    "uz_latn": "Kambağallikni qisqartiriş davlat maqsadli jamğarmasi",
-    "uz_cyrl": "Камбағалликни қисқартириш давлат мақсадли жамғармаси",
-    "ru": "Государственный целевой фонд по сокращению бедности",
-    "en": "State Targeted Fund for Poverty Reduction",
+    "uz_latn": "Özbekiston Respublikasi Kambağallikni qisqartiriş davlat maqsadli jamğarmasi",
+    "uz_cyrl": "Ўзбекистон Республикаси Камбағалликни қисқартириш давлат мақсадли жамғармаси",
+    "ru": "Государственный целевой фонд сокращения бедности Республики Узбекистан",
+    "en": "State Targeted Fund for Poverty Reduction of the Republic of Uzbekistan",
 }
 
 PAGE_FIELDS = ("icon", "link_url", "show_on_home", "body")

@@ -1,3 +1,5 @@
+import importlib
+
 import pytest
 from django.conf import settings
 from django.test import Client, RequestFactory, override_settings
@@ -393,3 +395,36 @@ def test_bootstrap_is_idempotent(site_tree):
     assert before == 1 + 4 + 7 * 4 + 36 * 4  # корень, главные, разделы и подразделы на 4 языках
     call_command("bootstrap_site", hostname="testserver", verbosity=0)
     assert Page.objects.count() == before
+
+
+OFFICIAL_NAMES = {
+    "uz-latn": "Özbekiston Respublikasi Kambağallikni qisqartiriş davlat maqsadli jamğarmasi",
+    "uz-cyrl": "Ўзбекистон Республикаси Камбағалликни қисқартириш давлат мақсадли жамғармаси",
+    "ru": "Государственный целевой фонд сокращения бедности Республики Узбекистан",
+    "en": "State Targeted Fund for Poverty Reduction of the Republic of Uzbekistan",
+}
+
+
+@pytest.mark.parametrize("lang", OFFICIAL_NAMES)
+def test_official_fund_name_on_every_language(site_tree, lang):
+    html = Client().get(f"/{lang}/").content.decode()
+    assert OFFICIAL_NAMES[lang] in html
+    assert "фонд по сокращению бедности" not in html
+
+
+def test_org_name_migration_keeps_custom_name(db):
+    from django.apps import apps as django_apps
+
+    from core.models import SiteSettings
+
+    migration = importlib.import_module("core.migrations.0005_official_org_name")
+    site_settings = SiteSettings.load()
+    site_settings.org_name_ru = "Государственный целевой фонд по сокращению бедности"
+    site_settings.org_name_en = "Custom name"
+    site_settings.org_name_uz_latn = ""
+    site_settings.save()
+    migration.forwards(django_apps, None)
+    site_settings.refresh_from_db()
+    assert site_settings.org_name_ru == OFFICIAL_NAMES["ru"]
+    assert site_settings.org_name_uz_latn == OFFICIAL_NAMES["uz-latn"]
+    assert site_settings.org_name_en == "Custom name"

@@ -2,7 +2,8 @@
 
 Информационный сайт (новости, документы, сведения о фонде, контакты)
 и антикоррупционный Telegram-бот
-**Kambağallikni qisqartiriş davlat maqsadli jamğarmasi** на четырёх языках:
+**Özbekiston Respublikasi Kambağallikni qisqartiriş davlat maqsadli jamğarmasi**
+(Государственный целевой фонд сокращения бедности Республики Узбекистан) на четырёх языках:
 özbekça (lotin), ўзбекча (кирилл), русский, English.
 
 > Наименование фонда и все контактные данные на сайте нужно подтвердить
