@@ -1,8 +1,10 @@
-"""Служебные middleware: проверка работоспособности и заголовки безопасности."""
+"""Служебные middleware: проверка работоспособности, заголовки безопасности, язык по умолчанию."""
 
 from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import HttpResponse
+from django.middleware.locale import LocaleMiddleware
+from django.utils import translation
 
 HEALTHCHECK_PATH = "/healthz/"
 
@@ -64,3 +66,24 @@ class SecurityHeadersMiddleware:
             if content_type.startswith("text/html"):
                 response.headers["Content-Security-Policy"] = self.csp
         return response
+
+
+class SiteLocaleMiddleware(LocaleMiddleware):
+    """Язык публичной части без префикса в адресе — всегда узбекский (латиница).
+
+    Стандартный LocaleMiddleware выбирает язык по cookie и заголовку
+    Accept-Language: браузер с русским интерфейсом открыл бы reduction.uz
+    на русском. По требованию заказчика адрес без языка (``/``, ``/search/``
+    и т. п.) открывается на LANGUAGE_CODE. Админка и служебные адреса
+    по-прежнему следуют настройкам браузера сотрудника.
+    """
+
+    STAFF_PREFIXES = ("/admin/", "/documents/")
+
+    def process_request(self, request):
+        super().process_request(request)
+        path = request.path_info
+        if path.startswith(self.STAFF_PREFIXES) or translation.get_language_from_path(path):
+            return
+        translation.activate(settings.LANGUAGE_CODE)
+        request.LANGUAGE_CODE = translation.get_language()

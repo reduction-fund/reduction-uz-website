@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n wagtailcore_tags %}
+{% load i18n wagtailcore_tags site_tags %}
 {% block content %}
 {% include "includes/page_header.html" with title=page.title lead=page.intro %}
 <div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
@@ -14,6 +14,8 @@
             {% if site.fax %}<dt>{% translate "Fax" %}</dt><dd>{{ site.fax }}</dd>{% endif %}
             {% if site.email %}<dt>{% translate "Email" %}</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd>{% endif %}
             {% if site.working_hours %}<dt>{% translate "Working hours" %}</dt><dd>{{ site.working_hours|linebreaksbr }}</dd>{% endif %}
+            {% if site.directions %}<dt>{% translate "How to get here" %}</dt><dd>{{ site.directions|linebreaksbr }}</dd>{% endif %}
+            {% with bot=settings.antikor.TelegramBotSettings %}{% if bot.bot_url %}<dt>{% translate "Anti-corruption Telegram bot" %}</dt><dd><a href="{{ bot.bot_url }}" rel="noopener" target="_blank">@{{ bot.bot_username }}<span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a></dd>{% endif %}{% endwith %}
         </dl>
         {% if not site.address and not site.phone and not site.email %}
         <p class="muted">{% translate "Contact details will be published soon." %}</p>
@@ -21,7 +23,7 @@
         {% if site.social_links %}
         <h3>{% translate "Official social media" %}</h3>
         <ul class="social-links social-links--dark">
-            {% for link in site.social_links %}<li><a href="{{ link.url }}" rel="noopener" target="_blank">{{ link.label }}</a></li>{% endfor %}
+            {% for link in site.social_links %}<li><a class="social-links__link social-links__link--{{ link.key }}" href="{{ link.url }}" rel="noopener" target="_blank">{% icon link.key %}<span>{{ link.label }}</span><span class="visually-hidden"> ({% translate "opens in a new tab" %})</span></a></li>{% endfor %}
         </ul>
         {% endif %}
     </section>

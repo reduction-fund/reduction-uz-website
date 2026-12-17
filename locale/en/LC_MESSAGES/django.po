@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:27+0500\n"
+"POT-Creation-Date: 2026-12-17 11:17+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: en\n"
 "Language: en\n"
@@ -81,9 +81,6 @@ msgid "Download"
 msgstr ""
 
 msgid "Official source"
-msgstr ""
-
-msgid "Official website"
 msgstr ""
 
 msgid "Quick links"
@@ -182,6 +179,12 @@ msgstr ""
 msgid "Hotline"
 msgstr ""
 
+msgid "Anti-corruption Telegram bot"
+msgstr ""
+
+msgid "We are on social media"
+msgstr ""
+
 msgid "Official social media"
 msgstr ""
 
@@ -189,6 +192,9 @@ msgid "Site map"
 msgstr ""
 
 msgid "When using site materials, a link to the source is required."
+msgstr ""
+
+msgid "Official website"
 msgstr ""
 
 msgid "Dark theme"
@@ -262,6 +268,9 @@ msgid "Email"
 msgstr ""
 
 msgid "Working hours"
+msgstr ""
+
+msgid "How to get here"
 msgstr ""
 
 msgid "Contact details will be published soon."

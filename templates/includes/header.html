@@ -2,7 +2,13 @@
 <header class="site-header">
     <div class="topbar">
         <div class="container topbar__inner">
-            <p class="topbar__label">{% icon "shield" %}<span>{% translate "Official website" %}</span></p>
+            {% if site.social_links %}
+            <ul class="topbar__social" aria-label="{% translate 'Official social media' %}">
+                {% for link in site.social_links %}
+                <li><a href="{{ link.url }}" target="_blank" rel="noopener" title="{{ link.label }}">{% icon link.key %}<span class="visually-hidden">{{ link.label }} ({% translate "opens in a new tab" %})</span></a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
             <div class="topbar__right">
                 {% if site.trust_phone %}
                 <a class="topbar__phone" href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">
@@ -23,17 +29,25 @@
                     </svg>
                     <span class="visually-hidden">{% translate "Dark theme" %}</span>
                 </button>
-                <nav class="lang-switcher" aria-label="{% translate 'Language' %}">
-                    <ul>
-                    {% for lang in langs %}
-                        <li>
-                            <a href="{{ lang.url }}" hreflang="{{ lang.hreflang }}" lang="{{ lang.hreflang }}"
-                               {% if lang.active %}aria-current="true" class="is-active"{% endif %}
-                               {% if not lang.available %}rel="nofollow" title="{% translate 'Not yet translated' %}"{% endif %}><span class="lang-switcher__full">{{ lang.label }}</span><span class="lang-switcher__short" aria-hidden="true">{{ lang.short }}</span></a>
-                        </li>
-                    {% endfor %}
-                    </ul>
-                </nav>
+                {# Выбор языка: список всплывает при наведении (мышь) или по нажатию (палец, клавиатура) #}
+                <div class="lang-menu" data-lang-menu>
+                    {% for lang in langs %}{% if lang.active %}
+                    <button class="lang-menu__toggle" type="button" aria-expanded="false" aria-controls="lang-menu-panel">
+                        {% icon "globe" "lang-menu__globe" %}<span class="visually-hidden">{% translate "Language" %}: </span><span class="lang-menu__current">{{ lang.label }}</span><span class="lang-menu__short" aria-hidden="true">{{ lang.short }}</span>{% icon "chevron-down" "lang-menu__chevron" %}
+                    </button>
+                    {% endif %}{% endfor %}
+                    <nav class="lang-switcher lang-menu__panel" id="lang-menu-panel" aria-label="{% translate 'Language' %}">
+                        <ul>
+                        {% for lang in langs %}
+                            <li>
+                                <a href="{{ lang.url }}" hreflang="{{ lang.hreflang }}" lang="{{ lang.hreflang }}"
+                                   {% if lang.active %}aria-current="true" class="is-active"{% endif %}
+                                   {% if not lang.available %}rel="nofollow" title="{% translate 'Not yet translated' %}"{% endif %}><span class="lang-switcher__full">{{ lang.label }}</span><span class="lang-switcher__short" aria-hidden="true">{{ lang.short }}</span>{% if lang.active %}{% icon "check" "lang-switcher__check" %}{% endif %}</a>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </div>
     </div>

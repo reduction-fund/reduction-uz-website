@@ -6,7 +6,7 @@
 """
 
 LANGUAGES = [
-    ("uz-latn", "Oʻzbekcha (lotin)"),
+    ("uz-latn", "Özbekça (lotin)"),
     ("uz-cyrl", "Ўзбекча (кирилл)"),
     ("ru", "Русский"),
     ("en", "English"),
@@ -22,7 +22,7 @@ REGIONS = [
     (
         "tashkent_city",
         {
-            "uz-latn": ("Toshkent shahri", "Toshkent shahri"),
+            "uz-latn": ("Toşkent şahri", "Toşkent şahri"),
             "uz-cyrl": ("Тошкент шаҳри", "Тошкент шаҳри"),
             "ru": ("г. Ташкент", "город Ташкент"),
             "en": ("Tashkent city", "Tashkent city"),
@@ -31,7 +31,7 @@ REGIONS = [
     (
         "tashkent_region",
         {
-            "uz-latn": ("Toshkent viloyati", "Toshkent viloyati"),
+            "uz-latn": ("Toşkent viloyati", "Toşkent viloyati"),
             "uz-cyrl": ("Тошкент вилояти", "Тошкент вилояти"),
             "ru": ("Ташкентская обл.", "Ташкентская область"),
             "en": ("Tashkent region", "Tashkent region"),
@@ -67,7 +67,7 @@ REGIONS = [
     (
         "kashkadarya",
         {
-            "uz-latn": ("Qashqadaryo", "Qashqadaryo viloyati"),
+            "uz-latn": ("Qaşqadaryo", "Qaşqadaryo viloyati"),
             "uz-cyrl": ("Қашқадарё", "Қашқадарё вилояти"),
             "ru": ("Кашкадарья", "Кашкадарьинская область"),
             "en": ("Kashkadarya", "Kashkadarya region"),
@@ -121,7 +121,7 @@ REGIONS = [
     (
         "fergana",
         {
-            "uz-latn": ("Fargʻona", "Fargʻona viloyati"),
+            "uz-latn": ("Farğona", "Farğona viloyati"),
             "uz-cyrl": ("Фарғона", "Фарғона вилояти"),
             "ru": ("Фергана", "Ферганская область"),
             "en": ("Fergana", "Fergana region"),
@@ -139,7 +139,7 @@ REGIONS = [
     (
         "karakalpakstan",
         {
-            "uz-latn": ("Qoraqalpogʻiston", "Qoraqalpogʻiston Respublikasi"),
+            "uz-latn": ("Qoraqalpoğiston", "Qoraqalpoğiston Respublikasi"),
             "uz-cyrl": ("Қорақалпоғистон", "Қорақалпоғистон Республикаси"),
             "ru": ("Каракалпакстан", "Республика Каракалпакстан"),
             "en": ("Karakalpakstan", "Republic of Karakalpakstan"),
@@ -192,43 +192,43 @@ TEXTS = {
         "command_start": "Новое обращение",
     },
     "uz-latn": {
-        "welcome": "Assalomu alaykum! Bu Jamgʻarmaning korrupsiya holatlari haqida xabar berish uchun rasmiy boti.\n\n"
-        "Iltimos, 4 ta qadamni toʻldiring: F. I. Sh., telefon raqami, hudud va murojaat matni.",
-        "privacy": "🔒 Barcha maʼlumotlaringiz maxfiy saqlanadi va uchinchi shaxslarga berilmaydi.\n"
-        "⚠️ Aniq maʼlumotlar koʻrsatilmasa, biz sizni topa olmaymiz va yordam bera olmaymiz.",
+        "welcome": "Assalomu alaykum! Bu Jamğarmaning korrupsiya holatlari haqida xabar beriş uçun rasmiy boti.\n\n"
+        "Iltimos, 4 ta qadamni töldiring: F. I. Ş., telefon raqami, hudud va murojaat matni.",
+        "privacy": "🔒 Barça maʼlumotlaringiz maxfiy saqlanadi va uçinçi şaxslarga berilmaydi.\n"
+        "⚠️ Aniq maʼlumotlar körsatilmasa, biz sizni topa olmaymiz va yordam bera olmaymiz.",
         "ask_name": "<b>1/4-qadam.</b> Familiya, ism va otangizning ismini kiriting:",
-        "bad_name": "Iltimos, F. I. Sh.ni matn koʻrinishida kiriting (3 tadan 150 tagacha belgi).",
-        "ask_phone": "<b>2/4-qadam.</b> Bogʻlanish uchun telefon raqamingizni koʻrsating: pastdagi "
-        "«📱 Raqamimni yuborish» tugmasini bosing yoki raqamni kiriting, masalan: +998 90 123 45 67.",
-        "share_phone": "📱 Raqamimni yuborish",
-        "bad_phone": "Raqam aniqlanmadi. Uni +998 90 123 45 67 koʻrinishida kiriting "
-        "yoki «📱 Raqamimni yuborish» tugmasini bosing.",
+        "bad_name": "Iltimos, F. I. Ş.ni matn körinişida kiriting (3 tadan 150 tagaça belgi).",
+        "ask_phone": "<b>2/4-qadam.</b> Boğlaniş uçun telefon raqamingizni körsating: pastdagi "
+        "«📱 Raqamimni yuboriş» tugmasini bosing yoki raqamni kiriting, masalan: +998 90 123 45 67.",
+        "share_phone": "📱 Raqamimni yuboriş",
+        "bad_phone": "Raqam aniqlanmadi. Uni +998 90 123 45 67 körinişida kiriting "
+        "yoki «📱 Raqamimni yuboriş» tugmasini bosing.",
         "phone_saved": "✅ Raqam saqlandi: {phone}",
         "ask_region": "<b>3/4-qadam.</b> Hududingizni tanlang:",
-        "ask_text": "<b>4/4-qadam.</b> Vaziyatni bitta xabarda yozing ({limit} belgigacha): "
-        "nima sodir boʻldi, qayerda va qachon, kimlar ishtirok etdi.\n\n"
-        "Rasm va hujjatlarni murojaat yuborilgandan keyin joʻnatishingiz mumkin.",
+        "ask_text": "<b>4/4-qadam.</b> Vaziyatni bitta xabarda yozing ({limit} belgigaça): "
+        "nima sodir böldi, qayerda va qaçon, kimlar iştirok etdi.\n\n"
+        "Rasm va hujjatlarni murojaat yuborilgandan keyin jönatişingiz mumkin.",
         "text_too_short": "Matn juda qisqa. Vaziyatni batafsilroq yozing.",
-        "text_too_long": "Matn juda uzun: {length} ta belgi, ruxsat etilgani — {limit} tagacha. Uni qisqartiring — "
-        "qoʻshimchalarni murojaat yuborilgandan keyin alohida xabarlarda joʻnatishingiz mumkin.",
-        "text_only": "Iltimos, avval murojaatni matn koʻrinishida yozing. "
-        "Rasm va hujjatlarni murojaat yuborilgandan keyin joʻnatishingiz mumkin.",
-        "summary": "📋 <b>Murojaat maʼlumotlarini tekshiring</b>\n\n"
-        "👤 F. I. Sh.: {name}\n📞 Telefon: {phone}\n📍 Hudud: {region}\n💬 Telegram: {username}\n\n"
-        "📝 Murojaat matni:\n{text}\n\n<b>Hammasi toʻgʻrimi?</b>",
-        "not_specified": "koʻrsatilmagan",
-        "confirm_yes": "✅ Ha, murojaatni yuborish",
-        "confirm_no": "✏️ Yoʻq, qaytadan boshlash",
-        "restarted": "Yaxshi, qaytadan toʻldiramiz.",
+        "text_too_long": "Matn juda uzun: {length} ta belgi, ruxsat etilgani — {limit} tagaça. Uni qisqartiring — "
+        "qöşimçalarni murojaat yuborilgandan keyin alohida xabarlarda jönatişingiz mumkin.",
+        "text_only": "Iltimos, avval murojaatni matn körinişida yozing. "
+        "Rasm va hujjatlarni murojaat yuborilgandan keyin jönatişingiz mumkin.",
+        "summary": "📋 <b>Murojaat maʼlumotlarini tekşiring</b>\n\n"
+        "👤 F. I. Ş.: {name}\n📞 Telefon: {phone}\n📍 Hudud: {region}\n💬 Telegram: {username}\n\n"
+        "📝 Murojaat matni:\n{text}\n\n<b>Hammasi töğrimi?</b>",
+        "not_specified": "körsatilmagan",
+        "confirm_yes": "✅ Ha, murojaatni yuboriş",
+        "confirm_no": "✏️ Yöq, qaytadan boşlaş",
+        "restarted": "Yaxşi, qaytadan töldiramiz.",
         "sent": "✅ №{number} murojaatingiz muvaffaqiyatli yuborildi. Javobni kuting.\n\n"
-        "Qoʻshimcha maʼlumot (aniqlik, rasm, hujjat) bermoqchi boʻlsangiz, shu yerga yuboring — "
-        "biz uni murojaatingizga qoʻshib beramiz.",
+        "Qöşimça maʼlumot (aniqlik, rasm, hujjat) bermoqçi bölsangiz, şu yerga yuboring — "
+        "biz uni murojaatingizga qöşib beramiz.",
         "new_appeal": "📝 Yangi murojaat",
-        "followup_saved": "✅ №{number} murojaatga qoʻshildi.",
-        "reply_header": "💬 №{number} murojaat boʻyicha javob:",
+        "followup_saved": "✅ №{number} murojaatga qöşildi.",
+        "reply_header": "💬 №{number} murojaat böyiça javob:",
         "button_expired": "Bu tugma endi amal qilmaydi.",
         "use_buttons": "Iltimos, yuqoridagi tugmalar yordamida tanlang.",
-        "start_hint": "Murojaat yuborish uchun /start ni bosing",
+        "start_hint": "Murojaat yuboriş uçun /start ni bosing",
         "your_id": "Sizning Telegram ID raqamingiz: <code>{id}</code>",
         "command_start": "Yangi murojaat",
     },

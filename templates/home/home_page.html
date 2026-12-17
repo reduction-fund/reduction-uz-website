@@ -9,7 +9,6 @@
 <section class="hero{% if page.quick_links %} hero--with-tiles{% endif %}">
     <img class="hero__emblem" src="{% static 'img/emblem-white.png' %}" width="400" height="365" alt="">
     <div class="container hero__inner">
-        <p class="hero__eyebrow">{% icon "shield" %}{% translate "Official website" %}</p>
         <h1 class="hero__title">{% firstof page.hero_title site.org_name page.title %}</h1>
         {% if page.hero_text %}<p class="hero__text">{{ page.hero_text }}</p>{% endif %}
     </div>

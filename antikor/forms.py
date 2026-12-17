@@ -8,6 +8,9 @@ from wagtail.admin.forms import WagtailAdminModelForm
 from .telegram import TelegramAPI, TelegramError, TelegramNetworkError
 
 TOKEN_RE = re.compile(r"^\d{5,}:[A-Za-z0-9_-]{30,}$")
+# Имя бота в Telegram: 5–32 символа, латинские буквы, цифры и подчёркивание, оканчивается на «bot».
+USERNAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
+USERNAME_PREFIX_RE = re.compile(r"^(?:https?://)?(?:t\.me/|telegram\.me/)|^@", re.IGNORECASE)
 
 
 class TelegramBotSettingsForm(WagtailAdminModelForm):
@@ -34,6 +37,12 @@ class TelegramBotSettingsForm(WagtailAdminModelForm):
         self.fields["token"].help_text = " ".join(hints)
         if not self._saved_token:
             self.fields.pop("clear_token", None)
+
+    def clean_bot_username(self):
+        username = USERNAME_PREFIX_RE.sub("", (self.cleaned_data.get("bot_username") or "").strip()).strip("/")
+        if username and (not USERNAME_RE.match(username) or not username.lower().endswith("bot")):
+            raise ValidationError("Укажите имя бота, например Jamgarma_antikor_bot (можно со ссылкой t.me/…).")
+        return username
 
     def clean_token(self):
         token = self.cleaned_data.get("token", "")
@@ -62,8 +71,8 @@ class TelegramBotSettingsForm(WagtailAdminModelForm):
             if username is not None:
                 instance.bot_username = username
         elif self.cleaned_data.get("clear_token"):
+            # Имя бота остаётся: ссылка на сайте по-прежнему ведёт к нему.
             instance.token = ""  # nosec B105 — очистка токена, а не пароль в коде
-            instance.bot_username = ""
         else:
             instance.token = self._saved_token
         if commit:

@@ -10,8 +10,8 @@ from django.conf.locale import LANG_INFO
 LANGUAGE_META = {
     "uz-latn": {
         "name": "Uzbek (Latin)",
-        "name_local": "Oʻzbekcha",
-        "short": "Oʻz",
+        "name_local": "Özbekça",
+        "short": "Öz",
         "hreflang": "uz-Latn",
         "og_locale": "uz_UZ",
     },

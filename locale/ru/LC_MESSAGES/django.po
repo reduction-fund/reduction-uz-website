@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:27+0500\n"
+"POT-Creation-Date: 2026-12-17 11:17+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -87,9 +87,6 @@ msgstr "Скачать"
 
 msgid "Official source"
 msgstr "Официальный источник"
-
-msgid "Official website"
-msgstr "Официальный веб-сайт"
 
 msgid "Quick links"
 msgstr "Быстрые ссылки"
@@ -191,6 +188,12 @@ msgstr "Телефон"
 msgid "Hotline"
 msgstr "Телефон доверия"
 
+msgid "Anti-corruption Telegram bot"
+msgstr "Антикоррупционный Telegram-бот"
+
+msgid "We are on social media"
+msgstr "Мы в соцсетях"
+
 msgid "Official social media"
 msgstr "Официальные социальные сети"
 
@@ -199,6 +202,9 @@ msgstr "Карта сайта"
 
 msgid "When using site materials, a link to the source is required."
 msgstr "При использовании материалов сайта ссылка на источник обязательна."
+
+msgid "Official website"
+msgstr "Официальный веб-сайт"
 
 msgid "Dark theme"
 msgstr "Тёмная тема"
@@ -272,6 +278,9 @@ msgstr "Эл. почта"
 
 msgid "Working hours"
 msgstr "График работы"
+
+msgid "How to get here"
+msgstr "Как добраться"
 
 msgid "Contact details will be published soon."
 msgstr "Контактные данные скоро будут опубликованы."

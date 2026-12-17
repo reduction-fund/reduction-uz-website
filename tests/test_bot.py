@@ -472,10 +472,39 @@ def test_settings_form_checks_and_keeps_token(db, monkeypatch, django_user_model
     form = _settings_form({"enabled": "on", "token": VALID_TOKEN.replace("x", "y")}, user)
     assert not form.is_valid()
 
-    form = _settings_form({"enabled": "on", "token": "", "clear_token": "on"}, user)
+    form = _settings_form({"enabled": "on", "token": "", "clear_token": "on", "bot_username": "checked_bot"}, user)
     assert form.is_valid(), form.errors
     form.save()
-    assert TelegramBotSettings.load().token == ""
+    stored = TelegramBotSettings.load()
+    assert stored.token == ""
+    assert stored.bot_username == "checked_bot"  # ссылка на бота на сайте остаётся
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Jamgarma_antikor_bot", "Jamgarma_antikor_bot"),
+        ("@Jamgarma_antikor_bot", "Jamgarma_antikor_bot"),
+        ("https://t.me/Jamgarma_antikor_bot", "Jamgarma_antikor_bot"),
+        ("t.me/Jamgarma_antikor_bot/", "Jamgarma_antikor_bot"),
+        ("", ""),
+    ],
+)
+def test_settings_form_accepts_bot_username_before_token(db, django_user_model, raw, expected):
+    user = django_user_model.objects.create_superuser("admin", "admin@example.com", "x")
+    form = _settings_form({"enabled": "on", "token": "", "bot_username": raw}, user)
+    assert form.is_valid(), form.errors
+    form.save()
+    stored = TelegramBotSettings.load()
+    assert stored.bot_username == expected
+    assert stored.bot_url == (f"https://t.me/{expected}" if expected else "")
+
+
+@pytest.mark.parametrize("raw", ["not a bot", "Jamgarma_antikor", "https://example.com/x_bot", "ab_bot!"])
+def test_settings_form_rejects_bad_bot_username(db, django_user_model, raw):
+    user = django_user_model.objects.create_superuser("admin", "admin@example.com", "x")
+    form = _settings_form({"enabled": "on", "token": "", "bot_username": raw}, user)
+    assert not form.is_valid() and "bot_username" in form.errors
 
 
 def test_runner_processes_updates_and_uses_admin_settings(db):
