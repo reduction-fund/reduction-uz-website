@@ -10,7 +10,17 @@
                 </a>
                 {% endif %}
                 <button class="theme-toggle" type="button" aria-pressed="false" hidden>
-                    {% icon "moon" "theme-toggle__moon" %}{% icon "sun" "theme-toggle__sun" %}
+                    {# Солнце и луна — одна фигура: при смене темы она плавно перетекает из одной в другую #}
+                    <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <mask id="theme-icon-mask"><rect width="24" height="24" fill="#fff"/><circle class="theme-icon__cutout" cx="18" cy="7" r="7" fill="#000"/></mask>
+                        <circle class="theme-icon__disc" cx="12" cy="12" r="8.5" fill="currentColor" mask="url(#theme-icon-mask)"/>
+                        <g class="theme-icon__beams" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/>
+                            <line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/>
+                            <line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/>
+                            <line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/>
+                        </g>
+                    </svg>
                     <span class="visually-hidden">{% translate "Dark theme" %}</span>
                 </button>
                 <nav class="lang-switcher" aria-label="{% translate 'Language' %}">
@@ -41,7 +51,11 @@
                 <button type="submit">{% translate "Search" %}</button>
             </form>
             <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false">
-                {% icon "menu" "nav-toggle__open" %}{% icon "close" "nav-toggle__close" %}
+                <svg class="burger" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <line class="burger__line burger__line--top" x1="4" y1="6" x2="20" y2="6"/>
+                    <line class="burger__line burger__line--mid" x1="4" y1="12" x2="20" y2="12"/>
+                    <line class="burger__line burger__line--bot" x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
                 <span class="nav-toggle__label">{% translate "Menu" %}</span>
             </button>
         </div>

@@ -1,0 +1,355 @@
+/* reduction.uz — анимации и микровзаимодействия.
+   Всё здесь — постепенное улучшение: без JavaScript и в старых браузерах сайт работает как прежде.
+   При «Уменьшить движение» в настройках устройства анимации отключаются (см. конец файла и motion.js).
+   Свойства translate / scale / rotate используются отдельно от transform, чтобы эффекты не мешали
+   друг другу: «магнит» двигает кнопку (translate), нажатие сжимает её (scale). */
+
+@property --lit {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+:root {
+    --spot-color: color-mix(in srgb, var(--primary) 11%, transparent);
+    --spot-ring: color-mix(in srgb, var(--primary) 80%, transparent);
+}
+
+/* ========== Нажатие: кнопки и карточки слегка «проседают» ========== */
+
+.button, .filters button {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    transition: background-color .15s, border-color .15s, color .15s, scale .12s var(--ease-out), translate .6s var(--ease-spring);
+}
+.button .icon { translate: calc(var(--mag-x, 0px) * .35) calc(var(--mag-y, 0px) * .35); transition: translate .6s var(--ease-spring); }
+.button.is-magnet, .button.is-magnet .icon { transition-duration: .15s, .15s, .15s, .12s, .18s; }
+.button.is-magnet .icon { transition-duration: .18s; }
+.button:active, .filters button:active { scale: .95; }
+
+.search-form button, .nav-toggle, .theme-toggle, .submenu-toggle {
+    transition: background-color .15s, border-color .15s, color .15s, scale .12s var(--ease-out);
+}
+.search-form button:active, .nav-toggle:active, .theme-toggle:active, .submenu-toggle:active { scale: .92; }
+
+.quick-tile { transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s, scale .14s var(--ease-out); }
+.quick-tile:active { scale: .97; }
+.link-card__link { transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s, scale .14s var(--ease-out); }
+a.link-card__link:active { scale: .985; }
+.news-card { transition: box-shadow .2s, transform .2s var(--ease-out), scale .14s var(--ease-out); }
+.news-card:active { scale: .99; }
+.filter-chips a, .pagination a, .lang-switcher a, .section-menu li a, .file-link {
+    transition: background-color .2s, border-color .2s, color .2s, scale .12s var(--ease-out);
+}
+.filter-chips a:active, .pagination a:active, .lang-switcher a:active { scale: .94; }
+.section-menu li a:active, .file-link:active { scale: .985; }
+
+/* Стрелки «подробнее» подаются вперёд при наведении */
+.link-card__more .icon, .section__more .icon, .anticor__more .icon, .quick-tile__arrow { transition: translate .3s var(--ease-out); }
+a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .anticor__more:hover .icon { translate: 4px 0; }
+.quick-tile:hover .quick-tile__arrow { translate: 3px 0; }
+.quick-tile:hover .quick-tile__arrow[class*="external"], a[target="_blank"].quick-tile:hover .quick-tile__arrow { translate: 2px -2px; }
+.news-card__media img { transition: scale .7s var(--ease-out); }
+.news-card:hover .news-card__media img { scale: 1.045; }
+
+/* ========== Индикатор вкладок: подсветка «перетекает» между пунктами ========== */
+
+/* Контейнер получает position: relative, только если он не позиционирован сам (меню раздела — sticky) */
+:where(.ti-pos) { position: relative; }
+.ti__hover, .ti__active {
+    position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+    transition: translate .34s var(--ease-out), width .34s var(--ease-out), height .34s var(--ease-out), opacity .2s ease;
+}
+.ti__hover.is-shown, .ti__active.is-shown { opacity: 1; }
+.ti-instant .ti__hover, .ti-instant .ti__active, .ti__hover.ti-jump { transition: opacity .2s ease; }
+
+/* Языки */
+.lang-switcher.ti-host a { position: relative; z-index: 1; }
+.lang-switcher.ti-host a:hover, .lang-switcher.ti-host a.is-active { background: transparent; }
+.lang-switcher .ti__active { background: #fff; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.lang-switcher .ti__hover { background: rgba(255, 255, 255, .15); border-radius: 999px; }
+
+/* Фильтры (рубрики, статусы тендеров) */
+.filter-chips.ti-host a { position: relative; z-index: 1; background: transparent; }
+.filter-chips.ti-host a[aria-current] { background: transparent; border-color: var(--primary); }
+.filter-chips .ti__active { background: var(--primary); border-radius: 999px; }
+.filter-chips .ti__hover { background: var(--primary-soft); border-radius: 999px; }
+
+/* Меню раздела (сбоку) */
+.section-menu.ti-host li a { position: relative; z-index: 1; }
+.section-menu.ti-host li a:hover, .section-menu.ti-host li a[aria-current] { background: transparent; border-left-color: transparent; }
+.section-menu .ti__hover { background: var(--surface-muted); border-radius: var(--radius-sm); }
+.section-menu .ti__active { background: var(--primary-soft); border-radius: var(--radius-sm); box-shadow: inset 3px 0 0 var(--primary); }
+
+/* Главное меню (компьютер): подсветка под курсором и линия под текущим разделом */
+@media (min-width: 1081px) {
+    .main-nav .ti-host .main-nav__item { z-index: 1; }
+    .main-nav .ti-host .main-nav__item:hover, .main-nav .ti-host .main-nav__item.is-open { background: transparent; }
+    .main-nav .ti-host .main-nav__item.is-active > .main-nav__link { border-bottom-color: transparent; }
+    .main-nav .ti__hover { background: rgba(255, 255, 255, .09); }
+    .main-nav .ti__active { box-shadow: inset 0 -3px 0 #7cc4ff; }
+}
+@media (max-width: 1080px) {
+    .main-nav .ti__hover, .main-nav .ti__active { display: none; }
+}
+
+/* ========== Морфинг иконок ========== */
+
+/* Луна ↔ солнце: диск сжимается, «вырез» луны уходит, лучи раскрываются с поворотом */
+.theme-icon { width: 20px; height: 20px; overflow: visible; }
+.theme-icon__disc { transform-origin: 12px 12px; transition: transform .55s var(--ease-spring); }
+.theme-icon__cutout { transition: transform .4s var(--ease-out); }
+.theme-icon__beams { transform-origin: 12px 12px; opacity: 0; transform: rotate(-40deg) scale(.5); transition: transform .5s var(--ease-out), opacity .3s ease; }
+:root[data-theme="dark"] .theme-icon__disc { transform: scale(.55); }
+:root[data-theme="dark"] .theme-icon__cutout { transform: translate(9px, -9px); }
+:root[data-theme="dark"] .theme-icon__beams { opacity: 1; transform: none; transition-delay: .08s; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-icon__disc { transform: scale(.55); }
+    :root:not([data-theme="light"]) .theme-icon__cutout { transform: translate(9px, -9px); }
+    :root:not([data-theme="light"]) .theme-icon__beams { opacity: 1; transform: none; transition-delay: .08s; }
+}
+.theme-toggle:hover .theme-icon { rotate: -12deg; }
+.theme-icon { transition: rotate .4s var(--ease-spring); }
+
+/* Меню ↔ крестик */
+.burger { width: 22px; height: 22px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.burger__line { transform-origin: 12px 12px; transition: transform .4s var(--ease-spring), opacity .2s ease; }
+.nav-toggle[aria-expanded="true"] .burger__line--top { transform: rotate(45deg) translateY(6px); }
+.nav-toggle[aria-expanded="true"] .burger__line--mid { opacity: 0; transform: scaleX(.1); }
+.nav-toggle[aria-expanded="true"] .burger__line--bot { transform: rotate(-45deg) translateY(-6px); }
+
+/* Подменю в мобильном меню: стрелка поворачивается, список выезжает */
+@media (max-width: 1080px) {
+    .main-nav__item.is-open > .submenu { animation: drop-in .28s var(--ease-out); }
+}
+@keyframes drop-in { from { opacity: 0; translate: 0 -6px; } }
+
+/* «Биография»: стрелка-шеврон */
+.person-card__bio summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.person-card__bio summary::-webkit-details-marker { display: none; }
+.person-card__bio summary::after {
+    content: ""; width: 7px; height: 7px; margin-top: -3px; border: solid currentColor; border-width: 0 2px 2px 0;
+    rotate: 45deg; transition: rotate .3s var(--ease-out), margin .3s var(--ease-out);
+}
+.person-card__bio[open]:not(.is-closing) summary::after { rotate: 225deg; margin-top: 3px; }
+
+/* ========== Раскрывающиеся кнопки ========== */
+
+/* «Наверх»: круглая кнопка, при наведении или фокусе раскрывается до подписи */
+.back-to-top {
+    --hide-y: 18px;
+    position: fixed; right: 20px; bottom: 20px; z-index: 40;
+    display: inline-flex; align-items: center; height: 50px; padding: 0 14px;
+    border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary);
+    font: inherit; font-weight: 650; cursor: pointer; box-shadow: var(--shadow-lg);
+    opacity: 0; visibility: hidden; scale: .85;
+    translate: var(--mag-x, 0px) calc(var(--mag-y, 0px) + var(--hide-y));
+    transition: opacity .25s ease, scale .4s var(--ease-spring), translate .6s var(--ease-spring),
+        background-color .2s, padding .35s var(--ease-out), visibility 0s linear .4s;
+}
+.back-to-top[hidden] { display: none; }
+.back-to-top.is-visible { --hide-y: 0px; opacity: 1; visibility: visible; scale: 1; transition-delay: 0s; }
+.back-to-top.is-magnet { transition-duration: .25s, .4s, .18s, .2s, .35s, 0s; }
+.back-to-top:hover { background: var(--primary-strong); }
+.back-to-top:active { scale: .93; }
+.back-to-top__icon { display: inline-flex; }
+.back-to-top__icon .icon { width: 22px; height: 22px; transition: translate .3s var(--ease-out); }
+.back-to-top:hover .back-to-top__icon .icon { translate: 0 -2px; }
+.back-to-top__label { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .35s var(--ease-out), margin .35s var(--ease-out); }
+.back-to-top__label > span { min-width: 0; overflow: hidden; white-space: nowrap; }
+.back-to-top:hover, .back-to-top:focus-visible { padding-right: 20px; }
+.back-to-top:hover .back-to-top__label, .back-to-top:focus-visible .back-to-top__label { grid-template-columns: 1fr; margin-left: 8px; }
+
+/* ========== Прожектор: подсветка следует за курсором ========== */
+
+.spot, .spot-dark { position: relative; isolation: isolate; }
+.spot::before, .spot-dark::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(440px circle at var(--sx, 50%) var(--sy, 50%), var(--spot-color), transparent 45%);
+    opacity: 0; transition: opacity .35s ease;
+}
+.spot::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), var(--spot-ring), transparent 65%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0; transition: opacity .35s ease;
+}
+.spot-dark::before { background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .13), transparent 60%); }
+@media (hover: hover) {
+    .spot:hover::before, .spot:hover::after, .spot-dark:hover::before { opacity: 1; }
+}
+
+/* Главный экран: мягкий свет и «проявление» сетки вокруг курсора */
+.hero { --sx: 70%; --sy: 30%; transition: --lit .6s ease; }
+.hero.is-lit { --lit: 1; }
+.hero::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(560px circle at var(--sx) var(--sy), rgba(124, 196, 255, .22), transparent 60%);
+    opacity: var(--lit);
+}
+.hero::before {
+    -webkit-mask-image:
+        radial-gradient(calc(var(--lit) * 280px) circle at var(--sx) var(--sy), #000, transparent),
+        linear-gradient(90deg, transparent, #000 60%);
+    mask-image:
+        radial-gradient(calc(var(--lit) * 280px) circle at var(--sx) var(--sy), #000, transparent),
+        linear-gradient(90deg, transparent, #000 60%);
+}
+.hero__inner { z-index: 1; }
+
+/* ========== Появление ========== */
+
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes pop-in { from { opacity: 0; scale: .92; } }
+
+/* fill-mode backwards: после окончания анимация не держит значения и не мешает перетаскиванию */
+.hero__eyebrow, .hero__title, .hero__text { animation: rise .8s var(--ease-out) backwards; }
+.hero__title { animation-delay: .07s; }
+.hero__text { animation-delay: .14s; }
+.quick-grid > li { animation: rise .7s var(--ease-out) backwards; animation-delay: calc(.18s + var(--i, 0) * 55ms); }
+.quick-grid > li:nth-child(2) { --i: 1; } .quick-grid > li:nth-child(3) { --i: 2; } .quick-grid > li:nth-child(4) { --i: 3; }
+.quick-grid > li:nth-child(5) { --i: 4; } .quick-grid > li:nth-child(6) { --i: 5; } .quick-grid > li:nth-child(n+7) { --i: 6; }
+
+/* Блоки ниже первого экрана проявляются при прокрутке (класс ставит motion.js) */
+.reveal { opacity: 0; translate: 0 22px; }
+.reveal.is-revealed {
+    opacity: 1; translate: 0 0;
+    transition: opacity .7s var(--ease-out), translate .8s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+}
+
+/* ========== Счётчики ========== */
+
+.stats__value { font-variant-numeric: tabular-nums; }
+
+/* ========== Переходы между страницами (View Transitions) ==========
+   Содержимое страницы сдвигается в сторону перехода: вперёд по вкладкам, страницам списка
+   или языкам — влево, назад — вправо. Шапка остаётся на месте. */
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+}
+.site-header { view-transition-name: site-header; }
+#main { view-transition-name: main-content; }
+::view-transition-group(site-header) { z-index: 2; }
+::view-transition-group(main-content) { animation-duration: .38s; animation-timing-function: var(--ease-out); }
+::view-transition-old(main-content) { animation: vt-fade-out .18s ease both; }
+::view-transition-new(main-content) { animation: vt-fade-up .42s var(--ease-out) both; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+
+html:active-view-transition-type(forward)::view-transition-old(main-content) { animation: vt-out-left .3s var(--ease-in-out) both; }
+html:active-view-transition-type(forward)::view-transition-new(main-content) { animation: vt-in-right .42s var(--ease-out) both; }
+html:active-view-transition-type(backward)::view-transition-old(main-content) { animation: vt-out-right .3s var(--ease-in-out) both; }
+html:active-view-transition-type(backward)::view-transition-new(main-content) { animation: vt-in-left .42s var(--ease-out) both; }
+
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-up { from { opacity: 0; translate: 0 12px; } }
+@keyframes vt-out-left { to { opacity: 0; translate: -48px 0; } }
+@keyframes vt-in-right { from { opacity: 0; translate: 48px 0; } }
+@keyframes vt-out-right { to { opacity: 0; translate: 48px 0; } }
+@keyframes vt-in-left { from { opacity: 0; translate: -48px 0; } }
+
+/* Смена темы: новая тема раскрывается кругом от кнопки (круг рисует motion.js) */
+html.theme-vt #main, html.theme-vt .site-header { view-transition-name: none; }
+html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ========== Быстрые ссылки: настройка, перетаскивание, отмена ========== */
+
+.quick-grid > li { position: relative; }
+/* Пока quick-tiles.js не применил сохранённый порядок плиток, они скрыты (см. theme-init.js) */
+.qt-pending .quick-grid { visibility: hidden; }
+.quick-links__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.quick-links__tools[hidden] { display: none; }
+.quick-links__hint {
+    flex: 1 1 280px; margin: 0; color: var(--text-muted); font-size: .9rem;
+    display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s var(--ease-out), opacity .3s ease;
+}
+.quick-links__hint > span { min-height: 0; overflow: hidden; }
+.qt-editing .quick-links__hint { grid-template-rows: 1fr; opacity: 1; }
+
+.chip-button {
+    display: inline-flex; align-items: center; gap: .45em; min-height: 40px; padding: .45em 1.05em;
+    border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text);
+    font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
+    transition: background-color .2s, border-color .2s, color .2s, scale .12s var(--ease-out), opacity .25s ease, translate .35s var(--ease-out), visibility 0s;
+}
+.chip-button:hover { border-color: var(--primary); color: var(--primary); }
+.chip-button:active { scale: .94; }
+.chip-button .icon { width: 1.1em; height: 1.1em; }
+.chip-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.chip-button__state { display: inline-flex; align-items: center; gap: .45em; }
+.chip-button__state[hidden] { display: none; }
+.chip-button__state:not([hidden]) { animation: pop-in .3s var(--ease-spring); }
+.qt-only { opacity: 0; translate: 8px 0; visibility: hidden; transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .25s; }
+.qt-editing .qt-only { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
+
+.qt-controls { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; gap: 4px; }
+.qt-btn {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text);
+    box-shadow: var(--shadow-sm); cursor: pointer;
+    opacity: 0; scale: .6; visibility: hidden;
+    transition: opacity .2s ease, scale .35s var(--ease-spring), visibility 0s linear .35s, background-color .2s, color .2s, border-color .2s;
+    transition-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * 40ms), .35s, 0s, 0s, 0s;
+}
+.qt-btn .icon { width: 16px; height: 16px; }
+.qt-btn:hover { border-color: var(--primary); color: var(--primary); }
+.qt-btn:active { scale: .88; }
+.qt-btn[data-qt="hide"]:hover { border-color: var(--danger); color: var(--danger); }
+.qt-btn[aria-disabled="true"] { opacity: .35; cursor: default; }
+.qt-btn[aria-disabled="true"]:hover { border-color: var(--border); color: var(--text); }
+.qt-editing .qt-btn { opacity: 1; scale: 1; visibility: visible; transition-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * 40ms), 0s, 0s, 0s, 0s; }
+.qt-editing .qt-btn[aria-disabled="true"] { opacity: .35; }
+
+.qt-editing .quick-tile { cursor: grab; border-style: dashed; border-color: var(--border-strong); -webkit-user-drag: none; }
+.qt-editing .quick-tile:hover { transform: none; }
+.qt-editing .quick-grid > li { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.quick-grid > li.qt-pressing { scale: .96; transition: scale .3s var(--ease-out); }
+.qt-is-dragging .quick-tile { cursor: grabbing; }
+.quick-grid > li.qt-dragging { z-index: 10; scale: 1.05; cursor: grabbing; transition: scale .25s var(--ease-spring); }
+.quick-grid > li.qt-dragging .quick-tile { box-shadow: var(--shadow-lg); border-style: solid; border-color: var(--primary); cursor: grabbing; }
+/* После первой перестановки входная анимация не нужна: иначе она повторялась бы при каждом переносе узла */
+.quick-grid.qt-settled > li { animation: none; }
+.qt-entering .quick-tile { animation: qt-breathe .45s var(--ease-spring) calc(var(--i, 0) * 45ms) backwards; }
+@keyframes qt-breathe { 40% { scale: .95; } }
+.quick-grid > li.qt-dropping { z-index: 9; transition: translate .45s var(--ease-spring), scale .3s var(--ease-out); }
+
+/* Всплывающее сообщение с кнопкой «Отменить» */
+.toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 60;
+    display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px);
+    padding: 10px 10px 10px 18px; overflow: hidden;
+    border-radius: 14px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg);
+    opacity: 0; visibility: hidden; translate: -50% 28px; scale: .96;
+    transition: translate .45s var(--ease-spring), scale .35s var(--ease-out), opacity .25s ease, visibility 0s linear .45s;
+}
+.toast.is-visible { opacity: 1; visibility: visible; translate: -50% 0; scale: 1; transition-delay: 0s; }
+.toast__message { margin: 0; font-weight: 550; }
+@media (max-width: 640px) {
+    .toast { bottom: 16px; }
+    body:has(.back-to-top.is-visible) .toast { bottom: 82px; }
+}
+.toast__undo {
+    display: inline-flex; align-items: center; gap: .4em; min-height: 38px; padding: 0 14px;
+    border: 1px solid currentColor; border-radius: 999px; background: transparent; color: var(--primary-soft);
+    font: inherit; font-weight: 700; cursor: pointer; transition: background-color .2s, scale .12s var(--ease-out);
+}
+.toast__undo:hover { background: color-mix(in srgb, var(--primary-soft) 14%, transparent); }
+.toast__undo:active { scale: .93; }
+.toast__undo .icon { width: 1.05em; height: 1.05em; }
+.toast__undo:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.toast__undo[hidden] { display: none; }
+.toast__progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--primary-soft); opacity: .7; transform-origin: left center; }
+
+/* ========== Уменьшение движения, печать ========== */
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; translate: none; }
+    .hero { transition: none; }
+}
+
+@media print {
+    .reveal { opacity: 1 !important; translate: none !important; }
+    .back-to-top, .toast, .quick-links__tools, .qt-controls { display: none !important; }
+}
