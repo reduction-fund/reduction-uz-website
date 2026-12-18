@@ -236,38 +236,53 @@ BACKUP_KEEP_DAYS=14
 развёртывания только этот вызов с одним аргументом-SHA.
 
 Если `/opt/reduction-uz` сейчас принадлежит другому пользователю, замените его чистой копией
-от root на том же коммите (контейнеры продолжают работать; `.env` переносится):
+от root на том же коммите. Контейнеры продолжают работать: база, media и сертификаты лежат
+в томах Docker (`reduction_pgdata`, `reduction_media`, `reduction_certbot-*`), которые от пути
+каталога не зависят; из каталога смонтирована только конфигурация Nginx. `.env` переносится.
+Команды — в одной сессии root (`sudo -i`):
 
 ```bash
-OWNER="$(stat -c %U /opt/reduction-uz/.git)"
+OWNER="$(stat -c %U /opt/reduction-uz/.git)"; ORIG="$(stat -c '%U:%G %a' /opt/reduction-uz)"; echo "$OWNER / $ORIG"
 CUR="$(sudo -u "$OWNER" git -C /opt/reduction-uz rev-parse HEAD)"; echo "$CUR"
-sudo grep -nE '^[[:space:]]*(export[[:space:]]+)?(COMPOSE_|DOCKER_)' /opt/reduction-uz/.env   # должно быть пусто
-sudo git clone --quiet https://github.com/reduction-fund/reduction-uz-website.git /opt/reduction-uz.new
-sudo git -C /opt/reduction-uz.new reset --quiet --hard "$CUR"
-sudo install -o root -g root -m 0600 /opt/reduction-uz/.env /opt/reduction-uz.new/.env
-sudo chown -R root:root /opt/reduction-uz.new && sudo chmod -R go-w /opt/reduction-uz.new
-sudo diff -rq -x .git /opt/reduction-uz /opt/reduction-uz.new          # только служебные файлы вроде __pycache__
-sudo mv /opt/reduction-uz /opt/reduction-uz.old && sudo mv /opt/reduction-uz.new /opt/reduction-uz
-cd /opt/reduction-uz && sudo docker compose restart nginx               # смонтировать конфигурацию из нового каталога
+sudo -u "$OWNER" git -C /opt/reduction-uz status --porcelain                 # должно быть пусто
+sudo -u "$OWNER" git -C /opt/reduction-uz status --porcelain --ignored       # что не в Git (см. ниже)
+grep -nE '^[[:space:]]*(export[[:space:]]+)?(COMPOSE_|DOCKER_)' /opt/reduction-uz/.env   # должно быть пусто
+git clone --quiet https://github.com/reduction-fund/reduction-uz-website.git /opt/reduction-uz.new
+git -C /opt/reduction-uz.new reset --quiet --hard "$CUR"
+install -o root -g root -m 0600 /opt/reduction-uz/.env /opt/reduction-uz.new/.env
+chown -R root:root /opt/reduction-uz.new && chmod -R go-w /opt/reduction-uz.new
+diff -rq -x .git /opt/reduction-uz /opt/reduction-uz.new    # только служебные файлы вроде __pycache__
+mv /opt/reduction-uz /opt/reduction-uz.old && mv /opt/reduction-uz.new /opt/reduction-uz
+chown root:root /opt/reduction-uz.old && chmod 700 /opt/reduction-uz.old   # копия .env в .old — только для root
+cd /opt/reduction-uz && docker compose restart nginx        # смонтировать конфигурацию из нового каталога
 ```
+
+`git status --ignored` и `diff` покажут файлы, которых нет в Git. Кроме `.env` и служебных
+(`__pycache__`, `.pytest_cache`) их быть не должно; особенно — `docker-compose.override.yml`
+(docker compose подключает его сам) и других `.env.*`: если есть, сначала разберитесь,
+нужны ли они. Возврат: `mv /opt/reduction-uz /opt/reduction-uz.new && mv /opt/reduction-uz.old
+/opt/reduction-uz`, вернуть владельца и права из `$ORIG` и `docker compose restart nginx`.
 
 Установка или обновление сценария на сервере (`<коммит>` — коммит репозитория, из которого
 берутся файлы; `<sha256>` — контрольная сумма файла из описания изменений):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy -o /tmp/reduction-deploy.new
-echo "<sha256>  /tmp/reduction-deploy.new" | sha256sum -c -
-sudo install -o root -g root -m 0755 /tmp/reduction-deploy.new /usr/local/sbin/reduction-deploy
+# в сессии root (sudo -i); файлы — в /root, а не в /tmp, куда могут писать другие пользователи
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy -o /root/reduction-deploy.new
+echo "<sha256>  /root/reduction-deploy.new" | sha256sum -c -
+install -o root -g root -m 0755 /root/reduction-deploy.new /usr/local/sbin/reduction-deploy
 ```
 
-Правило sudoers (`deploy` — пользователь из секрета `DEPLOY_USER`):
+Правило sudoers (`deploy` — пользователь из секрета `DEPLOY_USER`; `<sha256 sudoers>` —
+контрольная сумма шаблона из описания изменений):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy.sudoers \
-  | sed 's/^DEPLOY_USER_NAME /deploy /' > /tmp/reduction-deploy.sudoers
-sudo visudo -cf /tmp/reduction-deploy.sudoers
-sudo install -o root -g root -m 0440 /tmp/reduction-deploy.sudoers /etc/sudoers.d/reduction-deploy
-sudo grep -rn reduction-deploy /etc/sudoers /etc/sudoers.d/   # других правил для сценария быть не должно
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy.sudoers -o /root/reduction-deploy.sudoers.src
+echo "<sha256 sudoers>  /root/reduction-deploy.sudoers.src" | sha256sum -c -
+sed 's/^DEPLOY_USER_NAME /deploy /' /root/reduction-deploy.sudoers.src > /root/reduction-deploy.sudoers
+visudo -cf /root/reduction-deploy.sudoers
+install -o root -g root -m 0440 /root/reduction-deploy.sudoers /etc/sudoers.d/reduction-deploy
+grep -rn reduction-deploy /etc/sudoers /etc/sudoers.d/   # других правил для сценария быть не должно
 ```
 
 Безопасная проверка (ничего не меняет: такого коммита нет, сценарий завершится с кодом 65):
