@@ -168,6 +168,10 @@ TEXTS = {
         "ask_region": "<b>Шаг 3 из 5.</b> Выберите ваш регион:",
         "ask_district": "<b>Шаг 4 из 5.</b> Выберите район или город ({region}):",
         "back_to_regions": "⬅️ Другой регион",
+        "ask_city_district": "<b>Шаг 4 из 5.</b> {city}: выберите район. Если ваша махалля не входит ни в один "
+        "из них, нажмите «Другая часть города».",
+        "other_city_part": "Другая часть города",
+        "back": "⬅️ Назад",
         "ask_text": "<b>Шаг 5 из 5.</b> Опишите ситуацию одним сообщением (до {limit} символов): "
         "что произошло, где и когда, кто участвовал.\n\n"
         "Фото и документы можно будет отправить после отправки обращения.",
@@ -215,6 +219,10 @@ TEXTS = {
         "ask_region": "<b>3/5-qadam.</b> Hududingizni tanlang:",
         "ask_district": "<b>4/5-qadam.</b> Tuman yoki şaharni tanlang ({region}):",
         "back_to_regions": "⬅️ Boşqa hudud",
+        "ask_city_district": "<b>4/5-qadam.</b> {city}: tumanni tanlang. Agar mahallangiz ulardan birortasiga "
+        "kirmasa, «Şaharning boşqa qismi» tugmasini bosing.",
+        "other_city_part": "Şaharning boşqa qismi",
+        "back": "⬅️ Orqaga",
         "ask_text": "<b>5/5-qadam.</b> Vaziyatni bitta xabarda yozing ({limit} belgigaça): "
         "nima sodir böldi, qayerda va qaçon, kimlar iştirok etdi.\n\n"
         "Rasm va hujjatlarni murojaat yuborilgandan keyin jönatişingiz mumkin.",
@@ -262,6 +270,10 @@ TEXTS = {
         "ask_region": "<b>3/5-қадам.</b> Ҳудудингизни танланг:",
         "ask_district": "<b>4/5-қадам.</b> Туман ёки шаҳарни танланг ({region}):",
         "back_to_regions": "⬅️ Бошқа ҳудуд",
+        "ask_city_district": "<b>4/5-қадам.</b> {city}: туманни танланг. Агар маҳаллангиз уларнинг бирортасига "
+        "кирмаса, «Шаҳарнинг бошқа қисми» тугмасини босинг.",
+        "other_city_part": "Шаҳарнинг бошқа қисми",
+        "back": "⬅️ Орқага",
         "ask_text": "<b>5/5-қадам.</b> Вазиятни битта хабарда ёзинг ({limit} белгигача): "
         "нима содир бўлди, қаерда ва қачон, кимлар иштирок этди.\n\n"
         "Расм ва ҳужжатларни мурожаат юборилгандан кейин жўнатишингиз мумкин.",
@@ -308,6 +320,10 @@ TEXTS = {
         "ask_region": "<b>Step 3 of 5.</b> Choose your region:",
         "ask_district": "<b>Step 4 of 5.</b> Choose your district or city ({region}):",
         "back_to_regions": "⬅️ Another region",
+        "ask_city_district": "<b>Step 4 of 5.</b> {city}: choose your district. If your mahalla is in none of "
+        "them, tap «Other part of the city».",
+        "other_city_part": "Other part of the city",
+        "back": "⬅️ Back",
         "ask_text": "<b>Step 5 of 5.</b> Describe the situation in one message (up to {limit} characters): "
         "what happened, where and when, who was involved.\n\n"
         "You can send photos and documents after submitting the report.",

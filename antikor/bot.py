@@ -387,19 +387,43 @@ class AppealBot:
         chat.draft["region_msg"] = self.send(chat.chat_id, texts.t(lang, "ask_region"), inline_keyboard(rows))
         chat.save(update_fields=["draft", "updated_at"])
 
-    def ask_district(self, chat: Chat) -> None:
+    def district_menu(self, chat: Chat) -> tuple[str, dict]:
+        """Вопрос и кнопки шага «Район»: список региона или районы в составе выбранного города."""
         lang = chat.language
         region = chat.draft["region"]
+        city = chat.draft.get("city", "")
         key = chat.draft["key"] = new_step_key()
-        rows = [
-            [(label, f"district:{code}:{key}") for label, code in row] for row in districts.district_rows(region, lang)
-        ]
-        rows.append([(texts.t(lang, "back_to_regions"), f"district:{BACK}:{key}")])
-        text = texts.t(lang, "ask_district", region=esc(texts.region_name(region, lang)))
+        if city:
+            rows = [
+                [(label, f"district:{code}:{key}") for label, code in row]
+                for row in districts.city_district_rows(region, city, lang)
+            ]
+            rows.append([(texts.t(lang, "other_city_part"), f"district:{city}:{key}")])
+            rows.append([(texts.t(lang, "back"), f"district:{BACK}:{key}")])
+            city_name = districts.district_name(region, city, lang)
+            text = texts.t(lang, "ask_city_district", city=esc(city_name[:1].upper() + city_name[1:]))
+        else:
+            rows = [
+                [(label, f"district:{code}:{key}") for label, code in row]
+                for row in districts.district_rows(region, lang)
+            ]
+            rows.append([(texts.t(lang, "back_to_regions"), f"district:{BACK}:{key}")])
+            text = texts.t(lang, "ask_district", region=esc(texts.region_name(region, lang)))
+        return text, inline_keyboard(rows)
+
+    def ask_district(self, chat: Chat) -> None:
+        chat.draft["city"] = ""
+        text, markup = self.district_menu(chat)
         chat.draft["district_msg"] = None
         chat.save(update_fields=["state", "draft", "updated_at"])
-        chat.draft["district_msg"] = self.send(chat.chat_id, text, inline_keyboard(rows))
+        chat.draft["district_msg"] = self.send(chat.chat_id, text, markup)
         chat.save(update_fields=["draft", "updated_at"])
+
+    def show_district_menu(self, chat: Chat, message_id: int) -> None:
+        """Меняет вопрос и кнопки в том же сообщении (переход к районам города и обратно)."""
+        text, markup = self.district_menu(chat)
+        chat.save(update_fields=["draft", "updated_at"])
+        self.quietly(self.api.edit_message_text, chat.chat_id, message_id, text, markup)
 
     def ask_text(self, chat: Chat) -> None:
         chat.state = State.TEXT
@@ -490,6 +514,7 @@ class AppealBot:
             lang = chat.language
             chat.draft["region"] = value
             chat.draft["district"] = ""
+            chat.draft["city"] = ""
             chat.draft["region_msg"] = message_id
             question = texts.t(lang, "ask_region")
             region = esc(texts.region_name(value, lang))
@@ -502,14 +527,25 @@ class AppealBot:
             return
         if action == "district" and chat.state == State.DISTRICT and current:
             region = chat.draft.get("region", "")
+            city = chat.draft.get("city", "")
             if value == BACK:
                 self.later(self.api.answer_callback, callback["id"])
+                if city:  # из районов города — обратно к списку региона
+                    chat.draft["city"] = ""
+                    self.show_district_menu(chat, message_id)
+                    return
                 self.later(self.api.remove_inline_keyboard, chat_id, message_id)
                 chat.state = State.REGION
                 self.ask_region(chat)
                 return
-            if value in districts.district_codes(region):
+            allowed = [*districts.city_districts(region, city), city] if city else districts.top_level_codes(region)
+            if value in allowed:
                 self.later(self.api.answer_callback, callback["id"])
+                if not city and districts.city_districts(region, value):
+                    # Город, в составе которого есть районы (Наманган): уточнить район города.
+                    chat.draft["city"] = value
+                    self.show_district_menu(chat, message_id)
+                    return
                 lang = chat.language
                 chat.draft["district"] = value
                 chat.draft["district_msg"] = message_id

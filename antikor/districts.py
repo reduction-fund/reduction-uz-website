@@ -20,7 +20,8 @@ from core.uzlatin import to_new_latin
 DISTRICT = "d"
 CITY = "c"
 
-# Одна строка — один пункт: код | тип (d — район, c — город) | русское название (для района —
+# Одна строка — один пункт: код | тип (d — район, c — город, d>код_города — район в составе
+# города: показывается после выбора этого города) | русское название (для района —
 # прилагательное без слова «район») | узбекское латиницей в прежнем написании (буквы Ö Ğ Ş Ç
 # подставляются автоматически) | узбекское кириллицей | английское.
 _RAW = {
@@ -29,7 +30,7 @@ _RAW = {
         beruniy | d | Берунийский | Beruniy | Беруний | Beruniy
         bozatov | d | Бозатауский | Boʻzatov | Бўзатов | Bozatau
         chimboy | d | Чимбайский | Chimboy | Чимбой | Chimbay
-        ellikqala | d | Элликкалинский | Ellikqalʼa | Элликқалъа | Ellikkala
+        ellikkala | d | Элликкалинский | Ellikkala | Элликкала | Ellikkala
         kegeyli | d | Кегейлийский | Kegeyli | Кегейли | Kegeyli
         moynoq | d | Муйнакский | Moʻynoq | Мўйноқ | Muynak
         nukus | d | Нукусский | Nukus | Нукус | Nukus
@@ -50,8 +51,8 @@ _RAW = {
         boston | d | Бустонский | Boʻston | Бўстон | Bustan
         buloqboshi | d | Булакбашинский | Buloqboshi | Булоқбоши | Bulakbashi
         izboskan | d | Избасканский | Izboskan | Избоскан | Izbaskan
-        jalaquduq | d | Джалакудукский | Jalaquduq | Жалақудуқ | Jalakuduk
-        marhamat | d | Мархаматский | Marhamat | Марҳамат | Markhamat
+        jalaquduq | d | Жалакудукский | Jalaquduq | Жалақудуқ | Jalaquduk
+        marxamat | d | Мархаматский | Marxamat | Мархамат | Markhamat
         oltinkol | d | Алтынкульский | Oltinkoʻl | Олтинкўл | Altynkul
         paxtaobod | d | Пахтаабадский | Paxtaobod | Пахтаобод | Pakhtaabad
         qorgontepa | d | Кургантепинский | Qoʻrgʻontepa | Қўрғонтепа | Kurgantepa
@@ -94,7 +95,7 @@ _RAW = {
     "kashkadarya": """
         chiroqchi | d | Чиракчинский | Chiroqchi | Чироқчи | Chirakchi
         dehqonobod | d | Дехканабадский | Dehqonobod | Деҳқонобод | Dehkanabad
-        guzor | d | Гузарский | Gʻuzor | Ғузор | Guzar
+        guzor | d | Гузарский | Gʻuzor | Ғузор | Guzor
         kasbi | d | Касбинский | Kasbi | Касби | Kasbi
         kitob | d | Китабский | Kitob | Китоб | Kitab
         kokdala | d | Кукдалинский | Koʻkdala | Кўкдала | Kukdala
@@ -125,7 +126,7 @@ _RAW = {
     "namangan": """
         chortoq | d | Чартакский | Chortoq | Чортоқ | Chartak
         chust | d | Чустский | Chust | Чуст | Chust
-        davlatobod | d | Давлатабадский | Davlatobod | Давлатобод | Davlatabad
+        davlatobod | d>namangan_city | Давлатабадский | Davlatobod | Давлатобод | Davlatabad
         kosonsoy | d | Касансайский | Kosonsoy | Косонсой | Kasansay
         mingbuloq | d | Мингбулакский | Mingbuloq | Мингбулоқ | Mingbulak
         namangan | d | Наманганский | Namangan | Наманган | Namangan
@@ -134,7 +135,7 @@ _RAW = {
         toraqorgon | d | Туракурганский | Toʻraqoʻrgʻon | Тўрақўрғон | Turakurgan
         uchqorgon | d | Учкурганский | Uchqoʻrgʻon | Учқўрғон | Uchkurgan
         uychi | d | Уйчинский | Uychi | Уйчи | Uychi
-        yangi_namangan | d | Янги Наманганский | Yangi Namangan | Янги Наманган | Yangi Namangan
+        yangi_namangan | d>namangan_city | Янги Наманганский | Yangi Namangan | Янги Наманган | Yangi Namangan
         yangiqorgon | d | Янгикурганский | Yangiqoʻrgʻon | Янгиқўрғон | Yangikurgan
         namangan_city | c | Наманган | Namangan | Наманган | Namangan
     """,
@@ -148,12 +149,12 @@ _RAW = {
         oqdaryo | d | Акдарьинский | Oqdaryo | Оқдарё | Akdarya
         pastdargom | d | Пастдаргомский | Pastdargʻom | Пастдарғом | Pastdargom
         paxtachi | d | Пахтачийский | Paxtachi | Пахтачи | Pakhtachi
-        payariq | d | Пайарыкский | Payariq | Пайариқ | Payaryk
+        payariq | d | Пайарыкский | Payariq | Паяриқ | Payaryk
         qoshrabot | d | Кошрабадский | Qoʻshrabot | Қўшработ | Koshrabad
         samarqand | d | Самаркандский | Samarqand | Самарқанд | Samarkand
-        toyloq | d | Тайлякский | Toyloq | Тойлоқ | Tailak
+        tayloq | d | Тайлякский | Tayloq | Тайлоқ | Tailak
         urgut | d | Ургутский | Urgut | Ургут | Urgut
-        kattaqorgon_city | c | Каттакурган | Kattaqoʻrgʻon | Каттақўрғон | Kattakurgan
+        kattaqorgon_city | c | Каттакурган | Kattaqoʻrgʻon | Каттақўрғон | Kattaqo'rg'on
         samarqand_city | c | Самарканд | Samarqand | Самарқанд | Samarkand
     """,
     "surkhandarya": """
@@ -184,7 +185,7 @@ _RAW = {
         xovos | d | Хавасский | Xovos | Ховос | Khovos
         guliston_city | c | Гулистан | Guliston | Гулистон | Gulistan
         shirin_city | c | Ширин | Shirin | Ширин | Shirin
-        yangiyer_city | c | Янгиер | Yangiyer | Янгиер | Yangier
+        yangiyer_city | c | Янгиер | Yangiyer | Янгийер | Yangier
     """,
     "tashkent_region": """
         bekobod | d | Бекабадский | Bekobod | Бекобод | Bekabad
@@ -193,14 +194,14 @@ _RAW = {
         chinoz | d | Чиназский | Chinoz | Чиноз | Chinaz
         ohangaron | d | Ахангаранский | Ohangaron | Оҳангарон | Akhangaran
         oqqorgon | d | Аккурганский | Oqqoʻrgʻon | Оққўрғон | Akkurgan
-        ortachirchiq | d | Уртачирчикский | Oʻrta Chirchiq | Ўрта Чирчиқ | Urtachirchik
+        ortachirchiq | d | Уртачирчикский | Oʻrtachirchiq | Ўртачирчиқ | Urtachirchik
         parkent | d | Паркентский | Parkent | Паркент | Parkent
         piskent | d | Пскентский | Piskent | Пискент | Piskent
         qibray | d | Кибрайский | Qibray | Қибрай | Kibray
         quyichirchiq | d | Куйичирчикский | Quyi Chirchiq | Қуйи Чирчиқ | Kuyichirchik
         toshkent | d | Ташкентский | Toshkent | Тошкент | Tashkent
         yangiyol | d | Янгиюльский | Yangiyoʻl | Янгийўл | Yangiyul
-        yuqorichirchiq | d | Юкоричирчикский | Yuqori Chirchiq | Юқори Чирчиқ | Yukorichirchik
+        yuqorichirchiq | d | Юкоричирчикский | Yuqorichirchiq | Юқоричирчиқ | Yukorichirchik
         zangiota | d | Зангиатинский | Zangiota | Зангиота | Zangiata
         angren_city | c | Ангрен | Angren | Ангрен | Angren
         bekobod_city | c | Бекабад | Bekobod | Бекобод | Bekabad
@@ -257,7 +258,7 @@ _RAW = {
         uchtepa | d | Учтепинский | Uchtepa | Учтепа | Uchtepa
         yakkasaroy | d | Яккасарайский | Yakkasaroy | Яккасарой | Yakkasaray
         yangihayot | d | Янгихаётский | Yangihayot | Янгиҳаёт | Yangikhayot
-        yashnobod | d | Яшнабадский | Yashnobod | Яшнобод | Yashnabad
+        yashnobod | d | Яшнободский | Yashnobod | Яшнобод | Yashnabad
         yunusobod | d | Юнусабадский | Yunusobod | Юнусобод | Yunusabad
     """,
 }
@@ -271,6 +272,7 @@ def _parse(raw: str) -> list[tuple[str, str, str, str, str, str]]:
     return rows
 
 
+# {регион: [(код, тип, ru, латиница, кириллица, en)]}; тип района в составе города — "d>код_города".
 DATA = {region: _parse(raw) for region, raw in _RAW.items()}
 
 
@@ -293,16 +295,29 @@ def _names(kind: str, ru: str, latin: str, cyrillic: str, english: str) -> dict[
 
 
 @lru_cache(maxsize=1)
-def _index() -> dict[str, list[tuple[str, str, dict]]]:
-    return {
-        region: [(code, kind, _names(kind, ru, latin, cyrillic, en)) for code, kind, ru, latin, cyrillic, en in rows]
-        for region, rows in DATA.items()
-    }
+def _index() -> dict[str, list[tuple[str, str, str, dict, dict]]]:
+    """{регион: [(код, тип, код города или "", названия, названия без города)]}."""
+    index = {}
+    for region, rows in DATA.items():
+        city_names = {code: _names(CITY, ru, lat, cyr, en) for code, kind, ru, lat, cyr, en in rows if kind == CITY}
+        items = []
+        for code, kind, ru, lat, cyr, en in rows:
+            kind, _sep, parent = kind.partition(">")
+            names = _names(kind, ru, lat, cyr, en)
+            full = names
+            if parent:  # «Давлатабадский район (г. Наманган)»
+                city = city_names[parent]
+                short = {"ru": city["ru"][0], "uz-latn": city["uz-latn"][1], "uz-cyrl": city["uz-cyrl"][1]}
+                short["en"] = city["en"][1]
+                full = {lang: (button, f"{name} ({short[lang]})") for lang, (button, name) in names.items()}
+            items.append((code, kind, parent, full, names))
+        index[region] = items
+    return index
 
 
 def districts(region: str) -> list[tuple[str, str, dict]]:
-    """[(код, тип, названия по языкам)] для региона; пустой список, если районов нет."""
-    return _index().get(region, [])
+    """[(код, тип, названия по языкам)] для региона — все районы и города; пусто, если их нет."""
+    return [(code, kind, names) for code, kind, _parent, names, _short in _index().get(region, [])]
 
 
 def district_codes(region: str) -> list[str]:
@@ -314,6 +329,16 @@ def district_name(region: str, code: str, lang: str) -> str:
         if item_code == code:
             return names.get(lang, names["ru"])[1]
     return code or ""
+
+
+def city_districts(region: str, city: str) -> list[str]:
+    """Коды районов в составе города (Наманган: Давлатабадский, Янги Наманганский)."""
+    return [code for code, _kind, parent, _names, _short in _index().get(region, []) if parent == city]
+
+
+def top_level_codes(region: str) -> list[str]:
+    """Пункты первого списка: города и районы, кроме районов в составе города."""
+    return [code for code, _kind, parent, _names, _short in _index().get(region, []) if not parent]
 
 
 # Порядок букв, которых нет в конце Юникода в нужном месте: Ё — сразу после Е;
@@ -338,9 +363,15 @@ def _sort_key(item: tuple[str, str]) -> str:
 
 def district_rows(region: str, lang: str) -> list[list[tuple[str, str]]]:
     """Ряды кнопок: города — каждый во всю ширину, районы — по два в ряд, по алфавиту языка."""
-    items = districts(region)
-    cities = sorted(((n[lang][0], code) for code, kind, n in items if kind == CITY), key=_sort_key)
-    areas = sorted(((n[lang][0], code) for code, kind, n in items if kind == DISTRICT), key=_sort_key)
+    items = [item for item in _index().get(region, []) if not item[2]]
+    cities = sorted(((n[lang][0], code) for code, kind, _p, n, _s in items if kind == CITY), key=_sort_key)
+    areas = sorted(((n[lang][0], code) for code, kind, _p, n, _s in items if kind == DISTRICT), key=_sort_key)
     rows = [[city] for city in cities]
     rows += [areas[i : i + 2] for i in range(0, len(areas), 2)]
     return rows
+
+
+def city_district_rows(region: str, city: str, lang: str) -> list[list[tuple[str, str]]]:
+    """Районы в составе города — по одному в ряд, полным названием без города («Давлатабадский район»)."""
+    items = [(short[lang][1], code) for code, _k, parent, _n, short in _index().get(region, []) if parent == city]
+    return [[item] for item in sorted(items, key=_sort_key)]

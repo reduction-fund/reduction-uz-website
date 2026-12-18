@@ -416,6 +416,157 @@ def test_district_step_back_button_and_stale_buttons(h):
     assert appeal.district_label == "Юнусабадский район"
 
 
+def start_form(h, region):
+    h.message(CITIZEN, "/start")
+    h.press(CITIZEN, "lang:ru", h.draft_message(CITIZEN, "lang_msg"))
+    h.message(CITIZEN, "Иванов Иван")
+    h.message(CITIZEN, "+998 90 123 45 67")
+    h.press(CITIZEN, f"region:{region}", h.draft_message(CITIZEN, "region_msg"))
+    return h.draft_message(CITIZEN, "district_msg")
+
+
+def last_keyboard(h, message_id):
+    """Кнопки сообщения: из последней правки, а если правок не было — из отправки."""
+    for call in reversed(h.api.calls):
+        if call[0] == "edit" and call[2] == message_id and call[4]:
+            return call[4]["inline_keyboard"]
+        if call[0] == "send" and call[5] == message_id:
+            return call[3]["inline_keyboard"]
+    return []
+
+
+def press_in(h, message_id, code):
+    data = next(
+        b["callback_data"]
+        for row in last_keyboard(h, message_id)
+        for b in row
+        if b["callback_data"].startswith(f"district:{code}:")
+    )
+    h.callback_id += 1
+    h.update_id += 1
+    h.bot.handle_update(
+        {
+            "update_id": h.update_id,
+            "callback_query": {
+                "id": str(h.callback_id),
+                "data": data,
+                "from": {"id": CITIZEN},
+                "message": {"message_id": message_id, "chat": {"id": CITIZEN, "type": "private"}},
+            },
+        }
+    )
+    return data
+
+
+def test_namangan_city_districts_are_chosen_inside_the_city(h):
+    """Давлатабадский и Янги Наманганский районы — в составе г. Наманган: выбираются после города."""
+    msg = start_form(h, "namangan")
+    top = [b["text"] for row in last_keyboard(h, msg) for b in row]
+    assert top[0] == "г. Наманган" and "Давлатабадский" not in top and "Янги Наманганский" not in top
+    assert "Наманганский" in top  # Наманганский район области — отдельный пункт
+
+    press_in(h, msg, "namangan_city")
+    assert Chat.objects.get(chat_id=CITIZEN).state == "district"
+    edit = h.api.named("edit")[-1]
+    assert edit[2] == msg and edit[3].startswith("<b>Шаг 4 из 5.</b> Город Наманган: выберите район.")
+    sub = [b["text"] for row in last_keyboard(h, msg) for b in row]
+    assert sub == ["Давлатабадский район", "Янги Наманганский район", "Другая часть города", "⬅️ Назад"]
+
+    old = press_in(h, msg, "back")  # назад — снова список области в том же сообщении
+    assert [b["text"] for row in last_keyboard(h, msg) for b in row] == top
+    h.press(CITIZEN, old.rsplit(":", 1)[0], msg)  # кнопка «Назад» уже неактуальна
+    assert Chat.objects.get(chat_id=CITIZEN).state == "district"
+
+    press_in(h, msg, "namangan_city")
+    press_in(h, msg, "davlatobod")
+    assert "Давлатабадский район (г. Наманган)" in h.api.named("edit")[-1][3]
+    h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
+    assert "Наманганская область, Давлатабадский район (г. Наманган)" in h.api.last_text(CITIZEN)
+    h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
+    appeal = Appeal.objects.get()
+    assert (appeal.region, appeal.district) == ("namangan", "davlatobod")
+    assert "Наманганская область, Давлатабадский район (г. Наманган)" in h.card(appeal)[2]
+
+
+def test_namangan_other_part_of_city_and_forged_buttons(h):
+    msg = start_form(h, "namangan")
+    key = Chat.objects.get(chat_id=CITIZEN).draft["key"]
+    h.press(CITIZEN, f"district:davlatobod:{key}", msg)  # район города — только после выбора города
+    assert Chat.objects.get(chat_id=CITIZEN).state == "district"
+    assert Chat.objects.get(chat_id=CITIZEN).draft.get("district") == ""
+    press_in(h, msg, "namangan_city")
+    key = Chat.objects.get(chat_id=CITIZEN).draft["key"]
+    h.press(CITIZEN, f"district:chust:{key}", msg)  # район области в меню города не действует
+    assert Chat.objects.get(chat_id=CITIZEN).state == "district"
+    press_in(h, msg, "namangan_city")  # «Другая часть города»
+    h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
+    h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
+    appeal = Appeal.objects.get()
+    assert (appeal.district, appeal.location_label) == ("namangan_city", "Наманганская область, город Наманган")
+
+
+@pytest.mark.parametrize(
+    ("region", "code", "label"),
+    [
+        ("karakalpakstan", "bozatov", "Бозатауский район"),
+        ("kashkadarya", "kokdala", "Кукдалинский район"),
+        ("kashkadarya", "shahrisabz_city", "город Шахрисабз"),
+        ("khorezm", "tuproqqala", "Тупроккалинский район"),
+        ("khorezm", "xiva_city", "город Хива"),
+        ("tashkent_city", "yangihayot", "Янгихаётский район"),
+        ("navoi", "gozgon_city", "город Газган"),
+        ("tashkent_region", "nurafshon_city", "город Нурафшон"),
+        ("tashkent_region", "ohangaron_city", "город Ахангаран"),
+        ("tashkent_region", "yangiyol_city", "город Янгиюль"),
+        ("andijan", "boston", "Бустонский район"),
+    ],
+)
+def test_new_districts_and_cities_are_saved(h, region, code, label):
+    msg = start_form(h, region)
+    press_in(h, msg, code)
+    h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
+    h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
+    appeal = Appeal.objects.get()
+    appeal.refresh_from_db()
+    assert (appeal.region, appeal.district, appeal.district_label) == (region, code, label)
+    assert label in h.card(appeal)[2]
+
+
+def test_every_district_and_city_can_be_stored(db):
+    chat = Chat.objects.create(chat_id=CITIZEN, language="ru")
+    count = 0
+    for region in texts.REGION_CODES:
+        for code, _kind, names in districts.districts(region):
+            appeal = Appeal.objects.create(
+                chat=chat,
+                language="ru",
+                full_name="Тест",
+                phone="+998 90 000 00 00",
+                region=region,
+                district=code,
+                text="т",
+            )
+            appeal.refresh_from_db()
+            assert appeal.district == code and appeal.district_label == names["ru"][1]
+            assert appeal.location_label.startswith(texts.region_name(region, "ru") + ", ")
+            count += 1
+    assert count == 177 + 31
+    assert (
+        max(len(code) for r in texts.REGION_CODES for code in districts.district_codes(r))
+        <= Appeal._meta.get_field("district").max_length
+    )
+
+
+def test_appeals_without_or_with_unknown_district_still_display(db):
+    chat = Chat.objects.create(chat_id=CITIZEN, language="ru")
+    old = Appeal.objects.create(chat=chat, language="ru", full_name="Т", phone="+998", region="samarkand", text="т")
+    assert (old.district_label, old.location_label) == ("—", "Самаркандская область")
+    gone = Appeal.objects.create(
+        chat=chat, language="ru", full_name="Т", phone="+998", region="samarkand", district="removed_code", text="т"
+    )
+    assert gone.district_label == "removed_code"  # код сохраняется и виден, даже если пункт убран из справочника
+
+
 def test_draft_from_before_district_step_is_still_accepted(h):
     """Заявитель выбрал регион до обновления бота: обращение принимается без района."""
     h.message(CITIZEN, "/start")
@@ -1128,6 +1279,10 @@ def test_button_labels_fit_on_a_phone_screen():
                 for label, _code in row:
                     assert len(label) <= (17 if len(row) == 2 else 32), (lang, code, label)
         assert len(texts.t(lang, "back_to_regions")) <= 32
+        for key in ("other_city_part", "back"):
+            assert len(texts.t(lang, key)) <= 32, (lang, key)
+        for row in districts.city_district_rows("namangan", "namangan_city", lang):
+            assert len(row) == 1 and len(row[0][0]) <= 32, (lang, row)
     assert all(len(label) <= 26 for _code, label in texts.LANGUAGES)
 
 
