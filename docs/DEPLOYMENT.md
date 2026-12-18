@@ -134,6 +134,34 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 15 3 * * * cd /opt/reduction-uz && BACKUP_DIR=/var/backups/reduction ./deploy/scripts/backup.sh >> /var/log/reduction-backup.log 2>&1
 ```
 
+**Настройки резервного копирования в одном месте — `/etc/reduction-backup.env`.**
+Переменные `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_AGE_RECIPIENT`, `BACKUP_RCLONE_REMOTE`,
+заданные в строке cron, в `crontab` или в окружении оболочки, **не видны** резервной копии,
+которую делает автоматическое развёртывание (раздел 7), и ручному `sudo …` (sudo очищает
+окружение). Чтобы все копии делались с одинаковыми настройками, храните их в файле
+`/etc/reduction-backup.env` (владелец root, права `0600`), например:
+
+```bash
+# /etc/reduction-backup.env — только эти четыре ключа, по одному на строку
+BACKUP_DIR=/var/backups/reduction
+BACKUP_KEEP_DAYS=14
+# BACKUP_AGE_RECIPIENT="age1…"           # шифрование: открытый ключ age
+# BACKUP_RCLONE_REMOTE=remote:bucket/path # копия во внешнее хранилище rclone
+```
+
+Формат строгий (сценарий развёртывания файл **не исполняет**, а разбирает и проверяет):
+пустые строки, комментарии с `#` в начале строки и строки `[export ]КЛЮЧ=значение`;
+значение — без кавычек или целиком в `"…"`/`'…'`, без `$`, `` ` ``, `\`, `;` и комментариев
+в конце строки; ключ с пробелом в значении (`ssh-ed25519 …`) — только в кавычках; `BACKUP_DIR` —
+абсолютный путь вне `/opt/reduction-uz`. Ключ, которого нет в файле (или нет самого файла), —
+значение по умолчанию сценария копирования (`/var/backups/reduction`, 14 дней,
+без шифрования и без внешнего хранилища). Тот же файл подключайте в cron
+(`/etc/cron.d/reduction-backup`):
+
+```cron
+15 3 * * * root /bin/sh -c 'set -a; . /etc/reduction-backup.env; set +a; exec /usr/local/sbin/reduction-backup' >> /var/log/reduction-backup.log 2>&1
+```
+
 Рекомендации:
 
 - хранить копии **вне VPS** (`BACKUP_RCLONE_REMOTE`, хранилище с S3-совместимым API
@@ -151,13 +179,139 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 
 ## 7. Обновление сайта
 
+### Автоматическое развёртывание (GitHub Actions)
+
+После успешного CI на push в `main` workflow `.github/workflows/deploy.yml` подключается
+к серверу по SSH и выполняет одну команду — `sudo -n /usr/local/sbin/reduction-deploy <SHA>`,
+где SHA — коммит, прошедший CI. Ручной запуск (Actions → «Развёртывание (production)»)
+передаёт текущий SHA ветки `main`.
+
+Сценарий `deploy/server/reduction-deploy` разворачивает **строго переданный коммит**
+(fast-forward, не `git pull`) и до любых изменений проверяет:
+
+- аргумент — ровно 40 символов `0-9a-f`;
+- не идёт другое развёртывание (`flock`, иначе код 75);
+- рабочая копия `/opt/reduction-uz` целиком (включая `.git` и `.env`) и все каталоги над ней
+  принадлежат root и недоступны для записи группе и остальным; в `.env` нет переменных
+  `COMPOSE_*`/`DOCKER_*`;
+- `/usr/local/sbin/reduction-backup` и каталоги над ним принадлежат root и недоступны
+  для записи другим;
+- если есть `/etc/reduction-backup.env` — он (и каталоги над ним) принадлежит root, недоступен
+  для записи другим и содержит только допустимые строки (раздел 6);
+- рабочая копия чистая и стоит на ветке `main`;
+- после `git fetch` с `https://github.com/reduction-fund/reduction-uz-website.git` переданный
+  коммит — вершина `origin/main` (иначе код 65: в `main` пришёл новый коммит);
+- в GitHub для коммита есть успешный прогон CI на push в `main` (иначе код 66).
+
+Затем: резервная копия (`/usr/local/sbin/reduction-backup` с настройками из
+`/etc/reduction-backup.env`; её вывод пишется только в `/var/log/reduction-backup.log`
+на сервере — журнал GitHub Actions публичного репозитория виден всем, поэтому в нём лишь
+отмечено, какие ключи заданы, без значений), переход на коммит, сборка образа,
+`check --deploy` в новом образе и `nginx -t` новой конфигурации во временном контейнере.
+Ошибка на этих шагах возвращает рабочую копию и образ к прежней версии — работающие
+контейнеры не затрагиваются. После этого `docker compose up -d`, ожидание готовности `web`,
+перезапуск Nginx, если менялась его конфигурация, проверка, что все сервисы запущены,
+и `check --deploy` в контейнере.
+
+**Почему всё должно принадлежать root.** Сценарий работает от root, а `docker compose` читает
+из `/opt/reduction-uz` `docker-compose.yml`, `Dockerfile`, `.env` и монтирует `deploy/nginx`.
+Если хоть что-то из этого может менять другой пользователь, он может получить root
+(например, описать в compose-файле контейнер с корнем сервера). Проверка «рабочая копия
+чистая» от этого не защищает: владелец `.git` может скрыть правку от `git status`
+или изменить файл между проверкой и сборкой. Поэтому сценарий не запускает файлы из рабочей
+копии (резервную копию делает отдельный `/usr/local/sbin/reduction-backup`) и отказывается
+работать, если рабочая копия или сценарий резервного копирования доступны на запись
+не только root.
+
+**Требования к `/usr/local/sbin/reduction-backup`** (устанавливается на сервере отдельно,
+в репозитории его нет): принадлежит root, права `0755` или строже; работает без аргументов
+и без ввода; возвращает 0, только если копия создана; работает с минимальным окружением
+(`PATH`, `LC_ALL`, `HOME=/root` и ключи `BACKUP_*` из `/etc/reduction-backup.env`, если файл
+есть — других переменных, в том числе из crontab, нет), текущий каталог — `/opt/reduction-uz`; не использует
+блокировку `/run/reduction-deploy.lock` (её держит развёртывание) и не запускает файлы
+из каталога, доступного на запись не только root.
+
+Сценарий устанавливается **копией** с владельцем root — из рабочей копии он не запускается.
+Правило sudoers (`deploy/server/reduction-deploy.sudoers`) разрешает пользователю
+развёртывания только этот вызов с одним аргументом-SHA.
+
+Если `/opt/reduction-uz` сейчас принадлежит другому пользователю, замените его чистой копией
+от root на том же коммите. Контейнеры продолжают работать: база, media и сертификаты лежат
+в томах Docker (`reduction_pgdata`, `reduction_media`, `reduction_certbot-*`), которые от пути
+каталога не зависят; из каталога смонтирована только конфигурация Nginx. `.env` переносится.
+Команды — в одной сессии root (`sudo -i`):
+
+```bash
+OWNER="$(stat -c %U /opt/reduction-uz/.git)"; ORIG="$(stat -c '%U:%G %a' /opt/reduction-uz)"; echo "$OWNER / $ORIG"
+CUR="$(sudo -u "$OWNER" git -C /opt/reduction-uz rev-parse HEAD)"; echo "$CUR"
+sudo -u "$OWNER" git -C /opt/reduction-uz status --porcelain                 # должно быть пусто
+sudo -u "$OWNER" git -C /opt/reduction-uz status --porcelain --ignored       # что не в Git (см. ниже)
+grep -nE '^[[:space:]]*(export[[:space:]]+)?(COMPOSE_|DOCKER_)' /opt/reduction-uz/.env   # должно быть пусто
+git clone --quiet https://github.com/reduction-fund/reduction-uz-website.git /opt/reduction-uz.new
+git -C /opt/reduction-uz.new reset --quiet --hard "$CUR"
+install -o root -g root -m 0600 /opt/reduction-uz/.env /opt/reduction-uz.new/.env
+chown -R root:root /opt/reduction-uz.new && chmod -R go-w /opt/reduction-uz.new
+diff -rq -x .git /opt/reduction-uz /opt/reduction-uz.new    # только служебные файлы вроде __pycache__
+mv /opt/reduction-uz /opt/reduction-uz.old && mv /opt/reduction-uz.new /opt/reduction-uz
+chown root:root /opt/reduction-uz.old && chmod 700 /opt/reduction-uz.old   # копия .env в .old — только для root
+cd /opt/reduction-uz && docker compose restart nginx        # смонтировать конфигурацию из нового каталога
+```
+
+`git status --ignored` и `diff` покажут файлы, которых нет в Git. Кроме `.env` и служебных
+(`__pycache__`, `.pytest_cache`) их быть не должно; особенно — `docker-compose.override.yml`
+(docker compose подключает его сам) и других `.env.*`: если есть, сначала разберитесь,
+нужны ли они. Возврат: `mv /opt/reduction-uz /opt/reduction-uz.new && mv /opt/reduction-uz.old
+/opt/reduction-uz`, вернуть владельца и права из `$ORIG` и `docker compose restart nginx`.
+
+Установка или обновление сценария на сервере (`<коммит>` — коммит репозитория, из которого
+берутся файлы; `<sha256>` — контрольная сумма файла из описания изменений):
+
+```bash
+# в сессии root (sudo -i); файлы — в /root, а не в /tmp, куда могут писать другие пользователи
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy -o /root/reduction-deploy.new
+echo "<sha256>  /root/reduction-deploy.new" | sha256sum -c -
+install -o root -g root -m 0755 /root/reduction-deploy.new /usr/local/sbin/reduction-deploy
+```
+
+Правило sudoers (`deploy` — пользователь из секрета `DEPLOY_USER`; `<sha256 sudoers>` —
+контрольная сумма шаблона из описания изменений):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy.sudoers -o /root/reduction-deploy.sudoers.src
+echo "<sha256 sudoers>  /root/reduction-deploy.sudoers.src" | sha256sum -c -
+sed 's/^DEPLOY_USER_NAME /deploy /' /root/reduction-deploy.sudoers.src > /root/reduction-deploy.sudoers
+visudo -cf /root/reduction-deploy.sudoers
+install -o root -g root -m 0440 /root/reduction-deploy.sudoers /etc/sudoers.d/reduction-deploy
+grep -rn reduction-deploy /etc/sudoers /etc/sudoers.d/   # других правил для сценария быть не должно
+```
+
+Безопасная проверка (ничего не меняет: такого коммита нет, сценарий завершится с кодом 65):
+
+```bash
+sudo -u deploy sudo -n /usr/local/sbin/reduction-deploy 0000000000000000000000000000000000000000; echo "код $?"
+```
+
+Пользователь развёртывания не должен состоять в группе `docker` и иметь права записи
+в `/opt/reduction-uz`: иначе SSH-ключ из GitHub даёт больше, чем развёртывание проверенного
+коммита.
+
+### Обновление вручную на сервере
+
+Предпочтительно — тем же сценарием, с SHA текущего `main` (его CI должен быть успешным):
+
+```bash
+sudo /usr/local/sbin/reduction-deploy "$(git ls-remote https://github.com/reduction-fund/reduction-uz-website.git refs/heads/main | cut -f1)"
+```
+
+Или по шагам (рабочая копия принадлежит root, поэтому всё — через `sudo`):
+
 ```bash
 cd /opt/reduction-uz
-./deploy/scripts/backup.sh                  # копия перед обновлением
-git pull
-docker compose build --pull
-docker compose up -d                        # миграции применяются при старте web
-docker compose ps && docker image prune -f
+sudo sh -c 'set -a; . /etc/reduction-backup.env; set +a; exec /usr/local/sbin/reduction-backup'   # копия перед обновлением
+sudo git pull --ff-only
+sudo docker compose build --pull
+sudo docker compose up -d                        # миграции применяются при старте web
+sudo docker compose ps && sudo docker image prune -f
 ```
 
 После обновления, в котором появились новые разделы или роли (например,
@@ -190,9 +344,21 @@ docker compose exec web python manage.py convert_uz_latin
 и справочники), адреса страниц и обращения в бот не трогает. Повторный
 запуск ничего не меняет.
 
-Откат: вернуть предыдущий коммит (`git checkout <коммит>`), пересобрать
-и перезапустить. Если новая версия меняла структуру базы — восстановить копию,
-сделанную перед обновлением.
+### Откат
+
+Прежний коммит указан в журнале развёртывания («развёрнут … (был …)», а также
+`journalctl -t reduction-deploy`); образ прежней версии сохраняется как `reduction-web:previous`:
+
+```bash
+cd /opt/reduction-uz
+sudo git reset --keep <прежний SHA>                     # ветка main остаётся, история не теряется
+sudo docker image tag reduction-web:previous reduction-web:latest
+sudo docker compose up -d
+```
+
+Если новая версия меняла структуру базы — восстановите копию, сделанную перед
+обновлением (`deploy/scripts/restore.sh`, раздел 6). Следующее автоматическое развёртывание
+снова переведёт сервер на вершину `main` — исправление нужно сначала внести в `main`.
 
 ### Обновление PostgreSQL до новой мажорной версии
 
