@@ -64,7 +64,7 @@ sudo mkdir -p /opt/reduction-uz && sudo chown "$USER" /opt/reduction-uz
 git clone https://github.com/reduction-fund/reduction-uz-website.git /opt/reduction-uz
 cd /opt/reduction-uz
 cp .env.example .env && chmod 600 .env
-nano .env        # DJANGO_SECRET_KEY, DJANGO_ADMIN_PATH, POSTGRES_PASSWORD и прочее, см. ENVIRONMENT_VARIABLES.md
+nano .env        # DJANGO_SECRET_KEY, DJANGO_ADMIN_PATH, POSTGRES_PASSWORD, ANTIKOR_ENCRYPTION_KEY и прочее, см. ENVIRONMENT_VARIABLES.md
 ```
 
 Сборка и запуск приложения (Nginx пока не запускается — нет сертификата):

@@ -347,13 +347,36 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # --------------------------------------------------------------------------
 # Антикоррупционный Telegram-бот (antikor)
 # --------------------------------------------------------------------------
-# Обычно токен и ID сотрудника задаются в админке («Настройки» → «Telegram-бот (антикоррупция)»).
-# Переменные окружения, если заданы, имеют приоритет над админкой.
+# Обычно токен, ID группы и ID ответственных задаются в админке
+# («Настройки» → «Telegram-бот (антикоррупция)»). Переменные окружения, если заданы,
+# имеют приоритет над админкой. Ключ шифрования — только в переменной окружения.
+
+
+def env_telegram_ids(name: str) -> list[int]:
+    """Список Telegram ID через запятую; ошибка в значении останавливает запуск с понятным текстом."""
+    result = []
+    for item in env_list(name):
+        try:
+            result.append(int(item))
+        except ValueError:
+            raise ImproperlyConfigured(f"{name}: «{item}» — не число (нужны Telegram ID через запятую)") from None
+    return result
+
 
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", "")
-_operator_chat_id = env("TELEGRAM_OPERATOR_CHAT_ID")
-TELEGRAM_OPERATOR_CHAT_ID = int(_operator_chat_id) if _operator_chat_id else None
+_group_ids = env_telegram_ids("TELEGRAM_GROUP_ID")
+TELEGRAM_GROUP_ID = _group_ids[0] if _group_ids else None
+TELEGRAM_REVIEWER_IDS = env_telegram_ids("TELEGRAM_REVIEWER_IDS")
+# Прежняя переменная (до перехода на группу): ID сотрудника считается ответственным.
+TELEGRAM_OPERATOR_CHAT_ID = (env_telegram_ids("TELEGRAM_OPERATOR_CHAT_ID") or [None])[0]
 TELEGRAM_API_BASE = env("TELEGRAM_API_BASE", "https://api.telegram.org")
+
+# Ключ шифрования персональных данных обращений (Fernet, 44 символа). Обязателен:
+# без него приложение не проходит проверку `manage.py check` и не запускается.
+# Сгенерировать: python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+ANTIKOR_ENCRYPTION_KEY = env("ANTIKOR_ENCRYPTION_KEY", "")
+# Прежние ключи (через запятую) — только на время смены ключа, см. docs/TELEGRAM_BOT.md
+ANTIKOR_ENCRYPTION_OLD_KEYS = env_list("ANTIKOR_ENCRYPTION_OLD_KEYS")
 
 # --------------------------------------------------------------------------
 # Журналирование: в stdout (собирается Docker)
