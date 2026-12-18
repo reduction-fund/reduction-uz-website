@@ -12,8 +12,8 @@ from django.db import connection
 from django.test import Client, override_settings
 from django.utils import timezone
 
-from antikor import crypto, texts
-from antikor.bot import TEXT_LIMIT, AppealBot, normalize_phone
+from antikor import crypto, districts, texts
+from antikor.bot import BACK, TEXT_LIMIT, AppealBot, normalize_phone
 from antikor.models import Appeal, AppealMessage, Chat, ProcessedUpdate, TelegramBotSettings
 from antikor.telegram import TelegramError, TelegramNetworkError
 
@@ -218,6 +218,9 @@ class Harness:
                             return button["callback_data"]
         return prefix
 
+    def pick_district(self, chat_id, code):
+        self.press(chat_id, f"district:{code}", self.draft_message(chat_id, "district_msg"))
+
     def draft_message(self, chat_id, key):
         return Chat.objects.get(chat_id=chat_id).draft[key]
 
@@ -231,6 +234,7 @@ class Harness:
         self.message(chat_id, "Иванов Иван Иванович")
         self.message(chat_id, "90 123 45 67")
         self.press(chat_id, "region:samarkand", self.draft_message(chat_id, "region_msg"))
+        self.pick_district(chat_id, "ishtixon")
         self.message(chat_id, text)
         self.press(chat_id, "confirm:yes", self.draft_message(chat_id, "summary_msg"))
         return Appeal.objects.filter(chat__chat_id=chat_id).latest("pk")
@@ -254,7 +258,7 @@ def test_full_flow_creates_appeal_and_topic(h):
     greeting = h.api.last_text(CITIZEN)
     assert "Все ваши данные конфиденциальны и не передаются третьим лицам" in greeting
     assert "Без указания точных данных мы не сможем найти вас и оказать помощь" in greeting
-    assert "Шаг 1 из 4" in greeting
+    assert "Шаг 1 из 5" in greeting
     assert "Заполните, пожалуйста, 4 шага" not in greeting
     assert greeting.count("\n\n") == 2  # приветствие, конфиденциальность, шаг 1
 
@@ -269,11 +273,22 @@ def test_full_flow_creates_appeal_and_topic(h):
     assert region_codes[0].startswith("region:tashkent_city:") and region_codes[-1].startswith("region:karakalpakstan:")
 
     h.press(CITIZEN, "region:karakalpakstan", h.draft_message(CITIZEN, "region_msg"))
-    assert "Шаг 4 из 4" in h.api.last_text(CITIZEN)
+    assert "Шаг 4 из 5" in h.api.last_text(CITIZEN) and "Республика Каракалпакстан" in h.api.last_text(CITIZEN)
+    district_markup = h.api.last_markup(CITIZEN)["inline_keyboard"]
+    key = Chat.objects.get(chat_id=CITIZEN).draft["key"]
+    assert district_markup[0] == [{"text": "г. Нукус", "callback_data": f"district:nukus_city:{key}"}]
+    assert district_markup[-1][0]["text"] == "⬅️ Другой регион"
+    district_labels = [b["text"] for row in district_markup[1:-1] for b in row]
+    assert district_labels[0] == "Амударьинский" and "Элликкалинский" in district_labels
+    assert len(district_labels) == 15
+
+    h.pick_district(CITIZEN, "chimboy")
+    assert "Чимбайский район" in h.api.named("edit")[-1][3]
+    assert "Шаг 5 из 5" in h.api.last_text(CITIZEN)
 
     h.message(CITIZEN, "Сотрудник требует деньги за включение в список.")
     summary = h.api.last_text(CITIZEN)
-    for part in ("Иванов Иван Иванович", "+998 90 123 45 67", "Республика Каракалпакстан", "требует"):
+    for part in ("Иванов Иван Иванович", "+998 90 123 45 67", "Республика Каракалпакстан, Чимбайский район", "требует"):
         assert part in summary
     assert "@citizen" not in summary
     buttons = [row[0]["text"] for row in h.api.last_markup(CITIZEN)["inline_keyboard"]]
@@ -281,16 +296,18 @@ def test_full_flow_creates_appeal_and_topic(h):
 
     h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
     appeal = Appeal.objects.get()
-    assert (appeal.full_name, appeal.phone, appeal.region) == (
+    assert (appeal.full_name, appeal.phone, appeal.region, appeal.district) == (
         "Иванов Иван Иванович",
         "+998 90 123 45 67",
         "karakalpakstan",
+        "chimboy",
     )
     assert appeal.telegram_username == "citizen" and appeal.telegram_user_id == CITIZEN
     assert appeal.language == "ru"
 
     card = h.card(appeal)
     assert f"Обращение №{appeal.pk}" in card[2] and "Иванов Иван Иванович" in card[2]
+    assert "Республика Каракалпакстан, Чимбайский район" in card[2]
     assert appeal.card_message_id == card[5] and card[6] == appeal.topic_id
 
     done = h.api.last_text(CITIZEN)
@@ -324,6 +341,9 @@ def test_input_validation(h):
     h.message(CITIZEN, "Самарканд")
     assert h.api.last_text(CITIZEN) == texts.t("ru", "use_buttons")
     h.press(CITIZEN, "region:fergana", h.draft_message(CITIZEN, "region_msg"))
+    h.message(CITIZEN, "Фергана")
+    assert h.api.last_text(CITIZEN) == texts.t("ru", "use_buttons")
+    h.pick_district(CITIZEN, "quvasoy_city")
     h.message(CITIZEN, "Коротко")
     assert h.api.last_text(CITIZEN) == texts.t("ru", "text_too_short")
     h.message(CITIZEN, "а" * (TEXT_LIMIT + 1))
@@ -339,6 +359,7 @@ def test_new_text_on_summary_step_replaces_draft(h):
     h.message(CITIZEN, "Иванов Иван")
     h.message(CITIZEN, "+998 90 123 45 67")
     h.press(CITIZEN, "region:andijan", h.draft_message(CITIZEN, "region_msg"))
+    h.pick_district(CITIZEN, "asaka")
     h.message(CITIZEN, "Первый вариант текста обращения.")
     first_summary = h.draft_message(CITIZEN, "summary_msg")
     h.message(CITIZEN, "Исправленный вариант текста обращения.")
@@ -356,6 +377,7 @@ def test_start_over_keeps_language_and_returns_to_name(h):
     h.message(CITIZEN, "John Smith")
     h.message(CITIZEN, "+44 20 7946 0958")
     h.press(CITIZEN, "region:bukhara", h.draft_message(CITIZEN, "region_msg"))
+    h.pick_district(CITIZEN, "buxoro_city")
     h.message(CITIZEN, "Description of the situation.")
     h.press(CITIZEN, "confirm:no", h.draft_message(CITIZEN, "summary_msg"))
     chat = Chat.objects.get(chat_id=CITIZEN)
@@ -363,6 +385,76 @@ def test_start_over_keeps_language_and_returns_to_name(h):
     assert texts.t("en", "ask_name") in h.api.last_text(CITIZEN)
     assert h.api.last_text(CITIZEN).startswith(texts.t("en", "restarted"))
     assert not Appeal.objects.exists()
+
+
+def test_district_step_back_button_and_stale_buttons(h):
+    h.message(CITIZEN, "/start")
+    h.press(CITIZEN, "lang:ru", h.draft_message(CITIZEN, "lang_msg"))
+    h.message(CITIZEN, "Иванов Иван")
+    h.message(CITIZEN, "+998 90 123 45 67")
+    h.press(CITIZEN, "region:samarkand", h.draft_message(CITIZEN, "region_msg"))
+    samarkand_msg = h.draft_message(CITIZEN, "district_msg")
+    buttons = [b["text"] for row in h.api.last_markup(CITIZEN)["inline_keyboard"] for b in row]
+    assert buttons[:2] == ["г. Каттакурган", "г. Самарканд"] and "Иштыханский" in buttons
+
+    h.press(CITIZEN, "district:back", samarkand_msg)
+    chat = Chat.objects.get(chat_id=CITIZEN)
+    assert chat.state == "region" and ("unkeyboard", CITIZEN, samarkand_msg) in h.api.calls
+    assert texts.t("ru", "ask_region") in h.api.last_text(CITIZEN)
+    h.press(CITIZEN, "district:ishtixon", samarkand_msg)  # кнопка прежнего региона уже не действует
+    assert Chat.objects.get(chat_id=CITIZEN).state == "region"
+
+    h.press(CITIZEN, "region:tashkent_city", h.draft_message(CITIZEN, "region_msg"))
+    h.press(CITIZEN, "district:ishtixon", h.draft_message(CITIZEN, "district_msg"))  # не из этого региона
+    assert Chat.objects.get(chat_id=CITIZEN).state == "district"
+    h.pick_district(CITIZEN, "yunusobod")
+    h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
+    h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
+    appeal = Appeal.objects.get()
+    assert (appeal.region, appeal.district) == ("tashkent_city", "yunusobod")
+    assert appeal.location_label == "город Ташкент, Юнусабадский район"
+    assert appeal.district_label == "Юнусабадский район"
+
+
+def test_draft_from_before_district_step_is_still_accepted(h):
+    """Заявитель выбрал регион до обновления бота: обращение принимается без района."""
+    h.message(CITIZEN, "/start")
+    h.press(CITIZEN, "lang:ru", h.draft_message(CITIZEN, "lang_msg"))
+    h.message(CITIZEN, "Иванов Иван")
+    h.message(CITIZEN, "+998 90 123 45 67")
+    chat = Chat.objects.get(chat_id=CITIZEN)
+    chat.state = "text"
+    chat.draft = {**chat.draft, "region": "navoi"}
+    chat.save()
+    h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
+    assert "📍 Регион: Навоийская область\n" in h.api.last_text(CITIZEN)
+    h.press(CITIZEN, "confirm:yes", h.draft_message(CITIZEN, "summary_msg"))
+    appeal = Appeal.objects.get()
+    assert (appeal.region, appeal.district, appeal.district_label) == ("navoi", "", "—")
+
+
+@pytest.mark.parametrize(
+    ("lang", "button", "full"),
+    [
+        ("uz-latn", "Iştixon", "Iştixon tumani"),
+        ("uz-cyrl", "Иштихон", "Иштихон тумани"),
+        ("en", "Ishtixon", "Ishtixon district"),
+    ],
+)
+def test_district_names_in_other_languages(lang, button, full):
+    names = dict((code, n) for code, _kind, n in districts.districts("samarkand"))
+    assert names["ishtixon"][lang] == (button, full)
+    assert districts.district_name("samarkand", "samarqand_city", "uz-latn") == "Samarqand şahri"
+    assert districts.district_name("fergana", "qoqon_city", "uz-latn") == "Qöqon şahri"
+    assert districts.district_name("fergana", "qoqon_city", "en") == "Qo'qon city"
+
+
+def test_districts_cover_every_region():
+    assert set(districts.DATA) == set(texts.REGION_CODES)
+    for region in texts.REGION_CODES:
+        codes = districts.district_codes(region)
+        assert codes and len(codes) == len(set(codes)) and BACK not in codes, region
+        assert all(len(f"district:{code}:abcdef".encode()) <= 64 for code in codes)
 
 
 def test_stale_button_is_rejected(h):
@@ -385,12 +477,13 @@ def test_buttons_work_when_telegram_reply_is_lost(h):
     h.message(CITIZEN, "Иванов Иван")
     h.message(CITIZEN, "+998 90 123 45 67")
     h.press(CITIZEN, "region:jizzakh", h.api.sent(CITIZEN)[-1][5])
+    h.press(CITIZEN, "district:zomin", h.api.sent(CITIZEN)[-1][5])
     h.message(CITIZEN, "Описание ситуации для проверки работы бота.")
     summary_msg = h.api.sent(CITIZEN)[-1][5]
     assert h.draft_message(CITIZEN, "summary_msg") is None
     h.press(CITIZEN, "confirm:yes", summary_msg)
     appeal = Appeal.objects.get()
-    assert (appeal.region, appeal.full_name) == ("jizzakh", "Иванов Иван")
+    assert (appeal.region, appeal.district, appeal.full_name) == ("jizzakh", "zomin", "Иванов Иван")
     assert h.api.sent(GROUP), "карточка ушла в группу"
 
 
@@ -444,7 +537,7 @@ def test_secondary_calls_run_in_background(db):
         }
     )
     assert not any(c[0] in ("answer", "edit") for c in api.calls)  # ответ на нажатие не задерживает шаг
-    assert "Шаг 1 из 4" in api.last_text(CITIZEN) or "1/4" in api.last_text(CITIZEN)
+    assert "Шаг 1 из 5" in api.last_text(CITIZEN) or "1/5" in api.last_text(CITIZEN)
     for fn, args in queued:
         fn(*args)
     assert any(c[0] == "answer" for c in api.calls) and any(c[0] == "edit" for c in api.calls)
@@ -609,7 +702,7 @@ def test_reviewer_reply_reaches_applicant(h):
     gm = h.group_message(appeal, "Уточните, пожалуйста, дату и место.")
     answer = h.api.sent(CITIZEN)[-1]
     assert answer[2] == f"💬 Ответ по обращению №{appeal.pk}:\n\nУточните, пожалуйста, дату и место."
-    assert ("react", GROUP, gm, "👌") in h.api.calls
+    assert not any(c[0] == "react" and c[1] == GROUP for c in h.api.calls)  # на сообщения сотрудников — без реакций
     item = appeal.messages.get()
     assert (item.sender_type, item.sender_tg_id, item.group_msg_id, item.applicant_msg_id) == (
         "reviewer",
@@ -667,7 +760,7 @@ def test_internal_notes_are_saved_but_not_sent(h, note):
     before = len(h.api.to(CITIZEN))
     gm = h.group_message(appeal, note, sender=OUTSIDER)  # заметки может оставить любой участник группы
     assert len(h.api.to(CITIZEN)) == before
-    assert ("react", GROUP, gm, "👀") in h.api.calls
+    assert not any(c[0] == "react" and c[2] == gm for c in h.api.calls)
     item = appeal.messages.get()
     assert item.is_internal and item.delivery_status == AppealMessage.Delivery.INTERNAL and item.text == note
 
@@ -964,6 +1057,8 @@ def test_texts_are_complete_in_every_language():
             assert _placeholders(texts.TEXTS[lang][key]) == _placeholders(value), (lang, key)
         for code in texts.REGION_CODES:
             assert texts.region_button(code, lang) and texts.region_name(code, lang)
+            for _code, _kind, names in districts.districts(code):
+                assert all(names[lang]), (lang, code, names)
 
 
 def test_button_labels_fit_on_a_phone_screen():
@@ -973,6 +1068,10 @@ def test_button_labels_fit_on_a_phone_screen():
             assert len(texts.t(lang, key)) <= 32, (lang, key)
         for code in texts.REGION_CODES:
             assert len(texts.region_button(code, lang)) <= 17, (lang, code)
+            for row in districts.district_rows(code, lang):
+                for label, _code in row:
+                    assert len(label) <= (17 if len(row) == 2 else 32), (lang, code, label)
+        assert len(texts.t(lang, "back_to_regions")) <= 32
     assert all(len(label) <= 26 for _code, label in texts.LANGUAGES)
 
 

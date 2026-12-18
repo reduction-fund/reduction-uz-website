@@ -2,8 +2,11 @@
 
 Чтобы поменять формулировку, достаточно исправить строку здесь и перезапустить бота.
 Подписи кнопок короткие, чтобы полностью помещаться даже на узком экране телефона:
-кнопки во всю ширину — до 26 символов, кнопки регионов (по две в ряд) — до 17.
+кнопки во всю ширину — до 26 символов, кнопки регионов и районов (по две в ряд) — до 17.
+Районы и города — в antikor/districts.py.
 """
+
+from antikor.districts import district_name
 
 LANGUAGES = [
     ("uz-latn", "Özbekça (lotin)"),
@@ -154,16 +157,18 @@ TEXTS = {
         "welcome": "Здравствуйте! Это официальный бот Фонда для сообщений о фактах коррупции.",
         "privacy": "🔒 Все ваши данные конфиденциальны и не передаются третьим лицам.\n"
         "⚠️ Без указания точных данных мы не сможем найти вас и оказать помощь.",
-        "ask_name": "<b>Шаг 1 из 4.</b> Введите вашу фамилию, имя и отчество:",
+        "ask_name": "<b>Шаг 1 из 5.</b> Введите вашу фамилию, имя и отчество:",
         "bad_name": "Пожалуйста, введите Ф. И. О. текстом (от 3 до 150 символов).",
-        "ask_phone": "<b>Шаг 2 из 4.</b> Укажите номер телефона для связи: нажмите кнопку "
+        "ask_phone": "<b>Шаг 2 из 5.</b> Укажите номер телефона для связи: нажмите кнопку "
         "«📱 Отправить мой номер» внизу или введите номер, например +998 90 123 45 67.",
         "share_phone": "📱 Отправить мой номер",
         "bad_phone": "Не удалось распознать номер. Введите его в формате +998 90 123 45 67 "
         "или нажмите кнопку «📱 Отправить мой номер».",
         "phone_saved": "✅ Номер сохранён: {phone}",
-        "ask_region": "<b>Шаг 3 из 4.</b> Выберите ваш регион:",
-        "ask_text": "<b>Шаг 4 из 4.</b> Опишите ситуацию одним сообщением (до {limit} символов): "
+        "ask_region": "<b>Шаг 3 из 5.</b> Выберите ваш регион:",
+        "ask_district": "<b>Шаг 4 из 5.</b> Выберите район или город ({region}):",
+        "back_to_regions": "⬅️ Другой регион",
+        "ask_text": "<b>Шаг 5 из 5.</b> Опишите ситуацию одним сообщением (до {limit} символов): "
         "что произошло, где и когда, кто участвовал.\n\n"
         "Фото и документы можно будет отправить после отправки обращения.",
         "text_too_short": "Текст слишком короткий. Опишите ситуацию подробнее.",
@@ -200,16 +205,18 @@ TEXTS = {
         "welcome": "Assalomu alaykum! Bu Jamğarmaning korrupsiya holatlari haqida xabar beriş uçun rasmiy boti.",
         "privacy": "🔒 Barça maʼlumotlaringiz maxfiy saqlanadi va uçinçi şaxslarga berilmaydi.\n"
         "⚠️ Aniq maʼlumotlar körsatilmasa, biz sizni topa olmaymiz va yordam bera olmaymiz.",
-        "ask_name": "<b>1/4-qadam.</b> Familiya, ism va otangizning ismini kiriting:",
+        "ask_name": "<b>1/5-qadam.</b> Familiya, ism va otangizning ismini kiriting:",
         "bad_name": "Iltimos, F. I. Ş.ni matn körinişida kiriting (3 tadan 150 tagaça belgi).",
-        "ask_phone": "<b>2/4-qadam.</b> Boğlaniş uçun telefon raqamingizni körsating: pastdagi "
+        "ask_phone": "<b>2/5-qadam.</b> Boğlaniş uçun telefon raqamingizni körsating: pastdagi "
         "«📱 Raqamimni yuboriş» tugmasini bosing yoki raqamni kiriting, masalan: +998 90 123 45 67.",
         "share_phone": "📱 Raqamimni yuboriş",
         "bad_phone": "Raqam aniqlanmadi. Uni +998 90 123 45 67 körinişida kiriting "
         "yoki «📱 Raqamimni yuboriş» tugmasini bosing.",
         "phone_saved": "✅ Raqam saqlandi: {phone}",
-        "ask_region": "<b>3/4-qadam.</b> Hududingizni tanlang:",
-        "ask_text": "<b>4/4-qadam.</b> Vaziyatni bitta xabarda yozing ({limit} belgigaça): "
+        "ask_region": "<b>3/5-qadam.</b> Hududingizni tanlang:",
+        "ask_district": "<b>4/5-qadam.</b> Tuman yoki şaharni tanlang ({region}):",
+        "back_to_regions": "⬅️ Boşqa hudud",
+        "ask_text": "<b>5/5-qadam.</b> Vaziyatni bitta xabarda yozing ({limit} belgigaça): "
         "nima sodir böldi, qayerda va qaçon, kimlar iştirok etdi.\n\n"
         "Rasm va hujjatlarni murojaat yuborilgandan keyin jönatişingiz mumkin.",
         "text_too_short": "Matn juda qisqa. Vaziyatni batafsilroq yozing.",
@@ -246,16 +253,18 @@ TEXTS = {
         "welcome": "Ассалому алайкум! Бу Жамғарманинг коррупция ҳолатлари ҳақида хабар бериш учун расмий боти.",
         "privacy": "🔒 Барча маълумотларингиз махфий сақланади ва учинчи шахсларга берилмайди.\n"
         "⚠️ Аниқ маълумотлар кўрсатилмаса, биз сизни топа олмаймиз ва ёрдам бера олмаймиз.",
-        "ask_name": "<b>1/4-қадам.</b> Фамилия, исм ва отангизнинг исмини киритинг:",
+        "ask_name": "<b>1/5-қадам.</b> Фамилия, исм ва отангизнинг исмини киритинг:",
         "bad_name": "Илтимос, Ф. И. Ш.ни матн кўринишида киритинг (3 тадан 150 тагача белги).",
-        "ask_phone": "<b>2/4-қадам.</b> Боғланиш учун телефон рақамингизни кўрсатинг: пастдаги "
+        "ask_phone": "<b>2/5-қадам.</b> Боғланиш учун телефон рақамингизни кўрсатинг: пастдаги "
         "«📱 Рақамимни юбориш» тугмасини босинг ёки рақамни киритинг, масалан: +998 90 123 45 67.",
         "share_phone": "📱 Рақамимни юбориш",
         "bad_phone": "Рақам аниқланмади. Уни +998 90 123 45 67 кўринишида киритинг "
         "ёки «📱 Рақамимни юбориш» тугмасини босинг.",
         "phone_saved": "✅ Рақам сақланди: {phone}",
-        "ask_region": "<b>3/4-қадам.</b> Ҳудудингизни танланг:",
-        "ask_text": "<b>4/4-қадам.</b> Вазиятни битта хабарда ёзинг ({limit} белгигача): "
+        "ask_region": "<b>3/5-қадам.</b> Ҳудудингизни танланг:",
+        "ask_district": "<b>4/5-қадам.</b> Туман ёки шаҳарни танланг ({region}):",
+        "back_to_regions": "⬅️ Бошқа ҳудуд",
+        "ask_text": "<b>5/5-қадам.</b> Вазиятни битта хабарда ёзинг ({limit} белгигача): "
         "нима содир бўлди, қаерда ва қачон, кимлар иштирок этди.\n\n"
         "Расм ва ҳужжатларни мурожаат юборилгандан кейин жўнатишингиз мумкин.",
         "text_too_short": "Матн жуда қисқа. Вазиятни батафсилроқ ёзинг.",
@@ -292,15 +301,17 @@ TEXTS = {
         "welcome": "Hello! This is the Fund's official bot for reporting corruption.",
         "privacy": "🔒 All your data is confidential and is not shared with third parties.\n"
         "⚠️ Without accurate details we will not be able to find you and help.",
-        "ask_name": "<b>Step 1 of 4.</b> Enter your full name (surname, first name, patronymic):",
+        "ask_name": "<b>Step 1 of 5.</b> Enter your full name (surname, first name, patronymic):",
         "bad_name": "Please enter your full name as text (3 to 150 characters).",
-        "ask_phone": "<b>Step 2 of 4.</b> Provide a contact phone number: tap «📱 Share my number» below "
+        "ask_phone": "<b>Step 2 of 5.</b> Provide a contact phone number: tap «📱 Share my number» below "
         "or type the number, e.g. +998 90 123 45 67.",
         "share_phone": "📱 Share my number",
         "bad_phone": "We could not recognise the number. Enter it as +998 90 123 45 67 or tap «📱 Share my number».",
         "phone_saved": "✅ Number saved: {phone}",
-        "ask_region": "<b>Step 3 of 4.</b> Choose your region:",
-        "ask_text": "<b>Step 4 of 4.</b> Describe the situation in one message (up to {limit} characters): "
+        "ask_region": "<b>Step 3 of 5.</b> Choose your region:",
+        "ask_district": "<b>Step 4 of 5.</b> Choose your district or city ({region}):",
+        "back_to_regions": "⬅️ Another region",
+        "ask_text": "<b>Step 5 of 5.</b> Describe the situation in one message (up to {limit} characters): "
         "what happened, where and when, who was involved.\n\n"
         "You can send photos and documents after submitting the report.",
         "text_too_short": "The text is too short. Please describe the situation in more detail.",
@@ -416,6 +427,12 @@ def region_button(code: str, lang: str) -> str:
 def region_name(code: str, lang: str) -> str:
     names = _REGION_INDEX.get(code)
     return names[lang][1] if names else code
+
+
+def location_name(region: str, district: str, lang: str) -> str:
+    """«Самаркандская область, Иштыханский район»; без района — только регион."""
+    name = region_name(region, lang)
+    return f"{name}, {district_name(region, district, lang)}" if district else name
 
 
 def language_label(code: str) -> str:

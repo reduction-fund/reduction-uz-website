@@ -26,7 +26,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import texts
+from . import districts, texts
 from .models import Appeal, AppealMessage, Chat, MessageLink, ProcessedUpdate, TelegramBotSettings
 from .telegram import TelegramError, TelegramNetworkError
 
@@ -38,8 +38,6 @@ TEXT_MIN, TEXT_LIMIT = 10, 3000
 INLINE_TEXT_MAX = 3500
 CAPTION_MAX = 1024
 REACTION = "👍"  # заявителю: сообщение принято
-REACTION_DELIVERED = "👌"  # ответственному: доставлено заявителю
-REACTION_INTERNAL = "👀"  # ответственному: служебная заметка сохранена, заявителю не отправлялась
 INTERNAL_PREFIXES = ("!", "#comment")
 ANONYMOUS_ADMIN_ID = 1087968824  # @GroupAnonymousBot: так Telegram показывает анонимного администратора
 
@@ -62,12 +60,13 @@ class State:
     NAME = "name"
     PHONE = "phone"
     REGION = "region"
+    DISTRICT = "district"
     TEXT = "text"
     CONFIRM = "confirm"
     SENT = "sent"
 
 
-FORM_STATES = (State.LANGUAGE, State.NAME, State.PHONE, State.REGION, State.TEXT, State.CONFIRM)
+FORM_STATES = (State.LANGUAGE, State.NAME, State.PHONE, State.REGION, State.DISTRICT, State.TEXT, State.CONFIRM)
 
 MESSAGE_KINDS = (
     "text",
@@ -183,7 +182,13 @@ REMOVE_KEYBOARD = {"remove_keyboard": True}
 # Кнопки шага проверяются по коду в callback_data, а не по номеру сообщения: если Telegram
 # доставил сообщение, но ответ сервера потерялся (медленная связь), номер неизвестен,
 # а кнопки всё равно должны работать. Код меняется на каждом шаге — старые кнопки не действуют.
-STEP_MESSAGE_KEYS = {"lang": "lang_msg", "region": "region_msg", "confirm": "summary_msg"}
+STEP_MESSAGE_KEYS = {
+    "lang": "lang_msg",
+    "region": "region_msg",
+    "district": "district_msg",
+    "confirm": "summary_msg",
+}
+BACK = "back"  # district:back — вернуться к выбору региона
 
 
 def new_step_key() -> str:
@@ -299,6 +304,7 @@ class AppealBot:
             State.NAME: self.on_name,
             State.PHONE: self.on_phone,
             State.REGION: self.on_region_message,
+            State.DISTRICT: self.on_region_message,
             State.TEXT: self.on_text,
             State.CONFIRM: self.on_text,
         }
@@ -382,6 +388,25 @@ class AppealBot:
         chat.draft["region_msg"] = self.send(chat.chat_id, texts.t(lang, "ask_region"), inline_keyboard(rows))
         chat.save(update_fields=["draft", "updated_at"])
 
+    def ask_district(self, chat: Chat) -> None:
+        lang = chat.language
+        region = chat.draft["region"]
+        key = chat.draft["key"] = new_step_key()
+        rows = [
+            [(label, f"district:{code}:{key}") for label, code in row] for row in districts.district_rows(region, lang)
+        ]
+        rows.append([(texts.t(lang, "back_to_regions"), f"district:{BACK}:{key}")])
+        text = texts.t(lang, "ask_district", region=esc(texts.region_name(region, lang)))
+        chat.draft["district_msg"] = None
+        chat.save(update_fields=["state", "draft", "updated_at"])
+        chat.draft["district_msg"] = self.send(chat.chat_id, text, inline_keyboard(rows))
+        chat.save(update_fields=["draft", "updated_at"])
+
+    def ask_text(self, chat: Chat) -> None:
+        chat.state = State.TEXT
+        chat.save(update_fields=["state", "draft", "updated_at"])
+        self.send(chat.chat_id, texts.t(chat.language, "ask_text", limit=TEXT_LIMIT))
+
     def on_region_message(self, chat: Chat, message: dict) -> None:
         self.send(chat.chat_id, texts.t(chat.language, "use_buttons"))
 
@@ -411,7 +436,7 @@ class AppealBot:
             "summary",
             name=esc(draft["name"]),
             phone=esc(draft["phone"]),
-            region=esc(texts.region_name(draft["region"], lang)),
+            region=esc(texts.location_name(draft["region"], draft.get("district", ""), lang)),
             text=esc(draft["text"]),
         )
         key = draft["key"] = new_step_key()
@@ -465,14 +490,35 @@ class AppealBot:
             self.later(self.api.answer_callback, callback["id"])
             lang = chat.language
             chat.draft["region"] = value
+            chat.draft["district"] = ""
             chat.draft["region_msg"] = message_id
-            chat.state = State.TEXT
-            chat.save(update_fields=["state", "draft", "updated_at"])
             question = texts.t(lang, "ask_region")
             region = esc(texts.region_name(value, lang))
             self.later(self.api.edit_message_text, chat_id, message_id, f"{question}\n📍 <b>{region}</b>")
-            self.send(chat_id, texts.t(lang, "ask_text", limit=TEXT_LIMIT))
+            if districts.district_codes(value):
+                chat.state = State.DISTRICT
+                self.ask_district(chat)
+            else:
+                self.ask_text(chat)
             return
+        if action == "district" and chat.state == State.DISTRICT and current:
+            region = chat.draft.get("region", "")
+            if value == BACK:
+                self.later(self.api.answer_callback, callback["id"])
+                self.later(self.api.remove_inline_keyboard, chat_id, message_id)
+                chat.state = State.REGION
+                self.ask_region(chat)
+                return
+            if value in districts.district_codes(region):
+                self.later(self.api.answer_callback, callback["id"])
+                lang = chat.language
+                chat.draft["district"] = value
+                chat.draft["district_msg"] = message_id
+                question = texts.t(lang, "ask_district", region=esc(texts.region_name(region, lang)))
+                district = esc(districts.district_name(region, value, lang))
+                self.later(self.api.edit_message_text, chat_id, message_id, f"{question}\n📍 <b>{district}</b>")
+                self.ask_text(chat)
+                return
         if action == "confirm" and chat.state == State.CONFIRM and current and value in ("yes", "no"):
             self.later(self.api.answer_callback, callback["id"])
             self.later(self.api.remove_inline_keyboard, chat_id, message_id)
@@ -513,6 +559,7 @@ class AppealBot:
                 full_name=draft["name"],
                 phone=draft["phone"],
                 region=draft["region"],
+                district=draft.get("district") or "",
                 text=draft["text"],
                 telegram_username=chat.username,
                 telegram_user_id=chat.chat_id,
@@ -613,7 +660,7 @@ class AppealBot:
             name=esc(appeal.full_name),
             phone=esc(appeal.phone),
             telegram=telegram,
-            region=esc(appeal.region_label),
+            region=esc(appeal.location_label),
             language=esc(appeal.language_label),
             text=esc(appeal.text),
             details=details,
@@ -918,7 +965,6 @@ class AppealBot:
                     )
             except IntegrityError:
                 return
-            self.later(self.api.set_reaction, self.group_id, message["message_id"], REACTION_INTERNAL)
             return
 
         if anonymous:
@@ -1213,8 +1259,6 @@ class AppealBot:
         for message_id in extra_ids:
             MessageLink.objects.get_or_create(chat_id=client, message_id=message_id, defaults={"appeal": appeal})
         self.mark_sent(item, applicant_msg_id=sent["message_id"])
-        if item.group_msg_id and appeal.topic_group_id:
-            self.later(self.api.set_reaction, appeal.topic_group_id, item.group_msg_id, REACTION_DELIVERED)
         return True
 
     def wait_for_topic(self, item: AppealMessage) -> bool:
