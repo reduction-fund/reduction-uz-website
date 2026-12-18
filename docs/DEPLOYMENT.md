@@ -134,6 +134,34 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 15 3 * * * cd /opt/reduction-uz && BACKUP_DIR=/var/backups/reduction ./deploy/scripts/backup.sh >> /var/log/reduction-backup.log 2>&1
 ```
 
+**Настройки резервного копирования в одном месте — `/etc/reduction-backup.env`.**
+Переменные `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_AGE_RECIPIENT`, `BACKUP_RCLONE_REMOTE`,
+заданные в строке cron, в `crontab` или в окружении оболочки, **не видны** резервной копии,
+которую делает автоматическое развёртывание (раздел 7), и ручному `sudo …` (sudo очищает
+окружение). Чтобы все копии делались с одинаковыми настройками, храните их в файле
+`/etc/reduction-backup.env` (владелец root, права `0600`), например:
+
+```bash
+# /etc/reduction-backup.env — только эти четыре ключа, по одному на строку
+BACKUP_DIR=/var/backups/reduction
+BACKUP_KEEP_DAYS=14
+# BACKUP_AGE_RECIPIENT="age1…"           # шифрование: открытый ключ age
+# BACKUP_RCLONE_REMOTE=remote:bucket/path # копия во внешнее хранилище rclone
+```
+
+Формат строгий (сценарий развёртывания файл **не исполняет**, а разбирает и проверяет):
+пустые строки, комментарии с `#` в начале строки и строки `[export ]КЛЮЧ=значение`;
+значение — без кавычек или целиком в `"…"`/`'…'`, без `$`, `` ` ``, `\`, `;` и комментариев
+в конце строки; ключ с пробелом в значении (`ssh-ed25519 …`) — только в кавычках; `BACKUP_DIR` —
+абсолютный путь вне `/opt/reduction-uz`. Ключ, которого нет в файле (или нет самого файла), —
+значение по умолчанию сценария копирования (`/var/backups/reduction`, 14 дней,
+без шифрования и без внешнего хранилища). Тот же файл подключайте в cron
+(`/etc/cron.d/reduction-backup`):
+
+```cron
+15 3 * * * root /bin/sh -c 'set -a; . /etc/reduction-backup.env; set +a; exec /usr/local/sbin/reduction-backup' >> /var/log/reduction-backup.log 2>&1
+```
+
 Рекомендации:
 
 - хранить копии **вне VPS** (`BACKUP_RCLONE_REMOTE`, хранилище с S3-совместимым API
@@ -168,12 +196,17 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
   `COMPOSE_*`/`DOCKER_*`;
 - `/usr/local/sbin/reduction-backup` и каталоги над ним принадлежат root и недоступны
   для записи другим;
+- если есть `/etc/reduction-backup.env` — он (и каталоги над ним) принадлежит root, недоступен
+  для записи другим и содержит только допустимые строки (раздел 6);
 - рабочая копия чистая и стоит на ветке `main`;
 - после `git fetch` с `https://github.com/reduction-fund/reduction-uz-website.git` переданный
   коммит — вершина `origin/main` (иначе код 65: в `main` пришёл новый коммит);
 - в GitHub для коммита есть успешный прогон CI на push в `main` (иначе код 66).
 
-Затем: резервная копия (`/usr/local/sbin/reduction-backup`), переход на коммит, сборка образа,
+Затем: резервная копия (`/usr/local/sbin/reduction-backup` с настройками из
+`/etc/reduction-backup.env`; её вывод пишется только в `/var/log/reduction-backup.log`
+на сервере — журнал GitHub Actions публичного репозитория виден всем, поэтому в нём лишь
+отмечено, какие ключи заданы, без значений), переход на коммит, сборка образа,
 `check --deploy` в новом образе и `nginx -t` новой конфигурации во временном контейнере.
 Ошибка на этих шагах возвращает рабочую копию и образ к прежней версии — работающие
 контейнеры не затрагиваются. После этого `docker compose up -d`, ожидание готовности `web`,
@@ -193,7 +226,8 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 **Требования к `/usr/local/sbin/reduction-backup`** (устанавливается на сервере отдельно,
 в репозитории его нет): принадлежит root, права `0755` или строже; работает без аргументов
 и без ввода; возвращает 0, только если копия создана; работает с минимальным окружением
-(`PATH`, `LC_ALL`, `HOME=/root`), текущий каталог — `/opt/reduction-uz`; не использует
+(`PATH`, `LC_ALL`, `HOME=/root` и ключи `BACKUP_*` из `/etc/reduction-backup.env`, если файл
+есть — других переменных, в том числе из crontab, нет), текущий каталог — `/opt/reduction-uz`; не использует
 блокировку `/run/reduction-deploy.lock` (её держит развёртывание) и не запускает файлы
 из каталога, доступного на запись не только root.
 
@@ -258,7 +292,7 @@ sudo /usr/local/sbin/reduction-deploy "$(git ls-remote https://github.com/reduct
 
 ```bash
 cd /opt/reduction-uz
-sudo /usr/local/sbin/reduction-backup            # копия перед обновлением
+sudo sh -c 'set -a; . /etc/reduction-backup.env; set +a; exec /usr/local/sbin/reduction-backup'   # копия перед обновлением
 sudo git pull --ff-only
 sudo docker compose build --pull
 sudo docker compose up -d                        # миграции применяются при старте web

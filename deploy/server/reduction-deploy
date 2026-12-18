@@ -14,14 +14,19 @@
 #     docker compose (от root) читает отсюда docker-compose.yml, Dockerfile, .env и
 #     монтирует deploy/nginx: всё это при доступе на запись у другого пользователя дало бы ему root;
 #   - резервную копию делает /usr/local/sbin/reduction-backup — с той же проверкой владельца;
-#     файлы из рабочей копии (deploy/scripts/backup.sh и др.) не запускаются.
+#     файлы из рабочей копии (deploy/scripts/backup.sh и др.) не запускаются;
+#   - настройки резервного копирования (BACKUP_DIR, BACKUP_KEEP_DAYS, BACKUP_AGE_RECIPIENT,
+#     BACKUP_RCLONE_REMOTE) берутся только из /etc/reduction-backup.env (владелец root),
+#     который разбирается построчно и не исполняется; файла нет — у reduction-backup
+#     остаются его значения по умолчанию. Окружение sudo в reduction-backup не передаётся.
 #
 # Порядок работы:
 #   1. Проверки, которые ничего не меняют: аргумент; одна копия скрипта (flock); владельцы
 #      и права рабочей копии и сценария резервного копирования; рабочая копия чистая и стоит
 #      на ветке main; после fetch переданный SHA — вершина origin/main; в GitHub для него есть
 #      успешный прогон CI (push в main); его можно получить fast-forward.
-#   2. Резервная копия базы и media (/usr/local/sbin/reduction-backup, без аргументов).
+#   2. Резервная копия базы и media (/usr/local/sbin/reduction-backup, без аргументов,
+#      с настройками из /etc/reduction-backup.env, если файл есть).
 #   3. Рабочая копия переводится строго на переданный SHA (fast-forward, не git pull),
 #      собирается образ, новый образ и конфигурация Nginx проверяются.
 #      Любая ошибка на этом этапе возвращает рабочую копию и образ к прежней версии —
@@ -51,6 +56,8 @@ REPO_URL="https://github.com/${REPO_SLUG}.git"
 CI_WORKFLOW_PATH=.github/workflows/ci.yml
 GITHUB_API=https://api.github.com
 BACKUP_SCRIPT=/usr/local/sbin/reduction-backup
+BACKUP_ENV_FILE=/etc/reduction-backup.env
+BACKUP_LOG=/var/log/reduction-backup.log
 LOCK_FILE=/run/reduction-deploy.lock
 APP_IMAGE=reduction-web:latest
 ROLLBACK_IMAGE=reduction-web:previous
@@ -61,6 +68,8 @@ if [ -z "${SUDO_USER:-}" ]; then
     REPO_URL="${REDUCTION_DEPLOY_REPO_URL:-$REPO_URL}"
     GITHUB_API="${REDUCTION_DEPLOY_GITHUB_API:-$GITHUB_API}"
     BACKUP_SCRIPT="${REDUCTION_DEPLOY_BACKUP_SCRIPT:-$BACKUP_SCRIPT}"
+    BACKUP_ENV_FILE="${REDUCTION_DEPLOY_BACKUP_ENV_FILE:-$BACKUP_ENV_FILE}"
+    BACKUP_LOG="${REDUCTION_DEPLOY_BACKUP_LOG:-$BACKUP_LOG}"
     LOCK_FILE="${REDUCTION_DEPLOY_LOCK_FILE:-$LOCK_FILE}"
     HEALTH_TIMEOUT="${REDUCTION_DEPLOY_HEALTH_TIMEOUT:-$HEALTH_TIMEOUT}"
 fi
@@ -114,6 +123,79 @@ check_backup_script() {
     bad="$(root_controlled_path "$resolved")" \
         || die 1 "$bad: сценарий резервного копирования и каталоги над ним должны принадлежать root и быть недоступны для записи другим — ничего не изменено"
     BACKUP_SCRIPT="$resolved"
+}
+
+# Настройки резервного копирования из $BACKUP_ENV_FILE. Файл НЕ исполняется (source), а
+# разбирается построчно: допускаются пустые строки, комментарии (# в начале строки) и строки
+# [export ]КЛЮЧ=значение — значение без кавычек или целиком в "..." / '...'. Ключи — только
+# четыре известных, каждый не более одного раза; значения проверяются по строгим шаблонам без
+# символов, которые оболочка истолковала бы иначе, — поэтому тот же файл можно подключать
+# через `.` в cron и получить те же значения. Любое нарушение — отказ до каких-либо изменений.
+# Результат — массив BACKUP_ENV («КЛЮЧ=значение») для env -i при вызове reduction-backup.
+BACKUP_ENV=()
+load_backup_env() {
+    local resolved bad line key value quoted lineno=0 seen=" " summary=() k
+    if [ ! -e "$BACKUP_ENV_FILE" ] && [ ! -L "$BACKUP_ENV_FILE" ]; then
+        log "Настройки резервного копирования: файла $BACKUP_ENV_FILE нет — reduction-backup использует свои значения по умолчанию"
+        return 0
+    fi
+    resolved="$(readlink -e -- "$BACKUP_ENV_FILE")" || die 1 "$BACKUP_ENV_FILE: битая символическая ссылка — ничего не изменено"
+    [ -f "$resolved" ] || die 1 "$resolved: не обычный файл — ничего не изменено"
+    bad="$(root_controlled_path "$resolved")" \
+        || die 1 "$bad: файл настроек резервного копирования и каталоги над ним должны принадлежать root и быть недоступны для записи другим — ничего не изменено"
+    while IFS= read -r line || [ -n "$line" ]; do
+        lineno=$((lineno + 1))
+        line="${line%$'\r'}"
+        [[ $line =~ ^[[:space:]]*(#.*)?$ ]] && continue
+        [[ $line =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]] \
+            || die 1 "$resolved:$lineno: ожидается КЛЮЧ=значение — ничего не изменено"
+        key="${BASH_REMATCH[2]}"
+        value="${BASH_REMATCH[3]}"
+        value="${value%"${value##*[![:space:]]}"}"
+        quoted=0
+        if [[ $value =~ ^\"([^\"]*)\"$ ]] || [[ $value =~ ^\'([^\']*)\'$ ]]; then
+            value="${BASH_REMATCH[1]}"
+            quoted=1
+        fi
+        case "$key" in
+            BACKUP_DIR | BACKUP_KEEP_DAYS | BACKUP_AGE_RECIPIENT | BACKUP_RCLONE_REMOTE) ;;
+            *) die 1 "$resolved:$lineno: неизвестный ключ $key (допустимы BACKUP_DIR, BACKUP_KEEP_DAYS, BACKUP_AGE_RECIPIENT, BACKUP_RCLONE_REMOTE) — ничего не изменено" ;;
+        esac
+        [[ $seen == *" $key "* ]] && die 1 "$resolved:$lineno: $key задан повторно — ничего не изменено"
+        seen+="$key "
+        if [ "$quoted" = 0 ] && [[ $value == *[[:space:]]* ]]; then
+            die 1 "$resolved:$lineno: значение $key с пробелами должно быть в кавычках — ничего не изменено"
+        fi
+        case "$key" in
+            BACKUP_DIR)
+                [[ $value =~ ^/[A-Za-z0-9._/-]*[A-Za-z0-9._-]/*$ ]] && [[ ! $value =~ (^|/)\.\.?(/|$) ]] \
+                    || die 1 "$resolved:$lineno: BACKUP_DIR — абсолютный путь (не /) из латинских букв, цифр и . _ - / (без . и ..) — ничего не изменено"
+                # Копии внутри рабочей копии сделали бы её «грязной» — следующее развёртывание отказало бы.
+                case "${value%"${value##*[!/]}"}/" in
+                    "$APP_DIR"/*) die 1 "$resolved:$lineno: BACKUP_DIR не должен находиться внутри $APP_DIR — ничего не изменено" ;;
+                esac
+                ;;
+            BACKUP_KEEP_DAYS)
+                [[ $value =~ ^[0-9]{1,4}$ ]] \
+                    || die 1 "$resolved:$lineno: BACKUP_KEEP_DAYS — целое число дней — ничего не изменено"
+                ;;
+            BACKUP_AGE_RECIPIENT)
+                [[ -z $value || $value =~ ^age1[0-9a-z]{20,}$ || $value =~ ^ssh-(ed25519|rsa)\ [A-Za-z0-9+/]+={0,3}$ ]] \
+                    || die 1 "$resolved:$lineno: BACKUP_AGE_RECIPIENT — открытый ключ age (age1…) или ssh-ed25519/ssh-rsa без комментария — ничего не изменено"
+                ;;
+            BACKUP_RCLONE_REMOTE)
+                [[ -z $value || $value =~ ^[A-Za-z0-9_.-]+:[A-Za-z0-9_./@+-]*$ ]] \
+                    || die 1 "$resolved:$lineno: BACKUP_RCLONE_REMOTE — вида имя:путь из латинских букв, цифр и _ . - / @ + — ничего не изменено"
+                ;;
+        esac
+        BACKUP_ENV+=("$key=$value")
+    done <"$resolved"
+    # В журнал (он виден в GitHub Actions) — только какие ключи заданы, без значений.
+    for k in BACKUP_DIR BACKUP_KEEP_DAYS BACKUP_AGE_RECIPIENT BACKUP_RCLONE_REMOTE; do
+        if [[ $seen == *" $k "* ]]; then summary+=("$k задан"); else summary+=("$k по умолчанию"); fi
+    done
+    local IFS=,
+    log "Настройки резервного копирования из $BACKUP_ENV_FILE:${summary[*]/#/ }"
 }
 
 # git — от root в рабочей копии root; хуки и fsmonitor отключены на случай файлов,
@@ -185,6 +267,7 @@ APP_DIR="$(readlink -e -- "$APP_DIR")" || die 1 "нет каталога раб�
 [ -d "$APP_DIR/.git" ] || die 1 "нет рабочей копии git в $APP_DIR"
 check_app_dir
 check_backup_script
+load_backup_env
 cd "$APP_DIR"
 
 log "Запрошено развёртывание ${TARGET_SHA:0:12}"
@@ -209,11 +292,20 @@ git_app merge-base --is-ancestor "$PREV_SHA" "$TARGET_SHA" \
 log "Проверено: ${TARGET_SHA:0:12} — вершина $BRANCH, CI успешен; сейчас развёрнут ${PREV_SHA:0:12}"
 
 # ------------------------------------------------------------------ 2. резервная копия
-# Без аргументов, с минимальным окружением и без ввода, из каталога проекта (на случай,
-# если сценарий вызывает docker compose без cd), без дескриптора блокировки развёртывания.
-log "Резервная копия: $BACKUP_SCRIPT"
-env -i PATH="$PATH" LC_ALL=C.UTF-8 HOME=/root "$BACKUP_SCRIPT" </dev/null 9>&- \
-    || die 1 "резервная копия не создана ($BACKUP_SCRIPT) — ничего не изменено"
+# Без аргументов, с минимальным окружением (только PATH, LC_ALL, HOME и проверенные
+# настройки из $BACKUP_ENV_FILE) и без ввода, из каталога проекта (на случай, если сценарий
+# вызывает docker compose без cd), без дескриптора блокировки развёртывания.
+# Вывод сценария (пути и размеры копий, сообщения pg_dump, rclone) — только в журнал на
+# сервере: журнал развёртывания виден в GitHub Actions.
+[ -L "$BACKUP_LOG" ] && die 1 "журнал $BACKUP_LOG — символическая ссылка — ничего не изменено"
+log "Резервная копия: $BACKUP_SCRIPT (вывод — в $BACKUP_LOG на сервере)"
+(umask 077 && printf '\n=== %s reduction-deploy %s: резервная копия перед развёртыванием\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${TARGET_SHA:0:12}" >>"$BACKUP_LOG") \
+    || die 1 "нет доступа к журналу $BACKUP_LOG — ничего не изменено"
+env -i PATH="$PATH" LC_ALL=C.UTF-8 HOME=/root ${BACKUP_ENV[@]+"${BACKUP_ENV[@]}"} "$BACKUP_SCRIPT" \
+    </dev/null >>"$BACKUP_LOG" 2>&1 9>&- \
+    || die 1 "резервная копия не создана ($BACKUP_SCRIPT, подробности — $BACKUP_LOG на сервере) — ничего не изменено"
+log "Резервная копия создана"
 
 # ------------------------------------------------------------------ 3. подготовка новой версии
 PHASE=prepare
