@@ -6,14 +6,22 @@
 #
 # Установка на сервере — см. docs/DEPLOYMENT.md, раздел «Автоматическое развёртывание».
 # Файл устанавливается КОПИЕЙ в /usr/local/sbin (владелец root, права 0755) и из рабочей
-# копии проекта не запускается: иначе тот, кто может менять файлы проекта, менял бы и
-# то, что выполняется от root.
+# копии проекта не запускается.
+#
+# Сценарий работает от root и использует только то, что может менять лишь root:
+#   - рабочая копия /opt/reduction-uz целиком (включая .git и .env) и все каталоги над ней
+#     должны принадлежать root и быть недоступны для записи группе и остальным — иначе отказ.
+#     docker compose (от root) читает отсюда docker-compose.yml, Dockerfile, .env и
+#     монтирует deploy/nginx: всё это при доступе на запись у другого пользователя дало бы ему root;
+#   - резервную копию делает /usr/local/sbin/reduction-backup — с той же проверкой владельца;
+#     файлы из рабочей копии (deploy/scripts/backup.sh и др.) не запускаются.
 #
 # Порядок работы:
-#   1. Проверки, которые ничего не меняют: аргумент; одна копия скрипта (flock); рабочая копия
-#      чистая и стоит на ветке main; после fetch переданный SHA — вершина origin/main;
-#      в GitHub для него есть успешный прогон CI (push в main); его можно получить fast-forward.
-#   2. Резервная копия базы и media (deploy/scripts/backup.sh).
+#   1. Проверки, которые ничего не меняют: аргумент; одна копия скрипта (flock); владельцы
+#      и права рабочей копии и сценария резервного копирования; рабочая копия чистая и стоит
+#      на ветке main; после fetch переданный SHA — вершина origin/main; в GitHub для него есть
+#      успешный прогон CI (push в main); его можно получить fast-forward.
+#   2. Резервная копия базы и media (/usr/local/sbin/reduction-backup, без аргументов).
 #   3. Рабочая копия переводится строго на переданный SHA (fast-forward, не git pull),
 #      собирается образ, новый образ и конфигурация Nginx проверяются.
 #      Любая ошибка на этом этапе возвращает рабочую копию и образ к прежней версии —
@@ -42,7 +50,7 @@ REPO_SLUG=reduction-fund/reduction-uz-website
 REPO_URL="https://github.com/${REPO_SLUG}.git"
 CI_WORKFLOW_PATH=.github/workflows/ci.yml
 GITHUB_API=https://api.github.com
-BACKUP_DIR=/var/backups/reduction
+BACKUP_SCRIPT=/usr/local/sbin/reduction-backup
 LOCK_FILE=/run/reduction-deploy.lock
 APP_IMAGE=reduction-web:latest
 ROLLBACK_IMAGE=reduction-web:previous
@@ -52,7 +60,7 @@ if [ -z "${SUDO_USER:-}" ]; then
     APP_DIR="${REDUCTION_DEPLOY_APP_DIR:-$APP_DIR}"
     REPO_URL="${REDUCTION_DEPLOY_REPO_URL:-$REPO_URL}"
     GITHUB_API="${REDUCTION_DEPLOY_GITHUB_API:-$GITHUB_API}"
-    BACKUP_DIR="${REDUCTION_DEPLOY_BACKUP_DIR:-$BACKUP_DIR}"
+    BACKUP_SCRIPT="${REDUCTION_DEPLOY_BACKUP_SCRIPT:-$BACKUP_SCRIPT}"
     LOCK_FILE="${REDUCTION_DEPLOY_LOCK_FILE:-$LOCK_FILE}"
     HEALTH_TIMEOUT="${REDUCTION_DEPLOY_HEALTH_TIMEOUT:-$HEALTH_TIMEOUT}"
 fi
@@ -66,15 +74,51 @@ die() {
     exit "$code"
 }
 
-# git выполняется от имени владельца рабочей копии: root не запускает хуки и
-# настройки репозитория, которые может менять другой пользователь.
-git_app() {
-    if [ "$APP_OWNER" = root ]; then
-        git -C "$APP_DIR" "$@"
-    else
-        runuser -u "$APP_OWNER" -- env HOME="$APP_OWNER_HOME" GIT_TERMINAL_PROMPT=0 git -C "$APP_DIR" "$@"
+# Путь (уже без символических ссылок) и все каталоги над ним принадлежат root
+# и недоступны для записи группе и остальным. При нарушении печатает виновный путь.
+root_controlled_path() {
+    local path="$1" uid mode
+    while :; do
+        read -r uid mode < <(stat -c '%u %a' -- "$path") || { echo "$path"; return 1; }
+        if [ "$uid" -ne 0 ] || (((8#$mode & 8#022) != 0)); then
+            echo "$path"
+            return 1
+        fi
+        [ "$path" = / ] && return 0
+        path="$(dirname -- "$path")"
+    done
+}
+
+# Вся рабочая копия (включая .git и .env) принадлежит root и недоступна для записи
+# другим; каталоги над ней — тоже. Иначе её содержимое мог бы подменить другой пользователь
+# (в том числе между проверкой и сборкой), а docker compose исполняет его от root.
+check_app_dir() {
+    local bad
+    bad="$(root_controlled_path "$APP_DIR")" \
+        || die 1 "$bad: должен принадлежать root и быть недоступен для записи другим — ничего не изменено"
+    bad="$(find "$APP_DIR" -xdev \( ! -user root -o \( ! -type l -perm /022 \) \) -print -quit)"
+    [ -z "$bad" ] || die 1 "$bad: в рабочей копии всё должно принадлежать root и быть недоступно для записи другим (см. docs/DEPLOYMENT.md) — ничего не изменено"
+    # Переменные COMPOSE_*/DOCKER_* в .env меняют поведение самого docker compose
+    # (например, COMPOSE_FILE подставляет другой файл), а он работает от root.
+    if [ -f "$APP_DIR/.env" ] && grep -nE '^[[:space:]]*(export[[:space:]]+)?(COMPOSE_|DOCKER_)' "$APP_DIR/.env" >&2; then
+        die 1 ".env задаёт переменные COMPOSE_* или DOCKER_* — уберите их — ничего не изменено"
     fi
 }
+
+# Сценарий резервного копирования: обычный исполняемый файл, сам он и все каталоги над ним
+# (после раскрытия символических ссылок) принадлежат root и недоступны для записи другим.
+check_backup_script() {
+    local resolved bad
+    resolved="$(readlink -e -- "$BACKUP_SCRIPT")" || die 1 "нет сценария резервного копирования $BACKUP_SCRIPT — ничего не изменено"
+    [ -f "$resolved" ] && [ -x "$resolved" ] || die 1 "$resolved: не исполняемый файл — ничего не изменено"
+    bad="$(root_controlled_path "$resolved")" \
+        || die 1 "$bad: сценарий резервного копирования и каталоги над ним должны принадлежать root и быть недоступны для записи другим — ничего не изменено"
+    BACKUP_SCRIPT="$resolved"
+}
+
+# git — от root в рабочей копии root; хуки и fsmonitor отключены на случай файлов,
+# оставшихся в .git с тех пор, как каталог принадлежал другому пользователю.
+git_app() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C "$APP_DIR" "$@"; }
 
 compose() { docker compose --project-directory "$APP_DIR" "$@"; }
 
@@ -137,10 +181,10 @@ TARGET_SHA="$1"
 exec 9>>"$LOCK_FILE"
 flock -n 9 || die 75 "уже идёт другое развёртывание — ничего не изменено"
 
+APP_DIR="$(readlink -e -- "$APP_DIR")" || die 1 "нет каталога рабочей копии"
 [ -d "$APP_DIR/.git" ] || die 1 "нет рабочей копии git в $APP_DIR"
-APP_OWNER="$(stat -c %U "$APP_DIR/.git")"
-APP_OWNER_HOME="$(getent passwd "$APP_OWNER" | cut -d: -f6 || true)"
-[ -n "$APP_OWNER_HOME" ] || die 1 "не удалось определить владельца $APP_DIR/.git"
+check_app_dir
+check_backup_script
 cd "$APP_DIR"
 
 log "Запрошено развёртывание ${TARGET_SHA:0:12}"
@@ -165,8 +209,11 @@ git_app merge-base --is-ancestor "$PREV_SHA" "$TARGET_SHA" \
 log "Проверено: ${TARGET_SHA:0:12} — вершина $BRANCH, CI успешен; сейчас развёрнут ${PREV_SHA:0:12}"
 
 # ------------------------------------------------------------------ 2. резервная копия
-log "Резервная копия базы и media → $BACKUP_DIR"
-BACKUP_DIR="$BACKUP_DIR" "$APP_DIR/deploy/scripts/backup.sh"
+# Без аргументов, с минимальным окружением и без ввода, из каталога проекта (на случай,
+# если сценарий вызывает docker compose без cd), без дескриптора блокировки развёртывания.
+log "Резервная копия: $BACKUP_SCRIPT"
+env -i PATH="$PATH" LC_ALL=C.UTF-8 HOME=/root "$BACKUP_SCRIPT" </dev/null 9>&- \
+    || die 1 "резервная копия не создана ($BACKUP_SCRIPT) — ничего не изменено"
 
 # ------------------------------------------------------------------ 3. подготовка новой версии
 PHASE=prepare
@@ -208,11 +255,13 @@ compose build --pull
 log "Проверка нового образа: manage.py check --deploy"
 compose run --rm --no-deps -T -e DJANGO_MIGRATE=0 web python manage.py check --deploy
 
+# Конфигурация Nginx смонтирована файлом: работающий контейнер видит прежний файл,
+# поэтому новая проверяется во временном контейнере с теми же томами.
 nginx_running=0
 if service_running nginx; then
     nginx_running=1
-    log "Проверка конфигурации Nginx"
-    compose exec -T nginx nginx -t -q
+    log "Проверка новой конфигурации Nginx"
+    compose run --rm --no-deps -T nginx nginx -t -q
 fi
 
 # ------------------------------------------------------------------ 4. запуск новой версии
@@ -229,17 +278,17 @@ while :; do
     [ "$SECONDS" -ge "$deadline" ] && die 1 "web не стал healthy за ${HEALTH_TIMEOUT} с (состояние: $status)"
     sleep 5
 done
+if [ "$nginx_running" = 1 ] && ! git_app diff --quiet "$PREV_SHA" "$TARGET_SHA" -- deploy/nginx; then
+    # Перезапуск, а не reload: смонтированный файл подхватывается только при старте контейнера.
+    log "Конфигурация Nginx изменилась — перезапуск nginx"
+    compose restart nginx
+fi
 for service in $(compose config --services); do
     service_running "$service" || die 1 "сервис $service не запущен"
 done
 
 log "manage.py check --deploy в работающем контейнере"
 compose exec -T web python manage.py check --deploy
-
-if [ "$nginx_running" = 1 ] && ! git_app diff --quiet "$PREV_SHA" "$TARGET_SHA" -- deploy/nginx; then
-    log "Конфигурация Nginx изменилась — перечитывание"
-    compose exec -T nginx nginx -s reload
-fi
 
 PHASE=finished
 docker image prune -f >/dev/null || true
