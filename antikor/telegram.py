@@ -181,7 +181,12 @@ class TelegramAPI:
         return self.call("getUpdates", payload, timeout=timeout + 10)
 
     def send_message(
-        self, chat_id: int, text: str, reply_markup: dict | None = None, reply_to: int | None = None
+        self,
+        chat_id: int,
+        text: str,
+        reply_markup: dict | None = None,
+        reply_to: int | None = None,
+        thread_id: int | None = None,
     ) -> dict:
         payload = {
             "chat_id": chat_id,
@@ -189,28 +194,61 @@ class TelegramAPI:
             "parse_mode": "HTML",
             "link_preview_options": {"is_disabled": True},
         }
+        if thread_id:
+            payload["message_thread_id"] = thread_id
         if reply_markup is not None:
             payload["reply_markup"] = reply_markup
         if reply_to:
             payload["reply_parameters"] = {"message_id": reply_to, "allow_sending_without_reply": True}
         return self.call("sendMessage", payload)
 
-    def copy_message(self, chat_id: int, from_chat_id: int, message_id: int, reply_to: int | None = None) -> dict:
+    def copy_message(
+        self,
+        chat_id: int,
+        from_chat_id: int,
+        message_id: int,
+        reply_to: int | None = None,
+        thread_id: int | None = None,
+        caption: str | None = None,
+    ) -> dict:
+        """Копия сообщения без пометки «переслано»; caption (HTML) заменяет подпись медиафайла."""
         payload = {"chat_id": chat_id, "from_chat_id": from_chat_id, "message_id": message_id}
+        if thread_id:
+            payload["message_thread_id"] = thread_id
+        if caption is not None:
+            payload["caption"] = caption
+            payload["parse_mode"] = "HTML"
         if reply_to:
             payload["reply_parameters"] = {"message_id": reply_to, "allow_sending_without_reply": True}
         return self.call("copyMessage", payload)
 
-    def edit_message_text(self, chat_id: int, message_id: int, text: str) -> None:
-        self.call("editMessageText", {"chat_id": chat_id, "message_id": message_id, "text": text, "parse_mode": "HTML"})
+    def edit_message_text(self, chat_id: int, message_id: int, text: str, reply_markup: dict | None = None) -> None:
+        payload = {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "text": text,
+            "parse_mode": "HTML",
+            "link_preview_options": {"is_disabled": True},
+        }
+        if reply_markup is not None:
+            payload["reply_markup"] = reply_markup
+        self.call("editMessageText", payload)
+
+    def edit_reply_markup(self, chat_id: int, message_id: int, reply_markup: dict | None) -> None:
+        payload = {"chat_id": chat_id, "message_id": message_id}
+        if reply_markup is not None:
+            payload["reply_markup"] = reply_markup
+        self.call("editMessageReplyMarkup", payload)
 
     def remove_inline_keyboard(self, chat_id: int, message_id: int) -> None:
-        self.call("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id})
+        self.edit_reply_markup(chat_id, message_id, None)
 
-    def answer_callback(self, callback_id: str, text: str | None = None) -> None:
+    def answer_callback(self, callback_id: str, text: str | None = None, show_alert: bool = False) -> None:
         payload = {"callback_query_id": callback_id}
         if text:
             payload["text"] = text
+        if show_alert:
+            payload["show_alert"] = True
         self.call("answerCallbackQuery", payload)
 
     def set_reaction(self, chat_id: int, message_id: int, emoji: str) -> None:
@@ -218,3 +256,29 @@ class TelegramAPI:
             "setMessageReaction",
             {"chat_id": chat_id, "message_id": message_id, "reaction": [{"type": "emoji", "emoji": emoji}]},
         )
+
+    # --- темы (Topics) в группе ответственных ---
+
+    def create_forum_topic(self, chat_id: int, name: str, icon_color: int | None = None) -> dict:
+        payload = {"chat_id": chat_id, "name": name[:128]}
+        if icon_color is not None:
+            payload["icon_color"] = icon_color
+        return self.call("createForumTopic", payload)
+
+    def edit_forum_topic(self, chat_id: int, thread_id: int, name: str) -> None:
+        self.call("editForumTopic", {"chat_id": chat_id, "message_thread_id": thread_id, "name": name[:128]})
+
+    def close_forum_topic(self, chat_id: int, thread_id: int) -> None:
+        self.call("closeForumTopic", {"chat_id": chat_id, "message_thread_id": thread_id})
+
+    def reopen_forum_topic(self, chat_id: int, thread_id: int) -> None:
+        self.call("reopenForumTopic", {"chat_id": chat_id, "message_thread_id": thread_id})
+
+    def pin_message(self, chat_id: int, message_id: int) -> None:
+        self.call("pinChatMessage", {"chat_id": chat_id, "message_id": message_id, "disable_notification": True})
+
+    def get_chat(self, chat_id: int) -> dict:
+        return self.call("getChat", {"chat_id": chat_id})
+
+    def get_chat_member(self, chat_id: int, user_id: int) -> dict:
+        return self.call("getChatMember", {"chat_id": chat_id, "user_id": user_id})

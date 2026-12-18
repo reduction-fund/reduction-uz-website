@@ -1,5 +1,7 @@
 """Настройки для локальной разработки. Не использовать в production."""
 
+import base64
+
 from .base import *  # noqa: F401,F403
 from .base import BASE_DIR, env, env_list
 
@@ -19,3 +21,9 @@ if not env("POSTGRES_HOST"):
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 WAGTAILADMIN_BASE_URL = "http://localhost:8000"
+
+# Ключ шифрования обращений для локальной разработки (не секрет: строится из открытой фразы).
+# Для production задаётся отдельный случайный ключ в .env — см. docs/TELEGRAM_BOT.md
+ANTIKOR_ENCRYPTION_KEY = (
+    env("ANTIKOR_ENCRYPTION_KEY") or base64.urlsafe_b64encode(b"dev-only-antikor-key-not-secret!").decode()
+)

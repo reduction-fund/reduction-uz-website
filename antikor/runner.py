@@ -1,7 +1,7 @@
 """Цикл получения обновлений от Telegram (long polling).
 
-Настройки (токен, ID сотрудника, включён ли бот) перечитываются из админки на каждом шаге,
-поэтому после их изменения перезапускать бота не нужно.
+Настройки (токен, группа, ответственные, включён ли бот) перечитываются из админки на каждом
+шаге, поэтому после их изменения перезапускать бота не нужно.
 """
 
 import logging
@@ -20,7 +20,7 @@ from .telegram import TelegramAPI, TelegramError, TelegramNetworkError
 
 logger = logging.getLogger("antikor")
 
-PENDING_CARDS_INTERVAL = 60  # секунд между попытками дослать недоставленные карточки
+PENDING_INTERVAL = 30  # секунд между попытками дослать темы, карточки и сообщения после сбоев
 BACKGROUND_WORKERS = 4  # потоки для второстепенных вызовов Telegram (ответ на нажатие, реакции)
 COMMAND_LANGUAGES = [(None, "ru"), ("ru", "ru"), ("uz", "uz-latn"), ("en", "en")]
 
@@ -29,16 +29,22 @@ COMMAND_LANGUAGES = [(None, "ru"), ("ru", "ru"), ("uz", "uz-latn"), ("en", "en")
 class BotConfig:
     enabled: bool
     token: str
-    operator_chat_id: int | None
+    group_id: int | None
+    reviewer_ids: frozenset
 
 
 def load_config() -> BotConfig:
+    """Переменные окружения (.env) важнее значений из админки."""
     stored = TelegramBotSettings.load()
-    operator = settings.TELEGRAM_OPERATOR_CHAT_ID
+    group_id = settings.TELEGRAM_GROUP_ID if settings.TELEGRAM_GROUP_ID is not None else stored.group_id
+    reviewers = set(settings.TELEGRAM_REVIEWER_IDS or stored.reviewer_id_list)
+    if settings.TELEGRAM_OPERATOR_CHAT_ID is not None:  # прежняя переменная окружения
+        reviewers.add(settings.TELEGRAM_OPERATOR_CHAT_ID)
     return BotConfig(
         enabled=stored.enabled,
         token=settings.TELEGRAM_BOT_TOKEN or stored.token,
-        operator_chat_id=operator if operator is not None else stored.operator_chat_id,
+        group_id=group_id,
+        reviewer_ids=frozenset(reviewers),
     )
 
 
@@ -53,6 +59,8 @@ class BotRunner:
         self.offset = None
         self.failures = 0
         self.next_pending_check = 0.0
+        self.bot_id = None
+        self.checked_group = 0  # 0 — группа ещё не проверялась (None — группа не задана)
         self._status = None
         self.executor = ThreadPoolExecutor(max_workers=BACKGROUND_WORKERS, thread_name_prefix="telegram")
 
@@ -122,7 +130,9 @@ class BotRunner:
         if config.token != self.token and not self.connect(config):
             return
 
-        bot = AppealBot(self.api, config.operator_chat_id, background=self.background)
+        if config.group_id != self.checked_group:
+            self.check_group(config)
+        bot = AppealBot(self.api, config.group_id, config.reviewer_ids, background=self.background)
         try:
             updates = self.api.get_updates(self.offset, timeout=self.poll_timeout)
         except TelegramError as exc:
@@ -157,8 +167,11 @@ class BotRunner:
                 # Не записываем содержимое: в нём персональные данные.
                 logger.exception("Ошибка при обработке обновления %s", update.get("update_id"))
         if time.monotonic() >= self.next_pending_check:
-            self.next_pending_check = time.monotonic() + PENDING_CARDS_INTERVAL
-            bot.deliver_pending_cards()
+            self.next_pending_check = time.monotonic() + PENDING_INTERVAL
+            try:
+                bot.process_pending()
+            except Exception:
+                logger.exception("Ошибка при повторной отправке")
 
     def connect(self, config: BotConfig) -> bool:
         self.close_api()
@@ -187,14 +200,35 @@ class BotRunner:
         username = me.get("username", "")
         TelegramBotSettings.objects.exclude(bot_username=username).update(bot_username=username)
         self.api, self.token, self.offset, self.failures = api, config.token, None, 0
+        self.bot_id = me.get("id")
+        self.checked_group = 0
         self._status = None
         logger.info("Подключён бот @%s.", username)
-        if not config.operator_chat_id:
-            logger.warning(
-                "Не задан Telegram ID ответственного сотрудника: обращения будут видны только в админке. "
-                "Узнать ID: отправьте боту /id."
-            )
         return True
+
+    def check_group(self, config: BotConfig) -> None:
+        """Проверяет группу обращений и права бота; о проблемах пишет в журнал (без персональных данных)."""
+        self.checked_group = config.group_id
+        if config.group_id is None:
+            logger.warning(
+                "Не задана группа для обращений: обращения сохраняются и видны в админке, "
+                "темы появятся после настройки группы (см. docs/TELEGRAM_BOT.md)."
+            )
+            return
+        if not config.reviewer_ids:
+            logger.warning("Не заданы Telegram ID ответственных: отвечать заявителям из группы некому.")
+        try:
+            chat = self.api.get_chat(config.group_id)
+            member = self.api.get_chat_member(config.group_id, self.bot_id) if self.bot_id else {}
+        except (TelegramError, TelegramNetworkError) as exc:
+            logger.error("Группа обращений недоступна боту (%s). Добавьте бота в группу администратором.", exc)
+            return
+        if not chat.get("is_forum"):
+            logger.error("В группе обращений не включены темы (Topics): включите их в настройках группы.")
+        if member.get("status") not in ("administrator", "creator") or not member.get("can_manage_topics"):
+            logger.error("Бот не администратор группы или у него нет права «Управление темами».")
+        else:
+            logger.info("Группа обращений подключена, ответственных: %s.", len(config.reviewer_ids))
 
     def close_api(self) -> None:
         close = getattr(self.api, "close", None)

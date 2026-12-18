@@ -2,22 +2,40 @@
 
 {% block fields_output %}
     {{ block.super }}
+    <style>
+        .antikor-thread { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .75rem; }
+        .antikor-thread li { border: 1px solid var(--w-color-border-furniture); border-radius: .5rem; padding: .75rem 1rem; }
+        .antikor-thread .from-applicant { border-inline-start: 4px solid var(--w-color-info-100); }
+        .antikor-thread .from-reviewer { border-inline-start: 4px solid var(--w-color-positive-100); }
+        .antikor-thread .from-system { border-inline-start: 4px solid var(--w-color-border-field-default); opacity: .85; }
+        .antikor-thread .internal { background: var(--w-color-warning-50); border-color: var(--w-color-warning-100); border-style: dashed; }
+        .antikor-thread .meta { font-size: .875rem; color: var(--w-color-text-meta); }
+        .antikor-thread .body { white-space: pre-wrap; margin-top: .35rem; }
+        .antikor-thread .failed { color: var(--w-color-critical-200); }
+    </style>
     <h2 class="w-h2">Переписка по обращению</h2>
-    {% with conversation=object.messages.all %}
-        {% if conversation %}
-            <ol class="antikor-thread">
-                {% for item in conversation %}
-                    <li>
-                        <strong>{{ item.get_direction_display }}</strong>
+    {% if conversation %}
+        <ol class="antikor-thread">
+            {% for item in conversation %}
+                <li class="from-{{ item.sender_type }}{% if item.is_internal %} internal{% endif %}">
+                    <div class="meta">
+                        {% if item.is_internal %}🔒 <strong>Служебная заметка</strong> (заявителю не отправлялась) ·{% endif %}
+                        <strong>{{ item.get_sender_type_display }}</strong>{% if item.sender_name %}: {{ item.sender_name }}{% endif %}
                         · {{ item.created_at|date:"d.m.Y H:i" }}
-                        {% if item.kind != "text" %}· вложение: {{ item.kind }}{% endif %}
-                        {% if item.text %}<div style="white-space: pre-wrap">{{ item.text }}</div>{% endif %}
-                    </li>
-                {% endfor %}
-            </ol>
-            <p class="help-block">Вложения (фото, документы, голосовые) хранятся в Telegram — в чате ответственного сотрудника.</p>
-        {% else %}
-            <p>Уточнений и ответов пока нет.</p>
-        {% endif %}
-    {% endwith %}
+                        {% if item.kind != "text" and not item.kind|slice:":7" == "notice_" %}· вложение: {{ item.kind }}{% endif %}
+                        {% if not item.is_internal %}
+                            · {% if item.delivery_status == "sent" %}✓ {% elif item.delivery_status == "failed" %}<span class="failed">✗ {% elif item.delivery_status == "pending" %}⏳ {% endif %}{{ item.get_delivery_status_display }}{% if item.delivery_status == "failed" %}</span>{% endif %}
+                            {% if item.last_error and item.delivery_status != "sent" %}({{ item.last_error }}){% endif %}
+                        {% endif %}
+                    </div>
+                    {% if item.text %}
+                        <div class="body">{% if can_view_personal_data %}{{ item.text }}{% else %}•••• скрыто{% endif %}</div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+        <p class="help-block">Вложения (фото, документы, голосовые) хранятся в Telegram — в теме обращения в группе ответственных.</p>
+    {% else %}
+        <p>Уточнений и ответов пока нет.</p>
+    {% endif %}
 {% endblock %}

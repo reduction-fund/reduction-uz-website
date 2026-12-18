@@ -1,70 +1,116 @@
-"""Тесты антикоррупционного Telegram-бота на поддельном Telegram API (без сети)."""
+"""Тесты антикоррупционного Telegram-бота на поддельном Telegram API (без сети).
+
+Тестовые данные вымышленные: «Иванов Иван Иванович», номер-образец +998 90 123 45 67.
+"""
 
 import re
 import string
+from datetime import timedelta
 
 import pytest
+from django.db import connection
 from django.test import Client, override_settings
+from django.utils import timezone
 
-from antikor import texts
+from antikor import crypto, texts
 from antikor.bot import TEXT_LIMIT, AppealBot, normalize_phone
-from antikor.models import Appeal, AppealMessage, Chat, MessageLink, TelegramBotSettings
+from antikor.models import Appeal, AppealMessage, Chat, ProcessedUpdate, TelegramBotSettings
 from antikor.telegram import TelegramError, TelegramNetworkError
 
-OPERATOR = 1000
+GROUP = -1001234567890  # группа ответственных (супергруппа с темами)
+REVIEWER = 1000  # ответственный
+OUTSIDER = 1500  # участник группы, не входящий в список ответственных
 CITIZEN = 2000
 CITIZEN_2 = 3000
+BOT_ID = 777
 
 
 class FakeAPI:
-    """Запоминает вызовы и выдаёт номера сообщений, как настоящий Telegram."""
+    """Запоминает вызовы и выдаёт номера сообщений и тем, как настоящий Telegram."""
 
     def __init__(self):
         self.calls = []
         self.next_id = 500
+        self.next_thread = 10
         self.fail = {}  # chat_id → исключение при отправке в этот чат
+        self.fail_method = {}  # имя метода → исключение (один раз, если once)
+        self.fail_once = set()
         self.lose_reply = set()  # chat_id: сообщение доставлено, но ответ Telegram потерялся
         self.updates = []
         self.updates_error = None
+        self.member = {"status": "administrator", "can_manage_topics": True, "can_pin_messages": True}
 
     def _new_id(self):
         self.next_id += 1
         return self.next_id
 
-    def _check(self, chat_id):
+    def _check(self, chat_id=None, method=None):
+        if method in self.fail_method:
+            exc = self.fail_method[method]
+            if method in self.fail_once:
+                del self.fail_method[method]
+            raise exc
         if chat_id in self.fail:
             raise self.fail[chat_id]
 
-    def send_message(self, chat_id, text, reply_markup=None, reply_to=None):
-        self._check(chat_id)
+    def send_message(self, chat_id, text, reply_markup=None, reply_to=None, thread_id=None):
+        self._check(chat_id, "send_message")
         message_id = self._new_id()
-        self.calls.append(("send", chat_id, text, reply_markup, reply_to, message_id))
+        self.calls.append(("send", chat_id, text, reply_markup, reply_to, message_id, thread_id))
         if chat_id in self.lose_reply:
             raise TelegramNetworkError("TimeoutError: The read operation timed out")
         return {"message_id": message_id}
 
-    def copy_message(self, chat_id, from_chat_id, message_id, reply_to=None):
-        self._check(chat_id)
+    def copy_message(self, chat_id, from_chat_id, message_id, reply_to=None, thread_id=None, caption=None):
+        self._check(chat_id, "copy_message")
         new_id = self._new_id()
-        self.calls.append(("copy", chat_id, from_chat_id, message_id, reply_to, new_id))
+        self.calls.append(("copy", chat_id, from_chat_id, message_id, reply_to, new_id, thread_id, caption))
         return {"message_id": new_id}
 
-    def edit_message_text(self, chat_id, message_id, text):
-        self.calls.append(("edit", chat_id, message_id, text))
+    def edit_message_text(self, chat_id, message_id, text, reply_markup=None):
+        self.calls.append(("edit", chat_id, message_id, text, reply_markup))
+
+    def edit_reply_markup(self, chat_id, message_id, reply_markup):
+        self.calls.append(("markup", chat_id, message_id, reply_markup))
 
     def remove_inline_keyboard(self, chat_id, message_id):
         self.calls.append(("unkeyboard", chat_id, message_id))
 
-    def answer_callback(self, callback_id, text=None):
+    def answer_callback(self, callback_id, text=None, show_alert=False):
         self.calls.append(("answer", callback_id, text))
 
     def set_reaction(self, chat_id, message_id, emoji):
         self._check(chat_id)
         self.calls.append(("react", chat_id, message_id, emoji))
 
+    def create_forum_topic(self, chat_id, name, icon_color=None):
+        self._check(None, "create_forum_topic")
+        self.next_thread += 1
+        self.calls.append(("topic", chat_id, name, self.next_thread))
+        return {"message_thread_id": self.next_thread, "name": name}
+
+    def edit_forum_topic(self, chat_id, thread_id, name):
+        self.calls.append(("rename", chat_id, thread_id, name))
+
+    def close_forum_topic(self, chat_id, thread_id):
+        self._check(None, "close_forum_topic")
+        self.calls.append(("close_topic", chat_id, thread_id))
+
+    def reopen_forum_topic(self, chat_id, thread_id):
+        self.calls.append(("reopen_topic", chat_id, thread_id))
+
+    def pin_message(self, chat_id, message_id):
+        self.calls.append(("pin", chat_id, message_id))
+
+    def get_chat(self, chat_id):
+        return {"id": chat_id, "type": "supergroup", "is_forum": True}
+
+    def get_chat_member(self, chat_id, user_id):
+        return self.member
+
     # для BotRunner
     def get_me(self):
-        return {"username": "example_test_bot"}
+        return {"id": BOT_ID, "username": "example_test_bot"}
 
     def delete_webhook(self):
         self.calls.append(("delete_webhook",))
@@ -83,17 +129,24 @@ class FakeAPI:
     def sent(self, chat_id=None):
         return [c for c in self.calls if c[0] == "send" and (chat_id is None or c[1] == chat_id)]
 
+    def to(self, chat_id):
+        """Всё, что ушло в чат (сообщения и копии)."""
+        return [c for c in self.calls if c[0] in ("send", "copy") and c[1] == chat_id]
+
     def last_text(self, chat_id):
         return self.sent(chat_id)[-1][2]
 
     def last_markup(self, chat_id):
         return self.sent(chat_id)[-1][3]
 
+    def named(self, kind):
+        return [c for c in self.calls if c[0] == kind]
+
 
 class Harness:
-    def __init__(self, operator=OPERATOR):
+    def __init__(self, group=GROUP, reviewers=(REVIEWER,)):
         self.api = FakeAPI()
-        self.bot = AppealBot(self.api, operator)
+        self.bot = AppealBot(self.api, group, set(reviewers))
         self.msg_id = 0
         self.update_id = 0
         self.callback_id = 0
@@ -114,7 +167,27 @@ class Harness:
         self.bot.handle_update({"update_id": self.update_id, "message": message})
         return self.msg_id
 
-    def press(self, chat_id, data, message_id):
+    def group_message(self, appeal, text=None, sender=REVIEWER, reply_to=None, **extra):
+        """Сообщение в теме обращения от участника группы."""
+        self.msg_id += 1
+        thread = appeal.topic_id
+        message = {
+            "message_id": self.msg_id,
+            "chat": {"id": GROUP, "type": "supergroup", "is_forum": True},
+            "from": {"id": sender, "first_name": "Сотрудник", "last_name": str(sender)},
+            "message_thread_id": thread,
+            "is_topic_message": True,
+            # В теме каждое сообщение — «ответ» на сообщение о создании темы (id = thread).
+            "reply_to_message": {"message_id": reply_to or thread},
+            **extra,
+        }
+        if text is not None:
+            message["text"] = text
+        self.update_id += 1
+        self.bot.handle_update({"update_id": self.update_id, "message": message})
+        return self.msg_id
+
+    def press(self, chat_id, data, message_id, user_id=None, chat_type="private"):
         """Нажимает кнопку сообщения message_id; data — её начало без кода шага ("lang:ru")."""
         data = self.button_data(message_id, data)
         self.callback_id += 1
@@ -125,11 +198,16 @@ class Harness:
                 "callback_query": {
                     "id": str(self.callback_id),
                     "data": data,
-                    "from": {"id": chat_id, "username": "citizen"},
-                    "message": {"message_id": message_id, "chat": {"id": chat_id, "type": "private"}},
+                    "from": {"id": user_id or chat_id, "username": "citizen", "first_name": "Сотрудник"},
+                    "message": {"message_id": message_id, "chat": {"id": chat_id, "type": chat_type}},
                 },
             }
         )
+
+    def press_card(self, appeal, action, user_id=REVIEWER):
+        appeal.refresh_from_db()
+        self.press(GROUP, f"rv:{action}:{appeal.pk}", appeal.card_message_id, user_id=user_id, chat_type="supergroup")
+        appeal.refresh_from_db()
 
     def button_data(self, message_id, prefix):
         for call in self.api.calls:
@@ -142,6 +220,10 @@ class Harness:
 
     def draft_message(self, chat_id, key):
         return Chat.objects.get(chat_id=chat_id).draft[key]
+
+    def card(self, appeal):
+        appeal.refresh_from_db()
+        return next(c for c in self.api.sent(GROUP) if c[5] == appeal.card_message_id)
 
     def submit_appeal(self, chat_id=CITIZEN, lang="ru", text="Описание ситуации для проверки работы бота."):
         self.message(chat_id, "/start")
@@ -162,7 +244,7 @@ def h(db):
 # ---------------------------------------------------------------- заполнение обращения
 
 
-def test_full_flow_creates_appeal_and_notifies_operator(h):
+def test_full_flow_creates_appeal_and_topic(h):
     h.message(CITIZEN, "/start")
     markup = h.api.last_markup(CITIZEN)
     labels = [row[0]["text"] for row in markup["inline_keyboard"]]
@@ -207,10 +289,9 @@ def test_full_flow_creates_appeal_and_notifies_operator(h):
     assert appeal.telegram_username == "citizen" and appeal.telegram_user_id == CITIZEN
     assert appeal.language == "ru"
 
-    card = h.api.sent(OPERATOR)[-1]
+    card = h.card(appeal)
     assert f"Обращение №{appeal.pk}" in card[2] and "Иванов Иван Иванович" in card[2]
-    assert appeal.operator_card_message_id == card[5]
-    assert MessageLink.objects.filter(chat_id=OPERATOR, message_id=card[5], appeal=appeal).exists()
+    assert appeal.card_message_id == card[5] and card[6] == appeal.topic_id
 
     done = h.api.last_text(CITIZEN)
     assert done.startswith(f"✅ Ваша заявка №{appeal.pk} принята и обрабатывается.")
@@ -310,7 +391,7 @@ def test_buttons_work_when_telegram_reply_is_lost(h):
     h.press(CITIZEN, "confirm:yes", summary_msg)
     appeal = Appeal.objects.get()
     assert (appeal.region, appeal.full_name) == ("jizzakh", "Иванов Иван")
-    assert h.api.sent(OPERATOR), "карточка ушла сотруднику"
+    assert h.api.sent(GROUP), "карточка ушла в группу"
 
 
 def test_buttons_of_old_format_still_work(h):
@@ -337,7 +418,7 @@ def test_buttons_of_old_format_still_work(h):
 def test_secondary_calls_run_in_background(db):
     queued = []
     api = FakeAPI()
-    bot = AppealBot(api, OPERATOR, background=lambda fn, *args: queued.append((fn, args)))
+    bot = AppealBot(api, GROUP, {REVIEWER}, background=lambda fn, *args: queued.append((fn, args)))
     bot.handle_update(
         {
             "update_id": 1,
@@ -378,97 +459,494 @@ def test_group_chats_are_ignored_and_id_command_works(h):
 
 def test_html_in_user_input_is_escaped(h):
     appeal = h.submit_appeal(text="<b>Жирный</b> текст & <script>alert(1)</script>")
-    card = h.api.sent(OPERATOR)[-1][2]
+    card = h.card(appeal)[2]
     assert "&lt;script&gt;" in card and "<script>" not in card
     assert appeal.text.startswith("<b>")  # в базе хранится как есть
 
 
-# ---------------------------------------------------------------- переписка
+# ---------------------------------------------------------------- тема обращения в группе
 
 
-def test_followups_in_several_messages_go_to_operator(h):
+def test_appeal_creates_topic_with_pinned_card_and_buttons(h):
     appeal = h.submit_appeal()
-    card_id = appeal.operator_card_message_id
-    first = h.message(CITIZEN, "Это было 5 декабря,")
-    h.message(CITIZEN, "в районном отделе.")
-    h.message(CITIZEN, None, photo=[{"file_id": "x"}], caption="Фото квитанции")
+    assert appeal.status == Appeal.Status.NEW
+    topic = h.api.named("topic")[0]
+    assert topic[1] == GROUP
+    assert topic[2] == f"🆕 Обращение №{appeal.pk} | Иванов И.И."
+    assert "+998" not in topic[2] and "90 123" not in topic[2]  # телефона в названии темы нет
+    assert (appeal.topic_group_id, appeal.topic_id) == (GROUP, topic[3])
 
-    to_operator = [c for c in h.api.calls if c[0] in ("send", "copy") and c[1] == OPERATOR][1:]
-    assert len(to_operator) == 3
-    assert all(c[4] == card_id for c in to_operator)  # все — ответом на карточку обращения
-    assert "Дополнение к обращению" in to_operator[0][2] and "5 декабря" in to_operator[0][2]
-    assert to_operator[2][0] == "copy"  # фото пересылается копией
-    assert ("react", CITIZEN, first, "👍") in h.api.calls
-    assert list(appeal.messages.values_list("kind", flat=True)) == ["text", "text", "photo"]
+    card = h.card(appeal)
+    assert card[6] == appeal.topic_id
+    for part in (f"Обращение №{appeal.pk}", "Иванов Иван Иванович", "+998 90 123 45 67", "@citizen", "Самаркандская"):
+        assert part in card[2]
+    buttons = [b["text"] for row in card[3]["inline_keyboard"] for b in row]
+    assert buttons == ["🟡 Взять в работу", "✅ Закрыть обращение"]
+    assert ("pin", GROUP, appeal.card_message_id) in h.api.calls
+    # Служебная тема: ссылка на новое обращение без персональных данных
+    service = TelegramBotSettings.load().service_topic_id
+    notice = next(c for c in h.api.sent(GROUP) if c[6] == service)
+    assert f"https://t.me/c/1234567890/{appeal.topic_id}" in notice[2]
+    assert "Иванов" not in notice[2] and "+998" not in notice[2]
 
 
-def test_operator_reply_reaches_citizen_and_citizen_answer_returns(h):
+def test_topic_failure_keeps_appeal_and_retries(h):
+    h.api.fail_method["create_forum_topic"] = TelegramError("Bad Request: not enough rights to create a topic", 400)
     appeal = h.submit_appeal()
-    h.message(OPERATOR, "Уточните, пожалуйста, дату и место.", reply_to=appeal.operator_card_message_id)
-    answer = h.api.sent(CITIZEN)[-1]
-    assert answer[2].startswith(f"💬 Ответ по обращению №{appeal.pk}:")
-    assert "Уточните, пожалуйста, дату и место." in answer[2]
-    assert h.api.last_text(OPERATOR) == f"✅ Отправлено заявителю (обращение №{appeal.pk})."
+    appeal.refresh_from_db()
+    assert appeal.topic_id is None and "not enough rights" in appeal.topic_error
+    assert h.api.last_text(CITIZEN) == texts.t("ru", "sent", number=appeal.pk)  # заявитель получил подтверждение
 
-    # Заявитель отвечает (Reply) на вопрос сотрудника — ответ приходит сотруднику к тому же обращению
-    h.message(CITIZEN, "15 ноября, в 10 утра.", reply_to=answer[5])
-    assert "15 ноября" in h.api.last_text(OPERATOR)
-    directions = list(appeal.messages.values_list("direction", flat=True))
-    assert directions == [AppealMessage.Direction.TO_CITIZEN, AppealMessage.Direction.FROM_CITIZEN]
+    h.message(CITIZEN, "Дополнение, пока темы нет")
+    item = appeal.messages.get()
+    assert item.delivery_status == AppealMessage.Delivery.PENDING
 
-    # Сотрудник может ответить на дополнение (а не только на карточку)
-    followup_id = h.api.sent(OPERATOR)[-1][5]
-    h.message(OPERATOR, None, reply_to=followup_id, document={"file_id": "doc"})
-    copies = [c for c in h.api.calls if c[0] == "copy" and c[1] == CITIZEN]
-    assert copies, "документ сотрудника должен быть переслан заявителю"
+    del h.api.fail_method["create_forum_topic"]
+    Appeal.objects.filter(pk=appeal.pk).update(topic_next_attempt_at=None)
+    AppealMessage.objects.update(next_attempt_at=None)
+    h.bot.process_pending()
+    appeal.refresh_from_db()
+    item.refresh_from_db()
+    assert appeal.topic_id and appeal.card_message_id
+    assert item.delivery_status == AppealMessage.Delivery.SENT and item.group_msg_id
 
 
-def test_citizen_reply_goes_to_the_appeal_it_answers(h):
+def test_appeal_without_group_is_saved_and_gets_topic_later(db):
+    h = Harness(group=None)
+    appeal = h.submit_appeal()
+    h.message(CITIZEN, "Дополнение до настройки группы")
+    assert appeal.messages.get().delivery_status == AppealMessage.Delivery.PENDING
+    assert not h.api.named("topic")
+
+    h.bot.group_id = GROUP
+    AppealMessage.objects.update(next_attempt_at=None)
+    h.bot.process_pending()
+    appeal.refresh_from_db()
+    assert appeal.topic_id and appeal.messages.get().delivery_status == AppealMessage.Delivery.SENT
+
+
+# ---------------------------------------------------------------- заявитель → тема
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        {"text": "Это было 5 декабря, в районном отделе."},
+        {"photo": [{"file_id": "small"}, {"file_id": "big"}], "caption": "Фото квитанции"},
+        {"document": {"file_id": "doc"}},
+        {"voice": {"file_id": "voice"}},
+        {"video": {"file_id": "video"}},
+        {"audio": {"file_id": "audio"}},
+    ],
+)
+def test_applicant_followups_of_any_type_are_copied_to_topic(h, content):
+    appeal = h.submit_appeal()
+    text = content.pop("text", None)
+    message_id = h.message(CITIZEN, text, **content)
+    copy = h.api.named("copy")[-1]
+    assert copy[1:4] == (GROUP, CITIZEN, message_id) and copy[6] == appeal.topic_id
+    item = appeal.messages.get()
+    assert (item.sender_type, item.applicant_msg_id, item.group_msg_id) == ("applicant", message_id, copy[5])
+    assert item.delivery_status == AppealMessage.Delivery.SENT
+    if "photo" in content:
+        assert item.file_id == "big" and item.text == "Фото квитанции"
+    assert ("react", CITIZEN, message_id, "👍") in h.api.calls
+
+
+def test_album_parts_are_all_copied(h):
+    appeal = h.submit_appeal()
+    ids = [h.message(CITIZEN, None, photo=[{"file_id": f"p{i}"}], media_group_id="album1") for i in range(3)]
+    copied = [c[3] for c in h.api.named("copy") if c[6] == appeal.topic_id]
+    assert copied == ids
+
+
+def test_messages_during_new_form_are_not_intercepted(h):
+    appeal = h.submit_appeal()
+    h.message(CITIZEN, "📝 Новое обращение")
+    h.message(CITIZEN, "Петров Пётр")  # это шаг «Ф. И. О.» нового обращения, а не дополнение
+    assert not appeal.messages.exists()
+    assert Chat.objects.get(chat_id=CITIZEN).state == "phone"
+
+
+def test_several_open_appeals_ask_which_one(h):
     first = h.submit_appeal(text="Первое обращение: описание ситуации.")
-    h.message(OPERATOR, "Вопрос по первому обращению", reply_to=first.operator_card_message_id)
-    question_id = h.api.sent(CITIZEN)[-1][5]
     second = h.submit_appeal(text="Второе обращение: описание ситуации.")
-    assert Chat.objects.get(chat_id=CITIZEN).active_appeal == second
-    h.message(CITIZEN, "Ответ на вопрос по первому", reply_to=question_id)
-    assert first.messages.filter(text="Ответ на вопрос по первому").exists()
+    m1 = h.message(CITIZEN, None, photo=[{"file_id": "a"}], media_group_id="alb")
+    m2 = h.message(CITIZEN, None, photo=[{"file_id": "b"}], media_group_id="alb")
+    assert not AppealMessage.objects.exists()  # ждут выбора
+    prompts = [c for c in h.api.sent(CITIZEN) if c[2] == texts.t("ru", "choose_appeal")]
+    assert len(prompts) == 1  # альбом — один вопрос
+    labels = [b["text"] for row in prompts[0][3]["inline_keyboard"] for b in row]
+    assert labels == [f"№{first.pk}", f"№{second.pk}"]
+
+    h.press(CITIZEN, f"pick:{first.pk}", prompts[0][5])
+    assert list(first.messages.values_list("applicant_msg_id", flat=True)) == [m1, m2]
+    assert not second.messages.exists()
+    # Следующее сообщение в ближайшие минуты — в то же обращение, без повторного вопроса
+    m3 = h.message(CITIZEN, "Ещё одно уточнение")
+    assert first.messages.filter(applicant_msg_id=m3).exists()
+
+
+def test_reply_to_answer_goes_to_that_appeal(h):
+    first = h.submit_appeal(text="Первое обращение: описание ситуации.")
+    h.group_message(first, "Вопрос по первому обращению")
+    question = h.api.sent(CITIZEN)[-1][5]
+    second = h.submit_appeal(text="Второе обращение: описание ситуации.")
+    m = h.message(CITIZEN, "Ответ на вопрос по первому", reply_to=question)
+    item = first.messages.get(applicant_msg_id=m)
+    copy = h.api.named("copy")[-1]
+    reviewer_msg = first.messages.get(sender_type="reviewer")
+    assert copy[6] == first.topic_id and copy[4] == reviewer_msg.group_msg_id  # ответом на вопрос в теме
+    assert item.reply_to == reviewer_msg
     assert not second.messages.exists()
 
 
-def test_operator_is_told_when_citizen_blocked_the_bot(h):
+# ---------------------------------------------------------------- тема → заявитель
+
+
+def test_reviewer_reply_reaches_applicant(h):
     appeal = h.submit_appeal()
-    h.api.fail[CITIZEN] = TelegramError("Forbidden: bot was blocked by the user", 403)
-    h.message(OPERATOR, "Ответ", reply_to=appeal.operator_card_message_id)
-    assert "заблокировал бота" in h.api.last_text(OPERATOR)
+    gm = h.group_message(appeal, "Уточните, пожалуйста, дату и место.")
+    answer = h.api.sent(CITIZEN)[-1]
+    assert answer[2] == f"💬 Ответ по обращению №{appeal.pk}:\n\nУточните, пожалуйста, дату и место."
+    assert ("react", GROUP, gm, "👌") in h.api.calls
+    item = appeal.messages.get()
+    assert (item.sender_type, item.sender_tg_id, item.group_msg_id, item.applicant_msg_id) == (
+        "reviewer",
+        REVIEWER,
+        gm,
+        answer[5],
+    )
+    assert item.delivery_status == "sent" and item.delivered_at
+    appeal.refresh_from_db()
+    assert appeal.status == Appeal.Status.IN_PROGRESS  # первый ответ берёт обращение в работу
+    assert appeal.assigned_reviewer_id == REVIEWER
+
+
+def test_reviewer_reply_to_applicant_message_is_threaded(h):
+    appeal = h.submit_appeal()
+    original = h.message(CITIZEN, "Это было 5 декабря.")
+    copied = appeal.messages.get().group_msg_id
+    h.group_message(appeal, "Спасибо, а во сколько?", reply_to=copied)
+    assert h.api.sent(CITIZEN)[-1][4] == original  # у заявителя — ответом на его сообщение
+
+
+def test_reviewer_media_reply_is_copied_with_caption(h):
+    appeal = h.submit_appeal()
+    gm = h.group_message(appeal, None, document={"file_id": "doc"}, caption="Образец заявления")
+    copy = h.api.named("copy")[-1]
+    assert copy[1:4] == (CITIZEN, GROUP, gm)
+    assert copy[7] == f"💬 Ответ по обращению №{appeal.pk}:\n\nОбразец заявления"
+    gm = h.group_message(appeal, None, sticker={"file_id": "s"})  # без подписи — заголовок отдельно
+    assert h.api.sent(CITIZEN)[-1][2] == f"💬 Ответ по обращению №{appeal.pk}:"
+    assert h.api.named("copy")[-1][3] == gm
+
+
+def test_only_reviewers_can_answer(h):
+    appeal = h.submit_appeal()
+    before = len(h.api.to(CITIZEN))
+    gm = h.group_message(appeal, "Ответ постороннего", sender=OUTSIDER)
+    assert len(h.api.to(CITIZEN)) == before
+    hint = h.api.sent(GROUP)[-1]
+    assert hint[4] == gm and hint[6] == appeal.topic_id
+    assert "вы не указаны как ответственный" in hint[2] and str(OUTSIDER) in hint[2]
     assert not appeal.messages.exists()
 
 
-def test_operator_message_without_reply_gets_a_hint(h):
-    h.message(OPERATOR, "Ответ без Reply")
-    assert h.api.last_text(OPERATOR) == texts.OPERATOR["how_to_reply"]
-
-
-def test_operator_can_test_the_bot_from_own_account(h):
-    appeal = h.submit_appeal(chat_id=OPERATOR)
-    assert appeal.chat.chat_id == OPERATOR
-    h.message(OPERATOR, "Ответ самому себе", reply_to=appeal.operator_card_message_id)
-    assert any("Ответ самому себе" in c[2] for c in h.api.sent(OPERATOR))
-
-
-def test_appeal_is_kept_when_operator_unreachable_and_delivered_later(db):
-    h = Harness(operator=None)
+def test_anonymous_admin_is_asked_to_disable_anonymity(h):
     appeal = h.submit_appeal()
-    assert appeal.operator_card_message_id is None
-    assert h.api.last_text(CITIZEN) == texts.t("ru", "sent", number=appeal.pk)  # заявитель получает подтверждение
+    before = len(h.api.to(CITIZEN))
+    h.group_message(appeal, "Анонимный ответ", sender=1087968824, sender_chat={"id": GROUP, "type": "supergroup"})
+    assert len(h.api.to(CITIZEN)) == before
+    assert "Анонимность" in h.api.last_text(GROUP)
 
-    h.bot.operator_chat_id = OPERATOR
-    h.api.fail[OPERATOR] = TelegramNetworkError("timeout")
-    h.bot.deliver_pending_cards()
+
+@pytest.mark.parametrize("note", ["!проверить по базе", "#comment позвонить завтра", "#Comment: важно"])
+def test_internal_notes_are_saved_but_not_sent(h, note):
+    appeal = h.submit_appeal()
+    before = len(h.api.to(CITIZEN))
+    gm = h.group_message(appeal, note, sender=OUTSIDER)  # заметки может оставить любой участник группы
+    assert len(h.api.to(CITIZEN)) == before
+    assert ("react", GROUP, gm, "👀") in h.api.calls
+    item = appeal.messages.get()
+    assert item.is_internal and item.delivery_status == AppealMessage.Delivery.INTERNAL and item.text == note
+
+
+def test_service_messages_and_general_topic_are_ignored(h):
+    appeal = h.submit_appeal()
+    calls = len(h.api.calls)
+    h.group_message(appeal, None, pinned_message={"message_id": 1})
+    h.message(GROUP, "Обсуждение в общем чате", chat_type="supergroup")
+    assert len(h.api.calls) == calls and not appeal.messages.exists()
+
+
+# ---------------------------------------------------------------- статусы
+
+
+def test_take_in_work_is_idempotent(h):
+    appeal = h.submit_appeal()
+    h.press_card(appeal, "take")
+    assert appeal.status == Appeal.Status.IN_PROGRESS and appeal.assigned_reviewer_id == REVIEWER
+    assert appeal.taken_at is not None
+    assert h.api.last_text(CITIZEN) == texts.t("ru", "taken", number=appeal.pk)
+    edit = h.api.named("edit")[-1]
+    assert edit[2] == appeal.card_message_id and "В работе" in edit[3]
+    assert [b["text"] for row in edit[4]["inline_keyboard"] for b in row] == ["✅ Закрыть обращение"]
+    assert h.api.named("rename")[-1][3].startswith("🟡 Обращение")
+
+    notices = len(h.api.sent(CITIZEN))
+    h.press_card(appeal, "take")
+    assert len(h.api.sent(CITIZEN)) == notices  # повторное нажатие ничего не меняет
+    assert h.api.named("answer")[-1][2].startswith("Уже в работе")
+
+
+def test_close_requires_confirmation_and_notifies_applicant(h):
+    appeal = h.submit_appeal()
+    h.press_card(appeal, "close")
+    assert appeal.status == Appeal.Status.NEW  # сначала — подтверждение
+    markup = h.api.named("markup")[-1][3]
+    assert [b["callback_data"] for row in markup["inline_keyboard"] for b in row] == [
+        f"rv:closeok:{appeal.pk}",
+        f"rv:cancel:{appeal.pk}",
+    ]
+    h.press_card(appeal, "cancel")
+    assert appeal.status == Appeal.Status.NEW
+
+    h.press_card(appeal, "closeok")
+    assert appeal.status == Appeal.Status.CLOSED and appeal.closed_at and appeal.closed_by_name
+    assert h.api.last_text(CITIZEN) == (
+        f"✅ Ваше обращение №{appeal.pk} рассмотрено и закрыто. Если у вас возник новый вопрос, "
+        "вы можете подать новое обращение через команду /start"
+    )
+    assert ("close_topic", GROUP, appeal.topic_id) in h.api.calls
+    assert h.api.named("rename")[-1][3].startswith("✅ Обращение")
+    notice = appeal.messages.get(sender_type="system", kind="notice_closed")
+    assert notice.delivery_status == "sent"
+
+    sent = len(h.api.sent(CITIZEN))
+    h.press_card(appeal, "closeok")  # повторное нажатие
+    assert len(h.api.sent(CITIZEN)) == sent
+    assert appeal.messages.filter(kind="notice_closed").count() == 1
+
+
+def test_close_survives_close_topic_failure(h):
+    appeal = h.submit_appeal()
+    h.api.fail_method["close_forum_topic"] = TelegramError("Bad Request: not enough rights", 400)
+    h.press_card(appeal, "closeok")
+    assert appeal.status == Appeal.Status.CLOSED  # статус в базе сохранён
+
+
+def test_non_reviewer_cannot_press_card_buttons(h):
+    appeal = h.submit_appeal()
+    h.press_card(appeal, "closeok", user_id=OUTSIDER)
+    assert appeal.status == Appeal.Status.NEW
+    assert h.api.named("answer")[-1][2] == texts.REVIEW["not_reviewer_button"]
+
+
+def test_closed_appeal_rejects_messages_and_can_be_reopened(h):
+    appeal = h.submit_appeal()
+    h.press_card(appeal, "closeok")
+    copies = len(h.api.named("copy"))
+
+    h.message(CITIZEN, "Ещё одно сообщение после закрытия")
+    assert len(h.api.named("copy")) == copies  # в тему не передано
+    assert h.api.last_text(CITIZEN) == texts.t("ru", "closed_followup", number=appeal.pk)
+    assert h.api.last_markup(CITIZEN)["keyboard"][0][0]["text"] == "📝 Новое обращение"
+
+    before = len(h.api.to(CITIZEN))
+    h.group_message(appeal, "Ответ в закрытую тему")
+    assert len(h.api.to(CITIZEN)) == before
+    assert "закрыто" in h.api.last_text(GROUP)
+
+    h.press_card(appeal, "reopen")
+    assert appeal.status == Appeal.Status.IN_PROGRESS and appeal.closed_at is None
+    assert ("reopen_topic", GROUP, appeal.topic_id) in h.api.calls
+    h.group_message(appeal, "Продолжаем переписку")
+    assert "Продолжаем переписку" in h.api.last_text(CITIZEN)
+
+
+# ---------------------------------------------------------------- надёжность
+
+
+def test_duplicate_update_is_processed_once(h):
+    appeal = h.submit_appeal()
+    update = {
+        "update_id": 99999,
+        "message": {
+            "message_id": 4242,
+            "chat": {"id": CITIZEN, "type": "private"},
+            "from": {"id": CITIZEN},
+            "text": "Одно и то же сообщение",
+        },
+    }
+    h.bot.handle_update(update)
+    h.bot.handle_update(update)
+    assert appeal.messages.count() == 1
+    assert len([c for c in h.api.named("copy") if c[3] == 4242]) == 1
+    assert ProcessedUpdate.objects.filter(update_id=99999).exists()
+
+
+def test_same_telegram_message_is_not_saved_twice(h):
+    appeal = h.submit_appeal()
+    message = {"message_id": 4243, "chat": {"id": CITIZEN, "type": "private"}, "from": {"id": CITIZEN}, "text": "Раз"}
+    h.bot.handle_update({"update_id": 1001, "message": message})
+    h.bot.handle_update({"update_id": 1002, "message": message})  # другое update_id, то же сообщение
+    assert appeal.messages.count() == 1
+
+
+def test_blocked_applicant_is_reported_in_topic(h):
+    appeal = h.submit_appeal()
+    h.api.fail[CITIZEN] = TelegramError("Forbidden: bot was blocked by the user", 403)
+    gm = h.group_message(appeal, "Ответ")
+    notice = h.api.sent(GROUP)[-1]
+    assert notice[2] == texts.REVIEW["blocked"] and notice[4] == gm and notice[6] == appeal.topic_id
+    item = appeal.messages.get()
+    assert item.delivery_status == AppealMessage.Delivery.FAILED and "заблокировал" in item.last_error
+
+
+def test_network_failure_is_retried_then_reported(h):
+    appeal = h.submit_appeal()
+    h.api.fail[CITIZEN] = TelegramNetworkError("timeout")
+    h.group_message(appeal, "Ответ при сбое связи")
+    item = appeal.messages.get()
+    assert item.delivery_status == "pending" and item.attempts == 1 and item.next_attempt_at
+
+    del h.api.fail[CITIZEN]
+    h.bot.process_pending()  # пауза ещё не прошла
+    item.refresh_from_db()
+    assert item.delivery_status == "pending"
+    AppealMessage.objects.update(next_attempt_at=timezone.now() - timedelta(seconds=1))
+    h.bot.process_pending()
+    item.refresh_from_db()
+    assert item.delivery_status == "sent" and "Ответ при сбое связи" in h.api.last_text(CITIZEN)
+
+    # Если связи нет слишком долго — сообщение помечается недоставленным, ответственному сообщается
+    h.api.fail[CITIZEN] = TelegramNetworkError("timeout")
+    gm = h.group_message(appeal, "Второй ответ")
+    AppealMessage.objects.filter(group_msg_id=gm).update(
+        created_at=timezone.now() - timedelta(hours=25), next_attempt_at=None
+    )
+    h.bot.process_pending()
+    failed = appeal.messages.get(group_msg_id=gm)
+    assert failed.delivery_status == "failed"
+    assert "не доставлено" in h.api.last_text(GROUP)
+
+
+def test_deleted_topic_is_recreated(h):
+    appeal = h.submit_appeal()
+    old_topic = appeal.topic_id
+    h.api.fail_method["copy_message"] = TelegramError("Bad Request: message thread not found", 400)
+    h.api.fail_once.add("copy_message")
+    h.message(CITIZEN, "Сообщение после удаления темы")
     appeal.refresh_from_db()
-    assert appeal.operator_card_message_id is None
-    del h.api.fail[OPERATOR]
-    h.bot.deliver_pending_cards()
+    assert appeal.topic_id != old_topic and appeal.card_message_id
+    item = appeal.messages.get()
+    assert item.delivery_status == "sent"
+    assert any(texts.REVIEW["topic_recreated"].format(number=appeal.pk) == c[2] for c in h.api.sent(GROUP))
+
+
+def test_manually_closed_topic_is_reopened_for_open_appeal(h):
+    appeal = h.submit_appeal()
+    h.api.fail_method["copy_message"] = TelegramError("Bad Request: TOPIC_CLOSED", 400)
+    h.api.fail_once.add("copy_message")
+    h.message(CITIZEN, "Сообщение в закрытую вручную тему")
+    assert ("reopen_topic", GROUP, appeal.topic_id) in h.api.calls
+    assert appeal.messages.get().delivery_status == "sent"
+
+
+def test_logs_do_not_contain_personal_data(h, caplog):
+    caplog.set_level("INFO", logger="antikor")
+    appeal = h.submit_appeal()
+    h.api.fail[CITIZEN] = TelegramError("Forbidden: bot was blocked by the user", 403)
+    h.group_message(appeal, "Секретный ответ")
+    for secret in ("Иванов", "+998", "Описание ситуации", "Секретный ответ"):
+        assert secret not in caplog.text
+
+
+# ---------------------------------------------------------------- /id в группе
+
+
+def test_id_command_in_group_reports_setup(h):
+    h.message(-100555, "/id", chat_type="supergroup")  # группа ещё не подключена
+    reply = h.api.last_text(-100555)
+    assert "<code>-100555</code>" in reply and "Право «Управление темами»: ✅ да" in reply
+    assert "Группа подключена к боту: ❌ нет" in reply
+    h.message(-5000, "привет", chat_type="group")
+    assert not h.api.sent(-5000)  # в чужих группах бот молчит
+
+
+def test_group_migration_updates_settings(h):
+    stored = TelegramBotSettings.load()
+    stored.group_id = GROUP
+    stored.save()
+    h.message(GROUP, None, chat_type="group", migrate_to_chat_id=-1009999)
+    assert TelegramBotSettings.load().group_id == -1009999 and h.bot.group_id == -1009999
+
+
+# ---------------------------------------------------------------- шифрование
+
+
+def _raw(table, column, pk):
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT {column} FROM {table} WHERE id = %s", [pk])  # noqa: S608 — тестовые имена
+        return cursor.fetchone()[0]
+
+
+def test_personal_data_is_encrypted_in_database(h):
+    appeal = h.submit_appeal()
+    h.message(CITIZEN, "Дополнение с подробностями")
+    for column in ("full_name", "phone", "text"):
+        raw = _raw("antikor_appeal", column, appeal.pk)
+        assert raw.startswith("enc:v1:") and "Иванов" not in raw and "998" not in raw
+    assert _raw("antikor_appealmessage", "text", appeal.messages.get().pk).startswith("enc:v1:")
+    chat = Chat.objects.get(chat_id=CITIZEN)
+    assert _raw("antikor_chat", "draft", chat.pk).startswith("enc:v1:")
     appeal.refresh_from_db()
-    assert appeal.operator_card_message_id is not None
+    assert appeal.full_name == "Иванов Иван Иванович"  # в Python — открытый текст
+
+
+def test_legacy_plaintext_is_readable_and_lookalike_text_is_encrypted(h):
+    appeal = h.submit_appeal()
+    with connection.cursor() as cursor:
+        cursor.execute("UPDATE antikor_appeal SET full_name = %s WHERE id = %s", ["Старая запись", appeal.pk])
+    appeal.refresh_from_db()
+    assert appeal.full_name == "Старая запись"
+    appeal.full_name = "enc:v1:поддельный текст"
+    appeal.save(update_fields=["full_name"])
+    appeal.refresh_from_db()
+    assert appeal.full_name == "enc:v1:поддельный текст"
+
+
+def test_key_rotation_and_wrong_key(h, settings):
+    from django.core.management import call_command
+
+    appeal = h.submit_appeal()
+    old_key = settings.ANTIKOR_ENCRYPTION_KEY
+    new_key = crypto.generate_key()
+    settings.ANTIKOR_ENCRYPTION_KEY, settings.ANTIKOR_ENCRYPTION_OLD_KEYS = new_key, [old_key]
+    appeal.refresh_from_db()
+    assert appeal.phone == "+998 90 123 45 67"  # прежний ключ ещё читается
+    call_command("antikor_encryption", "rotate", verbosity=0)
+
+    settings.ANTIKOR_ENCRYPTION_OLD_KEYS = []
+    appeal.refresh_from_db()
+    assert appeal.phone == "+998 90 123 45 67"  # всё перешифровано новым ключом
+    call_command("antikor_encryption", "check", verbosity=0)
+
+    settings.ANTIKOR_ENCRYPTION_KEY = crypto.generate_key()  # чужой ключ
+    with pytest.raises(crypto.DecryptionError):
+        Appeal.objects.get(pk=appeal.pk)
+
+
+def test_missing_or_bad_key_fails_system_check(settings):
+    from antikor.checks import encryption_key_check
+
+    assert encryption_key_check(None) == []
+    settings.ANTIKOR_ENCRYPTION_KEY = ""
+    assert [e.id for e in encryption_key_check(None)] == ["antikor.E001"]
+    settings.ANTIKOR_ENCRYPTION_KEY = "not-a-fernet-key"
+    errors = encryption_key_check(None)
+    assert errors[0].id == "antikor.E001" and "not-a-fernet-key" not in errors[0].msg
 
 
 # ---------------------------------------------------------------- тексты
@@ -503,9 +981,15 @@ def test_longest_card_fits_telegram_limit(h):
     Appeal.objects.filter(pk=appeal.pk).update(full_name="Ф" * 150)
     appeal.refresh_from_db()
     h.bot.send_card(appeal)
-    card = h.api.sent(OPERATOR)[-1][2]
+    card = h.api.sent(GROUP)[-1][2]
     visible = re.sub(r"<[^>]+>", "", card)
     assert len(visible) < 4096
+    # Закрытое обращение с самыми длинными именами ответственного тоже помещается
+    Appeal.objects.filter(pk=appeal.pk).update(
+        status="closed", closed_at=timezone.now(), closed_by_name="Ш" * 200, telegram_username="u" * 64
+    )
+    appeal.refresh_from_db()
+    assert len(re.sub(r"<[^>]+>", "", h.bot.card_text(appeal))) < 4096
 
 
 @pytest.mark.parametrize(
@@ -548,14 +1032,17 @@ def test_settings_form_checks_and_keeps_token(db, monkeypatch, django_user_model
     form = _settings_form({"enabled": "on", "token": "not-a-token"}, user)
     assert not form.is_valid() and "token" in form.errors
 
-    form = _settings_form({"enabled": "on", "token": VALID_TOKEN, "operator_chat_id": "1000"}, user)
+    form = _settings_form(
+        {"enabled": "on", "token": VALID_TOKEN, "group_id": str(GROUP), "reviewer_ids": "1000; 2000 1000"}, user
+    )
     assert form.is_valid(), form.errors
     form.save()
     stored = TelegramBotSettings.load()
-    assert (stored.token, stored.bot_username, stored.operator_chat_id) == (VALID_TOKEN, "checked_bot", 1000)
+    assert (stored.token, stored.bot_username, stored.group_id) == (VALID_TOKEN, "checked_bot", GROUP)
+    assert stored.reviewer_ids == "1000, 2000" and stored.reviewer_id_list == [1000, 2000]
     assert VALID_TOKEN not in form.as_div()  # токен не выводится обратно в форму
 
-    form = _settings_form({"enabled": "on", "token": "", "operator_chat_id": "1000"}, user)
+    form = _settings_form({"enabled": "on", "token": "", "reviewer_ids": "1000"}, user)
     assert form.is_valid(), form.errors
     form.save()
     assert TelegramBotSettings.load().token == VALID_TOKEN  # пустое поле не стирает токен
@@ -602,11 +1089,19 @@ def test_settings_form_rejects_bad_bot_username(db, django_user_model, raw):
     assert not form.is_valid() and "bot_username" in form.errors
 
 
+def test_settings_form_validates_group_and_reviewers(db, django_user_model):
+    user = django_user_model.objects.create_superuser("admin", "admin@example.com", "x")
+    form = _settings_form({"enabled": "on", "token": "", "group_id": "-5000"}, user)
+    assert not form.is_valid() and "group_id" in form.errors
+    form = _settings_form({"enabled": "on", "token": "", "reviewer_ids": "123, @ivanov"}, user)
+    assert not form.is_valid() and "reviewer_ids" in form.errors
+
+
 def test_runner_processes_updates_and_uses_admin_settings(db):
     from antikor.runner import BotRunner
 
     stored = TelegramBotSettings.load()
-    stored.token, stored.operator_chat_id = VALID_TOKEN, OPERATOR
+    stored.token, stored.group_id, stored.reviewer_ids = VALID_TOKEN, GROUP, str(REVIEWER)
     stored.save()
     api = FakeAPI()
     api.updates = [
@@ -619,6 +1114,7 @@ def test_runner_processes_updates_and_uses_admin_settings(db):
     assert api.last_text(CITIZEN) == texts.CHOOSE_LANGUAGE
     assert runner.offset == 42
     assert ("get_updates", 42) in api.calls
+    assert runner.checked_group == GROUP
 
 
 def test_runner_survives_conflict_and_missing_token(db, caplog):
@@ -639,15 +1135,35 @@ def test_runner_survives_conflict_and_missing_token(db, caplog):
     assert "уже используется другой копией бота" in caplog.text
 
 
-@override_settings(TELEGRAM_BOT_TOKEN="999:" + "z" * 35, TELEGRAM_OPERATOR_CHAT_ID=4242)
+def test_runner_warns_about_bad_group_setup(db, caplog):
+    from antikor.runner import BotRunner
+
+    stored = TelegramBotSettings.load()
+    stored.token, stored.group_id = VALID_TOKEN, GROUP
+    stored.save()
+    api = FakeAPI()
+    api.member = {"status": "member"}
+    runner = BotRunner(api_factory=lambda token: api, idle_wait=0)
+    runner.run(max_steps=1)
+    assert "нет права «Управление темами»" in caplog.text
+    assert "Не заданы Telegram ID ответственных" in caplog.text
+
+
+@override_settings(
+    TELEGRAM_BOT_TOKEN="999:" + "z" * 35,
+    TELEGRAM_GROUP_ID=-1004242,
+    TELEGRAM_REVIEWER_IDS=[11, 12],
+    TELEGRAM_OPERATOR_CHAT_ID=13,
+)
 def test_environment_overrides_admin_settings(db):
     from antikor.runner import load_config
 
     stored = TelegramBotSettings.load()
-    stored.token, stored.operator_chat_id = VALID_TOKEN, OPERATOR
+    stored.token, stored.group_id, stored.reviewer_ids = VALID_TOKEN, GROUP, str(REVIEWER)
     stored.save()
     config = load_config()
-    assert (config.token, config.operator_chat_id) == ("999:" + "z" * 35, 4242)
+    assert (config.token, config.group_id) == ("999:" + "z" * 35, -1004242)
+    assert config.reviewer_ids == frozenset({11, 12, 13})
 
 
 # ---------------------------------------------------------------- админка
@@ -658,15 +1174,21 @@ def test_appeals_are_read_only_in_admin(h, django_user_model):
     from django.urls import reverse
 
     appeal = h.submit_appeal()
+    h.message(CITIZEN, "Дополнение заявителя")
+    h.group_message(appeal, "!служебная заметка")
     admin = django_user_model.objects.create_superuser("admin", "admin@example.com", "x")
     client = Client()
     client.force_login(admin)
-    assert client.get(reverse("antikor_appeals:index")).status_code == 200
+    index = client.get(reverse("antikor_appeals:index"))
+    assert index.status_code == 200 and "Иванов Иван Иванович" in index.content.decode()
     inspect = client.get(reverse("antikor_appeals:inspect", args=[appeal.pk]))
-    assert inspect.status_code == 200 and "Иванов Иван Иванович" in inspect.content.decode()
+    page = inspect.content.decode()
+    assert inspect.status_code == 200 and "Иванов Иван Иванович" in page
+    assert "Дополнение заявителя" in page and "Служебная заметка" in page and "служебная заметка" in page
     assert client.get(reverse("antikor_appeals:add")).status_code in (302, 403)
     assert client.get(reverse("antikor_appeals:edit", args=[appeal.pk])).status_code in (302, 403)
 
+    # Без права view_personal_data персональные данные скрыты
     viewer = django_user_model.objects.create_user("viewer", "viewer@example.com", "x")
     group = Group.objects.create(name="Антикоррупция-тест")
     group.permissions.add(
@@ -674,8 +1196,38 @@ def test_appeals_are_read_only_in_admin(h, django_user_model):
     )
     viewer.groups.add(group)
     client.force_login(viewer)
-    assert client.get(reverse("antikor_appeals:inspect", args=[appeal.pk])).status_code == 200
+    for url in (reverse("antikor_appeals:index"), reverse("antikor_appeals:inspect", args=[appeal.pk])):
+        page = client.get(url).content.decode()
+        assert "скрыто" in page
+        for secret in ("Иванов", "+998 90", "Описание ситуации", "Дополнение заявителя"):
+            assert secret not in page, (url, secret)
     assert client.get(reverse("antikor_appeals:delete", args=[appeal.pk])).status_code in (302, 403)
+
+    group.permissions.add(Permission.objects.get(codename="view_personal_data"))
+    viewer = django_user_model.objects.get(pk=viewer.pk)  # сбросить кэш прав
+    client.force_login(viewer)
+    assert "Иванов Иван Иванович" in client.get(reverse("antikor_appeals:inspect", args=[appeal.pk])).content.decode()
+
+
+def test_admin_search_by_number_and_username(h, django_user_model):
+    from django.urls import reverse
+
+    first = h.submit_appeal()
+    second = h.submit_appeal(chat_id=CITIZEN_2)
+    Appeal.objects.filter(pk=second.pk).update(telegram_username="other_user")
+    client = Client()
+    client.force_login(django_user_model.objects.create_superuser("admin", "admin@example.com", "x"))
+    url = reverse("antikor_appeals:index_results")
+
+    def found(query):
+        page = client.get(url, {"q": query}).content.decode()
+        return {pk for pk in (first.pk, second.pk) if f"/inspect/{pk}/" in page}
+
+    assert found(f"№{first.pk}") == {first.pk}
+    assert found(str(second.pk)) == {second.pk}
+    assert found("@other") == {second.pk}
+    filtered = client.get(url, {"status": "closed"}).content.decode()
+    assert f"/inspect/{first.pk}/" not in filtered
 
 
 def test_bot_settings_page_is_for_superusers_only(db, django_user_model):
@@ -689,4 +1241,5 @@ def test_bot_settings_page_is_for_superusers_only(db, django_user_model):
     client.force_login(django_user_model.objects.create_superuser("root", "root@example.com", "x"))
     response = client.get(url, follow=True)
     assert response.status_code == 200
-    assert "Токен бота" in response.content.decode()
+    page = response.content.decode()
+    assert "Токен бота" in page and "ID группы для обращений" in page and "Telegram ID ответственных" in page

@@ -44,6 +44,28 @@ class TelegramBotSettingsForm(WagtailAdminModelForm):
             raise ValidationError("Укажите имя бота, например Jamgarma_antikor_bot (можно со ссылкой t.me/…).")
         return username
 
+    def clean_group_id(self):
+        group_id = self.cleaned_data.get("group_id")
+        if group_id is not None and not str(group_id).startswith("-100"):
+            raise ValidationError(
+                "ID супергруппы начинается с -100, например -1001234567890. Отправьте в группе команду /id — "
+                "бот покажет точное значение. Если ID без -100, включите в группе темы (Topics): "
+                "Telegram превратит её в супергруппу с новым ID."
+            )
+        return group_id
+
+    def clean_reviewer_ids(self):
+        raw = self.cleaned_data.get("reviewer_ids") or ""
+        ids = []
+        for item in re.split(r"[\s,;]+", raw.strip()):
+            if not item:
+                continue
+            if not item.isdigit():
+                raise ValidationError(f"«{item}» — не Telegram ID. Укажите числа через запятую, например 123456789.")
+            if item not in ids:
+                ids.append(item)
+        return ", ".join(ids)
+
     def clean_token(self):
         token = self.cleaned_data.get("token", "")
         if not token:

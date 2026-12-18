@@ -188,6 +188,13 @@ TEXTS = {
         "start_hint": "Чтобы отправить обращение, нажмите /start",
         "your_id": "Ваш Telegram ID: <code>{id}</code>",
         "command_start": "Новое обращение",
+        "taken": "🟡 Ваше обращение №{number} принято в работу. Ответ придёт в этот чат.",
+        "closed": "✅ Ваше обращение №{number} рассмотрено и закрыто. Если у вас возник новый вопрос, "
+        "вы можете подать новое обращение через команду /start",
+        "closed_followup": "Обращение №{number} закрыто, сообщения по нему больше не принимаются. "
+        "Если у вас новый вопрос, подайте новое обращение: нажмите /start.",
+        "choose_appeal": "У вас несколько открытых обращений. К какому из них относится это сообщение?",
+        "appeal_chosen": "📨 Сообщение передано в обращение №{number}.",
     },
     "uz-latn": {
         "welcome": "Assalomu alaykum! Bu Jamğarmaning korrupsiya holatlari haqida xabar beriş uçun rasmiy boti.",
@@ -227,6 +234,13 @@ TEXTS = {
         "start_hint": "Murojaat yuboriş uçun /start ni bosing",
         "your_id": "Sizning Telegram ID raqamingiz: <code>{id}</code>",
         "command_start": "Yangi murojaat",
+        "taken": "🟡 №{number} murojaatingiz ijroga qabul qilindi. Javob şu çatga yuboriladi.",
+        "closed": "✅ №{number} murojaatingiz körib çiqildi va yopildi. Agar sizda yangi savol paydo bölsa, "
+        "/start buyruği orqali yangi murojaat yuboriş mumkin",
+        "closed_followup": "№{number} murojaat yopilgan, u böyiça xabarlar endi qabul qilinmaydi. "
+        "Yangi savolingiz bölsa, yangi murojaat yuboring: /start ni bosing.",
+        "choose_appeal": "Sizda bir neçta oçiq murojaat bor. Bu xabar qaysi biriga tegişli?",
+        "appeal_chosen": "📨 Xabar №{number} murojaatga yuborildi.",
     },
     "uz-cyrl": {
         "welcome": "Ассалому алайкум! Бу Жамғарманинг коррупция ҳолатлари ҳақида хабар бериш учун расмий боти.",
@@ -266,6 +280,13 @@ TEXTS = {
         "start_hint": "Мурожаат юбориш учун /start ни босинг",
         "your_id": "Сизнинг Telegram ID рақамингиз: <code>{id}</code>",
         "command_start": "Янги мурожаат",
+        "taken": "🟡 №{number} мурожаатингиз ижрога қабул қилинди. Жавоб шу чатга юборилади.",
+        "closed": "✅ №{number} мурожаатингиз кўриб чиқилди ва ёпилди. Агар сизда янги савол пайдо бўлса, "
+        "/start буйруғи орқали янги мурожаат юбориш мумкин",
+        "closed_followup": "№{number} мурожаат ёпилган, у бўйича хабарлар энди қабул қилинмайди. "
+        "Янги саволингиз бўлса, янги мурожаат юборинг: /start ни босинг.",
+        "choose_appeal": "Сизда бир нечта очиқ мурожаат бор. Бу хабар қайси бирига тегишли?",
+        "appeal_chosen": "📨 Хабар №{number} мурожаатга юборилди.",
     },
     "en": {
         "welcome": "Hello! This is the Fund's official bot for reporting corruption.",
@@ -304,23 +325,77 @@ TEXTS = {
         "start_hint": "To send a report, tap /start",
         "your_id": "Your Telegram ID: <code>{id}</code>",
         "command_start": "New report",
+        "taken": "🟡 Your report No. {number} has been taken up. The reply will come to this chat.",
+        "closed": "✅ Your report No. {number} has been reviewed and closed. If you have a new question, "
+        "you can submit a new report with the /start command",
+        "closed_followup": "Report No. {number} is closed and no longer accepts messages. "
+        "If you have a new question, submit a new report: tap /start.",
+        "choose_appeal": "You have several open reports. Which one is this message about?",
+        "appeal_chosen": "📨 The message has been added to report No. {number}.",
     },
 }
 
-# Тексты для ответственного сотрудника (всегда на русском).
-OPERATOR = {
-    "card": "🆕 <b>Обращение №{number}</b>\n📅 {date}\n\n"
+# Тексты для группы ответственных (всегда на русском). Персональные данные — только в карточке
+# и названии темы внутри закрытой группы; в служебных уведомлениях их нет.
+STATUS_ICONS = {"new": "🆕", "in_progress": "🟡", "closed": "✅"}
+STATUS_LABELS = {"new": "Новое", "in_progress": "В работе", "closed": "Закрыто"}
+
+REVIEW = {
+    "topic_name": "{icon} Обращение №{number} | {name}",
+    "card": "{icon} <b>Обращение №{number}</b> · {status}\n📅 {date}\n\n"
     "👤 <b>Ф. И. О.:</b> {name}\n📞 <b>Телефон:</b> {phone}\n💬 <b>Telegram:</b> {telegram}\n"
     "📍 <b>Регион:</b> {region}\n🌐 <b>Язык:</b> {language}\n\n"
-    "📝 <b>Текст обращения:</b>\n{text}\n\n"
-    "↩️ <i>Чтобы ответить заявителю или задать вопрос, ответьте (Reply) на это сообщение "
-    "или на любое дополнение к нему.</i>",
-    "followup": "✉️ <b>Дополнение к обращению №{number}</b> · {name}",
-    "delivered": "✅ Отправлено заявителю (обращение №{number}).",
-    "blocked": "❌ Не доставлено: заявитель заблокировал бота или удалил чат (обращение №{number}).",
-    "failed": "❌ Не удалось отправить заявителю (обращение №{number}): {error}",
-    "how_to_reply": "ℹ️ Чтобы написать заявителю, нажмите на карточку обращения или на дополнение к нему, "
-    "выберите «Ответить» (Reply) и отправьте сообщение. Сообщения без «Ответить» заявителю не уходят.",
+    "📝 <b>Текст обращения:</b>\n{text}\n{details}\n"
+    "ℹ️ <i>Всё, что ответственный напишет в этой теме, получит заявитель (от имени бота). "
+    "Служебная заметка — начните сообщение с «!» или #comment: заявителю она не уходит. "
+    "Сообщения заявителя бот копирует сюда.</i>",
+    "card_taken": "\n🟡 <b>В работе:</b> {name}, с {date}\n",
+    "card_closed": "\n✅ <b>Закрыто:</b> {name}, {date}\n",
+    "btn_take": "🟡 Взять в работу",
+    "btn_close": "✅ Закрыть обращение",
+    "btn_close_confirm": "✅ Да, закрыть и уведомить заявителя",
+    "btn_cancel": "↩️ Отмена",
+    "btn_reopen": "🔄 Открыть снова",
+    "confirm_close": "Подтвердите закрытие: заявитель получит уведомление.",
+    "taken_answer": "Обращение взято в работу.",
+    "already_taken": "Уже в работе: {name}.",
+    "already_closed": "Обращение уже закрыто.",
+    "already_open": "Обращение уже открыто.",
+    "closed_answer": "Обращение закрыто, заявитель уведомлён.",
+    "reopened_answer": "Обращение снова открыто.",
+    "not_reviewer_button": "Нет прав: вы не указаны как ответственный по обращениям.",
+    "button_expired": "Эта кнопка уже неактуальна.",
+    "closed_note": "✅ Обращение №{number} закрыто ({name}). Заявитель уведомлён.",
+    "reopened_note": "🔄 Обращение №{number} снова открыто ({name}).",
+    "blocked": "⚠️ Не удалось доставить сообщение заявителю. Возможно, пользователь заблокировал бота. "
+    "Свяжитесь по телефону из карточки обращения",
+    "failed": "⚠️ Не удалось доставить сообщение заявителю: {error}",
+    "gave_up": "⚠️ Сообщение не доставлено заявителю: Telegram был недоступен ({error}). Отправьте сообщение ещё раз.",
+    "not_reviewer": "⛔ Сообщение не отправлено заявителю: вы не указаны как ответственный. "
+    "Ваш Telegram ID: <code>{id}</code> — его можно добавить в настройках бота на сайте "
+    "(«Настройки» → «Telegram-бот (антикоррупция)»). Служебную заметку можно оставить, начав сообщение с «!».",
+    "anonymous": "⛔ Сообщение не отправлено: вы пишете анонимно от имени группы, и бот не может проверить, "
+    "кто вы. Отключите «Анонимность» в своих правах администратора группы и отправьте сообщение ещё раз.",
+    "appeal_closed": "🔒 Обращение №{number} закрыто — сообщение заявителю не отправлено. Чтобы продолжить "
+    "переписку, нажмите «🔄 Открыть снова» в карточке обращения (закреплённое сообщение темы).",
+    "copy_failed": "⚠️ Заявитель прислал сообщение ({kind}), но скопировать его в тему не удалось: {error}.",
+    "copy_failed_text": "⚠️ Сообщение заявителя не удалось скопировать ({error}). Текст сообщения:\n\n{text}",
+    "topic_recreated": "♻️ Прежняя тема обращения №{number} удалена или недоступна — создана эта. "
+    "Предыдущая переписка сохранена в админке сайта.",
+    "service_topic": "📋 Служебные уведомления",
+    "service_new": "🆕 Обращение №{number} — {link}",
+    "service_topic_failed": "⚠️ Не удалось создать тему для обращения №{number}: {error}. "
+    "Бот повторит попытку автоматически; обращение сохранено и видно в админке сайта.",
+    "service_undelivered": "⚠️ Сообщение заявителя по обращению №{number} не передано в группу: {error}. "
+    "Оно сохранено в админке сайта.",
+    "group_id": "ℹ️ <b>Настройка группы</b>\n"
+    "ID этой группы: <code>{chat_id}</code>\n"
+    "Темы (Topics): {forum}\n"
+    "Бот — администратор: {admin}\n"
+    "Право «Управление темами»: {topics}\n"
+    "Право «Закрепление сообщений»: {pin}\n"
+    "Группа подключена к боту: {connected}\n\n"
+    "Ваш Telegram ID: <code>{user_id}</code>",
 }
 
 
