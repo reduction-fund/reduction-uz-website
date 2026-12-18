@@ -37,7 +37,6 @@ TEXT_MIN, TEXT_LIMIT = 10, 3000
 # Длинный текст пересылается копией, чтобы не превысить лимит Telegram (4096 символов).
 INLINE_TEXT_MAX = 3500
 CAPTION_MAX = 1024
-REACTION = "👍"  # заявителю: сообщение принято
 INTERNAL_PREFIXES = ("!", "#comment")
 ANONYMOUS_ADMIN_ID = 1087968824  # @GroupAnonymousBot: так Telegram показывает анонимного администратора
 
@@ -201,7 +200,7 @@ class AppealBot:
         self.group_id = group_id
         self.reviewer_ids = frozenset(reviewer_ids or ())
         # Вызовы, результата которых пользователь не ждёт (ответ на нажатие, снять кнопки,
-        # реакция), выполняются в фоне: следующий шаг приходит без задержки.
+        # отметить выбранный вариант), выполняются в фоне: следующий шаг приходит без задержки.
         self.background = background
         self.update_id = None
 
@@ -884,7 +883,7 @@ class AppealBot:
         update_id: int | None,
         reply_item: AppealMessage | None = None,
     ) -> None:
-        """Сохраняет сообщение заявителя (сначала в базу), подтверждает приём и копирует в тему."""
+        """Сохраняет сообщение заявителя (сначала в базу) и копирует в тему. Реакций и ответов «принято» нет."""
         try:
             with transaction.atomic():
                 item = AppealMessage.objects.create(
@@ -902,18 +901,7 @@ class AppealBot:
         except IntegrityError:
             logger.info("Сообщение по обращению №%s уже принято", appeal.pk)
             return
-        if self.background is None:
-            self.acknowledge(chat.chat_id, message_id, chat.language, appeal.number)
-        else:
-            self.background(self.acknowledge, chat.chat_id, message_id, chat.language, appeal.number)
         self.deliver(item)
-
-    def acknowledge(self, chat_id: int, message_id: int, language: str, number: int) -> None:
-        """Отмечает сообщение заявителя реакцией 👍, а если реакции недоступны — коротким сообщением."""
-        try:
-            self.api.set_reaction(chat_id, message_id, REACTION)
-        except (TelegramError, TelegramNetworkError):
-            self.send(chat_id, texts.t(language, "followup_saved", number=number))
 
     # ------------------------------------------------------------ группа ответственных
 

@@ -280,7 +280,7 @@ def test_full_flow_creates_appeal_and_topic(h):
     assert district_markup[-1][0]["text"] == "⬅️ Другой регион"
     district_labels = [b["text"] for row in district_markup[1:-1] for b in row]
     assert district_labels[0] == "Амударьинский" and "Элликкалинский" in district_labels
-    assert len(district_labels) == 15
+    assert len(district_labels) == 16
 
     h.pick_district(CITIZEN, "chimboy")
     assert "Чимбайский район" in h.api.named("edit")[-1][3]
@@ -438,7 +438,7 @@ def test_draft_from_before_district_step_is_still_accepted(h):
     [
         ("uz-latn", "Iştixon", "Iştixon tumani"),
         ("uz-cyrl", "Иштихон", "Иштихон тумани"),
-        ("en", "Ishtixon", "Ishtixon district"),
+        ("en", "Ishtykhan", "Ishtykhan district"),
     ],
 )
 def test_district_names_in_other_languages(lang, button, full):
@@ -446,7 +446,61 @@ def test_district_names_in_other_languages(lang, button, full):
     assert names["ishtixon"][lang] == (button, full)
     assert districts.district_name("samarkand", "samarqand_city", "uz-latn") == "Samarqand şahri"
     assert districts.district_name("fergana", "qoqon_city", "uz-latn") == "Qöqon şahri"
-    assert districts.district_name("fergana", "qoqon_city", "en") == "Qo'qon city"
+    assert districts.district_name("fergana", "qoqon_city", "en") == "Kokand city"
+    assert districts.district_name("tashkent_region", "quyichirchiq", "uz-latn") == "Quyi Çirçiq tumani"
+
+
+# Число районов по данным Национального комитета по статистике (SIAT, показатель 2.01.01.0036,
+# 2026 год) и число городов областного (республиканского) подчинения.
+OFFICIAL_COUNTS = {
+    "karakalpakstan": (16, 1),
+    "andijan": (14, 2),
+    "bukhara": (11, 2),
+    "jizzakh": (12, 1),
+    "kashkadarya": (14, 2),
+    "navoi": (8, 3),
+    "namangan": (13, 1),
+    "samarkand": (14, 2),
+    "surkhandarya": (14, 1),
+    "syrdarya": (8, 3),
+    "tashkent_region": (15, 7),
+    "fergana": (15, 4),
+    "khorezm": (11, 2),
+    "tashkent_city": (12, 0),
+}
+
+
+def test_district_counts_match_official_statistics():
+    for region, (district_count, city_count) in OFFICIAL_COUNTS.items():
+        kinds = [kind for _code, kind, _names in districts.districts(region)]
+        assert (kinds.count(districts.DISTRICT), kinds.count(districts.CITY)) == (district_count, city_count), region
+    assert sum(d for d, _c in OFFICIAL_COUNTS.values()) == 177
+    assert sum(c for _d, c in OFFICIAL_COUNTS.values()) == 31
+
+
+def test_new_districts_and_cities_are_present():
+    for region, code in [
+        ("karakalpakstan", "bozatov"),
+        ("kashkadarya", "kokdala"),
+        ("kashkadarya", "shahrisabz_city"),
+        ("namangan", "davlatobod"),
+        ("namangan", "yangi_namangan"),
+        ("khorezm", "tuproqqala"),
+        ("khorezm", "xiva_city"),
+        ("tashkent_city", "yangihayot"),
+        ("andijan", "boston"),
+        ("navoi", "gozgon_city"),
+        ("tashkent_region", "nurafshon_city"),
+    ]:
+        assert code in districts.district_codes(region), (region, code)
+    assert "boz" not in districts.district_codes("andijan")  # Бозский район переименован в Бустонский
+
+
+def test_district_names_are_unique_within_region():
+    for region in texts.REGION_CODES:
+        for lang in texts.LANGUAGE_CODES:
+            labels = [label for row in districts.district_rows(region, lang) for label, _code in row]
+            assert len(labels) == len(set(labels)), (region, lang)
 
 
 def test_districts_cover_every_region():
@@ -635,6 +689,7 @@ def test_appeal_without_group_is_saved_and_gets_topic_later(db):
 def test_applicant_followups_of_any_type_are_copied_to_topic(h, content):
     appeal = h.submit_appeal()
     text = content.pop("text", None)
+    before = len(h.api.to(CITIZEN))
     message_id = h.message(CITIZEN, text, **content)
     copy = h.api.named("copy")[-1]
     assert copy[1:4] == (GROUP, CITIZEN, message_id) and copy[6] == appeal.topic_id
@@ -643,7 +698,8 @@ def test_applicant_followups_of_any_type_are_copied_to_topic(h, content):
     assert item.delivery_status == AppealMessage.Delivery.SENT
     if "photo" in content:
         assert item.file_id == "big" and item.text == "Фото квитанции"
-    assert ("react", CITIZEN, message_id, "👍") in h.api.calls
+    assert not h.api.named("react")  # бот не ставит реакций
+    assert len(h.api.to(CITIZEN)) == before  # и не отвечает «принято»
 
 
 def test_album_parts_are_all_copied(h):

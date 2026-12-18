@@ -1,11 +1,16 @@
-"""Районы и города областного подчинения для шага «Район» в боте.
+"""Районы и города областного (республиканского) подчинения — шаг «Район или город» в боте.
 
-Источник — список, переданный заказчиком (по статье «Районы Республики Узбекистан»
-в Википедии). Каждая строка: тип ("d" — район, "c" — город), русское название
-(для района — прилагательное без слова «район»), узбекское название латиницей
-в прежнем написании (буквы Ö Ğ Ş Ç подставляются автоматически) и кириллицей.
+Состав: Национальный комитет по статистике (SIAT, показатель 2.01.01.0036 «Районы»,
+обновлён 12.06.2026: 177 районов). Сверено с порталами хокимиятов регионов (gov.uz) и
+постановлением Президента ПП-49 от 05.02.2026; расхождения в написании и принятые
+решения — в docs/ADMINISTRATIVE_DIVISIONS.md.
 
-Позже сюда же можно добавить махалли: код района не меняется.
+Включены: все районы (в том числе 12 районов Ташкента и 2 района в городе Наманган)
+и города областного или республиканского подчинения (31). Не включены: города районного
+подчинения, городские посёлки, кишлаки и махалли.
+
+Код пункта — постоянный ключ, он хранится в обращениях: при переименовании района код
+не меняют. Махалли позже добавятся третьим уровнем с ключом «код региона + код района».
 """
 
 from functools import lru_cache
@@ -15,243 +20,263 @@ from core.uzlatin import to_new_latin
 DISTRICT = "d"
 CITY = "c"
 
-DATA = {
-    "tashkent_city": [
-        ("d", "Алмазарский", "Olmazor", "Олмазор"),
-        ("d", "Бектемирский", "Bektemir", "Бектемир"),
-        ("d", "Мирабадский", "Mirobod", "Миробод"),
-        ("d", "Мирзо-Улугбекский", "Mirzo Ulugʻbek", "Мирзо Улуғбек"),
-        ("d", "Сергелийский", "Sirgʻali", "Сирғали"),
-        ("d", "Учтепинский", "Uchtepa", "Учтепа"),
-        ("d", "Чиланзарский", "Chilonzor", "Чилонзор"),
-        ("d", "Шайхантахурский", "Shayxontoxur", "Шайхонтохур"),
-        ("d", "Юнусабадский", "Yunusobod", "Юнусобод"),
-        ("d", "Яккасарайский", "Yakkasaroy", "Яккасарой"),
-        ("d", "Яшнабадский", "Yashnobod", "Яшнобод"),
-    ],
-    "tashkent_region": [
-        ("d", "Аккурганский", "Oqqoʻrgʻon", "Оққўрғон"),
-        ("d", "Ахангаранский", "Ohangaron", "Оҳангарон"),
-        ("d", "Бекабадский", "Bekobod", "Бекобод"),
-        ("d", "Бостанлыкский", "Boʻstonliq", "Бўстонлиқ"),
-        ("d", "Букинский", "Boʻka", "Бўка"),
-        ("d", "Зангиатинский", "Zangiota", "Зангиота"),
-        ("d", "Кибрайский", "Qibray", "Қибрай"),
-        ("d", "Куйичирчикский", "Quyichirchiq", "Қуйичирчиқ"),
-        ("d", "Паркентский", "Parkent", "Паркент"),
-        ("d", "Пскентский", "Piskent", "Пискент"),
-        ("d", "Ташкентский", "Toshkent", "Тошкент"),
-        ("d", "Уртачирчикский", "Oʻrtachirchiq", "Ўртачирчиқ"),
-        ("d", "Чиназский", "Chinoz", "Чиноз"),
-        ("d", "Юкоричирчикский", "Yuqorichirchiq", "Юқоричирчиқ"),
-        ("d", "Янгиюльский", "Yangiyoʻl", "Янгийўл"),
-        ("c", "Алмалык", "Olmaliq", "Олмалиқ"),
-        ("c", "Ангрен", "Angren", "Ангрен"),
-        ("c", "Бекабад", "Bekobod", "Бекобод"),
-        ("c", "Чирчик", "Chirchiq", "Чирчиқ"),
-    ],
-    "andijan": [
-        ("d", "Алтынкульский", "Oltinkoʻl", "Олтинкўл"),
-        ("d", "Андижанский", "Andijon", "Андижон"),
-        ("d", "Асакинский", "Asaka", "Асака"),
-        ("d", "Балыкчинский", "Baliqchi", "Балиқчи"),
-        ("d", "Бозский", "Boʻz", "Бўз"),
-        ("d", "Булакбашинский", "Buloqboshi", "Булоқбоши"),
-        ("d", "Джалакудукский", "Jalaquduq", "Жалақудуқ"),
-        ("d", "Избасканский", "Izboskan", "Избоскан"),
-        ("d", "Кургантепинский", "Qoʻrgʻontepa", "Қўрғонтепа"),
-        ("d", "Мархаматский", "Marhamat", "Марҳамат"),
-        ("d", "Пахтаабадский", "Paxtaobod", "Пахтаобод"),
-        ("d", "Улугнорский", "Ulugʻnor", "Улуғнор"),
-        ("d", "Ходжаабадский", "Xoʻjaobod", "Хўжаобод"),
-        ("d", "Шахриханский", "Shahrixon", "Шаҳрихон"),
-        ("c", "Андижан", "Andijon", "Андижон"),
-        ("c", "Ханабад", "Xonobod", "Хонобод"),
-    ],
-    "bukhara": [
-        ("d", "Алатский", "Olot", "Олот"),
-        ("d", "Бухарский", "Buxoro", "Бухоро"),
-        ("d", "Вабкентский", "Vobkent", "Вобкент"),
-        ("d", "Гиждуванский", "Gʻijduvon", "Ғиждувон"),
-        ("d", "Жондорский", "Jondor", "Жондор"),
-        ("d", "Каганский", "Kogon", "Когон"),
-        ("d", "Каракульский", "Qorakoʻl", "Қоракўл"),
-        ("d", "Караулбазарский", "Qorovulbozor", "Қоровулбозор"),
-        ("d", "Пешкунский", "Peshku", "Пешку"),
-        ("d", "Ромитанский", "Romitan", "Ромитан"),
-        ("d", "Шафирканский", "Shofirkon", "Шофиркон"),
-        ("c", "Бухара", "Buxoro", "Бухоро"),
-        ("c", "Каган", "Kogon", "Когон"),
-    ],
-    "jizzakh": [
-        ("d", "Арнасайский", "Arnasoy", "Арнасой"),
-        ("d", "Бахмальский", "Baxmal", "Бахмал"),
-        ("d", "Галляаральский", "Gʻallaorol", "Ғаллаорол"),
-        ("d", "Дустликский", "Doʻstlik", "Дўстлик"),
-        ("d", "Зааминский", "Zomin", "Зомин"),
-        ("d", "Зарбдарский", "Zarbdor", "Зарбдор"),
-        ("d", "Зафарабадский", "Zafarobod", "Зафаробод"),
-        ("d", "Мирзачульский", "Mirzachoʻl", "Мирзачўл"),
-        ("d", "Пахтакорский", "Paxtakor", "Пахтакор"),
-        ("d", "Фаришский", "Forish", "Фориш"),
-        ("d", "Шараф-Рашидовский", "Sharof Rashidov", "Шароф Рашидов"),
-        ("d", "Янгиабадский", "Yangiobod", "Янгиобод"),
-        ("c", "Джизак", "Jizzax", "Жиззах"),
-    ],
-    "kashkadarya": [
-        ("d", "Гузарский", "Gʻuzor", "Ғузор"),
-        ("d", "Дехканабадский", "Dehqonobod", "Деҳқонобод"),
-        ("d", "Камашинский", "Qamashi", "Қамаши"),
-        ("d", "Каршинский", "Qarshi", "Қарши"),
-        ("d", "Касанский", "Koson", "Косон"),
-        ("d", "Касбийский", "Kasbi", "Касби"),
-        ("d", "Китабский", "Kitob", "Китоб"),
-        ("d", "Миришкорский", "Mirishkor", "Миришкор"),
-        ("d", "Мубарекский", "Muborak", "Муборак"),
-        ("d", "Нишанский", "Nishon", "Нишон"),
-        ("d", "Чиракчинский", "Chiroqchi", "Чироқчи"),
-        ("d", "Шахрисабзский", "Shahrisabz", "Шахрисабз"),
-        ("d", "Яккабагский", "Yakkabogʻ", "Яккабоғ"),
-        ("c", "Карши", "Qarshi", "Қарши"),
-    ],
-    "navoi": [
-        ("d", "Канимехский", "Konimex", "Конимех"),
-        ("d", "Карманинский", "Karman", "Карман"),
-        ("d", "Кызылтепинский", "Qiziltepa", "Қизилтепа"),
-        ("d", "Навбахорский", "Navbahor", "Навбаҳор"),
-        ("d", "Нуратинский", "Nurota", "Нурота"),
-        ("d", "Тамдынский", "Tomdi", "Томди"),
-        ("d", "Учкудукский", "Uchquduq", "Учқудуқ"),
-        ("d", "Хатырчинский", "Xatirchi", "Хатирчи"),
-        ("c", "Зарафшан", "Zarafshon", "Зарафшон"),
-        ("c", "Навои", "Navoiy", "Навоий"),
-    ],
-    "namangan": [
-        ("d", "Касансайский", "Kosonsoy", "Косонсой"),
-        ("d", "Мингбулакский", "Mingbuloq", "Мингбулоқ"),
-        ("d", "Наманганский", "Namangan", "Наманган"),
-        ("d", "Нарынский", "Norin", "Норин"),
-        ("d", "Папский", "Pop", "Поп"),
-        ("d", "Туракурганский", "Toʻraqoʻrgʻon", "Тўрақўрғон"),
-        ("d", "Уйчинский", "Uychi", "Уйчи"),
-        ("d", "Учкурганский", "Uchqoʻrgʻon", "Учқўрғон"),
-        ("d", "Чартакский", "Chortoq", "Чортоқ"),
-        ("d", "Чустский", "Chust", "Чуст"),
-        ("d", "Янгикурганский", "Yangiqoʻrgʻon", "Янгиқўрғон"),
-        ("c", "Наманган", "Namangan", "Наманган"),
-    ],
-    "samarkand": [
-        ("d", "Акдарьинский", "Oqdaryo", "Оқдарё"),
-        ("d", "Булунгурский", "Bulungʻur", "Булунғур"),
-        ("d", "Джамбайский", "Jomboy", "Жомбой"),
-        ("d", "Иштыханский", "Ishtixon", "Иштихон"),
-        ("d", "Каттакурганский", "Kattaqoʻrgʻon", "Каттақўрғон"),
-        ("d", "Кошрабадский", "Qoʻshrabot", "Қўшработ"),
-        ("d", "Нарпайский", "Narpay", "Нарпай"),
-        ("d", "Нурабадский", "Nurobod", "Нуробод"),
-        ("d", "Пайарыкский", "Payariq", "Пайариқ"),
-        ("d", "Пастдаргомский", "Pastdargʻom", "Пастдарғом"),
-        ("d", "Пахтачийский", "Paxtachi", "Пахтачи"),
-        ("d", "Самаркандский", "Samarqand", "Самарқанд"),
-        ("d", "Тайлакский", "Toyloq", "Тойлоқ"),
-        ("d", "Ургутский", "Urgut", "Ургут"),
-        ("c", "Каттакурган", "Kattaqoʻrgʻon", "Каттақўрғон"),
-        ("c", "Самарканд", "Samarqand", "Самарқанд"),
-    ],
-    "surkhandarya": [
-        ("d", "Алтынсайский", "Oltinsoy", "Олтинсой"),
-        ("d", "Ангорский", "Angor", "Ангор"),
-        ("d", "Байсунский", "Boysun", "Бойсун"),
-        ("d", "Бандиханский", "Bandihon", "Бандихон"),
-        ("d", "Денауский", "Denov", "Денов"),
-        ("d", "Джаркурганский", "Jarqoʻrgʻon", "Жарқўрғон"),
-        ("d", "Кизирикский", "Qiziriq", "Қизириқ"),
-        ("d", "Кумкурганский", "Qumqoʻrgʻon", "Қумқўрғон"),
-        ("d", "Музрабадский", "Muzrabot", "Музработ"),
-        ("d", "Сариасийский", "Sariosiyo", "Сариосиё"),
-        ("d", "Термезский", "Termiz", "Термиз"),
-        ("d", "Узунский", "Uzun", "Узун"),
-        ("d", "Шерабадский", "Sherobod", "Шеробод"),
-        ("d", "Шурчинский", "Shoʻrchi", "Шўрчи"),
-        ("c", "Термез", "Termiz", "Термиз"),
-    ],
-    "syrdarya": [
-        ("d", "Акалтынский", "Oqoltin", "Оқолтин"),
-        ("d", "Баяутский", "Boyovut", "Боёвут"),
-        ("d", "Гулистанский", "Guliston", "Гулистон"),
-        ("d", "Мирзаабадский", "Mirzaobod", "Мирзаобод"),
-        ("d", "Сайхунабадский", "Sayxunobod", "Сайхунобод"),
-        ("d", "Сардобский", "Sardoba", "Сардоба"),
-        ("d", "Сырдарьинский", "Sirdaryo", "Сирдарё"),
-        ("d", "Хавастский", "Xovos", "Ховос"),
-        ("c", "Гулистан", "Guliston", "Гулистон"),
-        ("c", "Ширин", "Shirin", "Ширин"),
-        ("c", "Янгиер", "Yangiyer", "Янгиер"),
-    ],
-    "fergana": [
-        ("d", "Алтыарыкский", "Oltiariq", "Олтиариқ"),
-        ("d", "Багдадский", "Bagʻdod", "Бағдод"),
-        ("d", "Бешарыкский", "Beshariq", "Бешариқ"),
-        ("d", "Бувайдинский", "Buvayda", "Бувайда"),
-        ("d", "Дангаринский", "Dangʻara", "Данғара"),
-        ("d", "Кувинский", "Quva", "Қува"),
-        ("d", "Куштепинский", "Qoʻshtepa", "Қўштепа"),
-        ("d", "Риштанский", "Rishton", "Риштон"),
-        ("d", "Сохский", "Soʻx", "Сўх"),
-        ("d", "Ташлакский", "Toshloq", "Тошлоқ"),
-        ("d", "Узбекистанский", "Oʻzbekiston", "Ўзбекистон"),
-        ("d", "Учкуприкский", "Uchkoʻprik", "Учкўприк"),
-        ("d", "Ферганский", "Fargʻona", "Фарғона"),
-        ("d", "Фуркатский", "Furqat", "Фурқат"),
-        ("d", "Язъяванский", "Yozyovon", "Ёзёвон"),
-        ("c", "Коканд", "Qoʻqon", "Қўқон"),
-        ("c", "Кувасай", "Quvasoy", "Қувасой"),
-        ("c", "Маргилан", "Margʻilon", "Марғилон"),
-        ("c", "Фергана", "Fargʻona", "Фарғона"),
-    ],
-    "khorezm": [
-        ("d", "Багатский", "Bogʻot", "Боғот"),
-        ("d", "Гурленский", "Gurlan", "Гурлан"),
-        ("d", "Кошкупырский", "Qoʻshkoʻpir", "Қўшкўпир"),
-        ("d", "Ургенчский", "Urganch", "Урганч"),
-        ("d", "Хазараспский", "Xazorasp", "Хазорасп"),
-        ("d", "Ханкинский", "Xonqa", "Хонқа"),
-        ("d", "Хивинский", "Xiva", "Хива"),
-        ("d", "Шаватский", "Shovot", "Шовот"),
-        ("d", "Янгиарыкский", "Yangiariq", "Янгиариқ"),
-        ("d", "Янгибазарский", "Yangibozor", "Янгибозор"),
-        ("c", "Ургенч", "Urganch", "Урганч"),
-    ],
-    "karakalpakstan": [
-        ("d", "Амударьинский", "Amudaryo", "Амударё"),
-        ("d", "Берунийский", "Beruniy", "Беруний"),
-        ("d", "Канлыкульский", "Qanlikoʻl", "Қанликўл"),
-        ("d", "Караузякский", "Qoraoʻzak", "Қораўзак"),
-        ("d", "Кегейлийский", "Kegeyli", "Кегейли"),
-        ("d", "Кунградский", "Qoʻngʻirot", "Қўнғирот"),
-        ("d", "Муйнакский", "Moʻynoq", "Мўйноқ"),
-        ("d", "Нукусский", "Nukus", "Нукус"),
-        ("d", "Тахиаташский", "Taxiatosh", "Тахиатош"),
-        ("d", "Тахтакупырский", "Taxtakoʻpir", "Тахтакўпир"),
-        ("d", "Турткульский", "Toʻrtkoʻl", "Тўрткўл"),
-        ("d", "Ходжейлийский", "Xoʻjayli", "Хўжайли"),
-        ("d", "Чимбайский", "Chimboy", "Чимбой"),
-        ("d", "Шуманайский", "Shumanay", "Шуманай"),
-        ("d", "Элликкалинский", "Ellikqala", "Элликқалъа"),
-        ("c", "Нукус", "Nukus", "Нукус"),
-    ],
+# Одна строка — один пункт: код | тип (d — район, c — город) | русское название (для района —
+# прилагательное без слова «район») | узбекское латиницей в прежнем написании (буквы Ö Ğ Ş Ç
+# подставляются автоматически) | узбекское кириллицей | английское.
+_RAW = {
+    "karakalpakstan": """
+        amudaryo | d | Амударьинский | Amudaryo | Амударё | Amudarya
+        beruniy | d | Берунийский | Beruniy | Беруний | Beruniy
+        bozatov | d | Бозатауский | Boʻzatov | Бўзатов | Bozatau
+        chimboy | d | Чимбайский | Chimboy | Чимбой | Chimbay
+        ellikqala | d | Элликкалинский | Ellikqalʼa | Элликқалъа | Ellikkala
+        kegeyli | d | Кегейлийский | Kegeyli | Кегейли | Kegeyli
+        moynoq | d | Муйнакский | Moʻynoq | Мўйноқ | Muynak
+        nukus | d | Нукусский | Nukus | Нукус | Nukus
+        qonlikol | d | Канлыкульский | Qonlikoʻl | Қонликўл | Kanlykul
+        qongirot | d | Кунградский | Qoʻngʻirot | Қўнғирот | Kungrad
+        qoraozak | d | Караузякский | Qoraoʻzak | Қораўзак | Karauzak
+        shumanay | d | Шуманайский | Shumanay | Шуманай | Shumanai
+        taxiatosh | d | Тахиаташский | Taxiatosh | Тахиатош | Takhiatash
+        taxtakopir | d | Тахтакупырский | Taxtakoʻpir | Тахтакўпир | Takhtakupyr
+        tortkol | d | Турткульский | Toʻrtkoʻl | Тўрткўл | Turtkul
+        xojayli | d | Ходжейлийский | Xoʻjayli | Хўжайли | Khojeyli
+        nukus_city | c | Нукус | Nukus | Нукус | Nukus
+    """,
+    "andijan": """
+        andijon | d | Андижанский | Andijon | Андижон | Andijan
+        asaka | d | Асакинский | Asaka | Асака | Asaka
+        baliqchi | d | Балыкчинский | Baliqchi | Балиқчи | Balykchi
+        boston | d | Бустонский | Boʻston | Бўстон | Bustan
+        buloqboshi | d | Булакбашинский | Buloqboshi | Булоқбоши | Bulakbashi
+        izboskan | d | Избасканский | Izboskan | Избоскан | Izbaskan
+        jalaquduq | d | Джалакудукский | Jalaquduq | Жалақудуқ | Jalakuduk
+        marhamat | d | Мархаматский | Marhamat | Марҳамат | Markhamat
+        oltinkol | d | Алтынкульский | Oltinkoʻl | Олтинкўл | Altynkul
+        paxtaobod | d | Пахтаабадский | Paxtaobod | Пахтаобод | Pakhtaabad
+        qorgontepa | d | Кургантепинский | Qoʻrgʻontepa | Қўрғонтепа | Kurgantepa
+        shahrixon | d | Шахриханский | Shahrixon | Шаҳрихон | Shakhrikhan
+        ulugnor | d | Улугнорский | Ulugʻnor | Улуғнор | Ulugnor
+        xojaobod | d | Ходжаабадский | Xoʻjaobod | Хўжаобод | Khojaabad
+        andijon_city | c | Андижан | Andijon | Андижон | Andijan
+        xonobod_city | c | Ханабад | Xonobod | Хонобод | Khanabad
+    """,
+    "bukhara": """
+        buxoro | d | Бухарский | Buxoro | Бухоро | Bukhara
+        gijduvon | d | Гиждуванский | Gʻijduvon | Ғиждувон | Gijduvan
+        jondor | d | Жондорский | Jondor | Жондор | Jondor
+        kogon | d | Каганский | Kogon | Когон | Kagan
+        olot | d | Алатский | Olot | Олот | Alat
+        peshku | d | Пешкунский | Peshku | Пешку | Peshkun
+        qorakol | d | Каракульский | Qorakoʻl | Қоракўл | Karakul
+        qorovulbozor | d | Караулбазарский | Qorovulbozor | Қоровулбозор | Qorovulbozor
+        romitan | d | Ромитанский | Romitan | Ромитан | Romitan
+        shofirkon | d | Шафирканский | Shofirkon | Шофиркон | Shafirkan
+        vobkent | d | Вабкентский | Vobkent | Вобкент | Vobkent
+        buxoro_city | c | Бухара | Buxoro | Бухоро | Bukhara
+        kogon_city | c | Каган | Kogon | Когон | Kagan
+    """,
+    "jizzakh": """
+        arnasoy | d | Арнасайский | Arnasoy | Арнасой | Arnasay
+        baxmal | d | Бахмальский | Baxmal | Бахмал | Bakhmal
+        dostlik | d | Дустликский | Doʻstlik | Дўстлик | Dustlik
+        forish | d | Фаришский | Forish | Фориш | Farish
+        gallaorol | d | Галляаральский | Gʻallaorol | Ғаллаорол | Gallaaral
+        mirzachol | d | Мирзачульский | Mirzachoʻl | Мирзачўл | Mirzachul
+        paxtakor | d | Пахтакорский | Paxtakor | Пахтакор | Pakhtakor
+        sharof_rashidov | d | Шароф-Рашидовский | Sharof Rashidov | Шароф Рашидов | Sharof Rashidov
+        yangiobod | d | Янгиободский | Yangiobod | Янгиобод | Yangiabad
+        zafarobod | d | Зафарабадский | Zafarobod | Зафаробод | Zafarabad
+        zarbdor | d | Зарбдарский | Zarbdor | Зарбдор | Zarbdar
+        zomin | d | Зааминский | Zomin | Зомин | Zomin
+        jizzax_city | c | Джизак | Jizzax | Жиззах | Jizzakh
+    """,
+    "kashkadarya": """
+        chiroqchi | d | Чиракчинский | Chiroqchi | Чироқчи | Chirakchi
+        dehqonobod | d | Дехканабадский | Dehqonobod | Деҳқонобод | Dehkanabad
+        guzor | d | Гузарский | Gʻuzor | Ғузор | Guzar
+        kasbi | d | Касбинский | Kasbi | Касби | Kasbi
+        kitob | d | Китабский | Kitob | Китоб | Kitab
+        kokdala | d | Кукдалинский | Koʻkdala | Кўкдала | Kukdala
+        koson | d | Касанский | Koson | Косон | Kasan
+        mirishkor | d | Миришкорский | Mirishkor | Миришкор | Mirishkor
+        muborak | d | Мубарекский | Muborak | Муборак | Mubarek
+        nishon | d | Нишанский | Nishon | Нишон | Nishon
+        qamashi | d | Камашинский | Qamashi | Қамаши | Kamashi
+        qarshi | d | Каршинский | Qarshi | Қарши | Karshi
+        shahrisabz | d | Шахрисабзский | Shahrisabz | Шаҳрисабз | Shakhrisabz
+        yakkabog | d | Яккабагский | Yakkabogʻ | Яккабоғ | Yakkabag
+        qarshi_city | c | Карши | Qarshi | Қарши | Karshi
+        shahrisabz_city | c | Шахрисабз | Shahrisabz | Шаҳрисабз | Shakhrisabz
+    """,
+    "navoi": """
+        karmana | d | Карманинский | Karmana | Кармана | Karmana
+        konimex | d | Канимехский | Konimex | Конимех | Kanimekh
+        navbahor | d | Навбахорский | Navbahor | Навбаҳор | Navbahor
+        nurota | d | Нуратинский | Nurota | Нурота | Nurota
+        qiziltepa | d | Кызылтепинский | Qiziltepa | Қизилтепа | Kyzyltepa
+        tomdi | d | Тамдынский | Tomdi | Томди | Tomdy
+        uchquduq | d | Учкудукский | Uchquduq | Учқудуқ | Uchkuduk
+        xatirchi | d | Хатырчинский | Xatirchi | Хатирчи | Khatyrchi
+        gozgon_city | c | Газган | Gʻozgʻon | Ғозғон | Gazgan
+        navoiy_city | c | Навои | Navoiy | Навоий | Navoi
+        zarafshon_city | c | Зарафшан | Zarafshon | Зарафшон | Zarafshan
+    """,
+    "namangan": """
+        chortoq | d | Чартакский | Chortoq | Чортоқ | Chartak
+        chust | d | Чустский | Chust | Чуст | Chust
+        davlatobod | d | Давлатабадский | Davlatobod | Давлатобод | Davlatabad
+        kosonsoy | d | Касансайский | Kosonsoy | Косонсой | Kasansay
+        mingbuloq | d | Мингбулакский | Mingbuloq | Мингбулоқ | Mingbulak
+        namangan | d | Наманганский | Namangan | Наманган | Namangan
+        norin | d | Нарынский | Norin | Норин | Naryn
+        pop | d | Папский | Pop | Поп | Pop
+        toraqorgon | d | Туракурганский | Toʻraqoʻrgʻon | Тўрақўрғон | Turakurgan
+        uchqorgon | d | Учкурганский | Uchqoʻrgʻon | Учқўрғон | Uchkurgan
+        uychi | d | Уйчинский | Uychi | Уйчи | Uychi
+        yangi_namangan | d | Янги Наманганский | Yangi Namangan | Янги Наманган | Yangi Namangan
+        yangiqorgon | d | Янгикурганский | Yangiqoʻrgʻon | Янгиқўрғон | Yangikurgan
+        namangan_city | c | Наманган | Namangan | Наманган | Namangan
+    """,
+    "samarkand": """
+        bulungur | d | Булунгурский | Bulungʻur | Булунғур | Bulungur
+        ishtixon | d | Иштыханский | Ishtixon | Иштихон | Ishtykhan
+        jomboy | d | Джамбайский | Jomboy | Жомбой | Jomboy
+        kattaqorgon | d | Каттакурганский | Kattaqoʻrgʻon | Каттақўрғон | Kattakurgan
+        narpay | d | Нарпайский | Narpay | Нарпай | Narpai
+        nurobod | d | Нурабадский | Nurobod | Нуробод | Nurabad
+        oqdaryo | d | Акдарьинский | Oqdaryo | Оқдарё | Akdarya
+        pastdargom | d | Пастдаргомский | Pastdargʻom | Пастдарғом | Pastdargom
+        paxtachi | d | Пахтачийский | Paxtachi | Пахтачи | Pakhtachi
+        payariq | d | Пайарыкский | Payariq | Пайариқ | Payaryk
+        qoshrabot | d | Кошрабадский | Qoʻshrabot | Қўшработ | Koshrabad
+        samarqand | d | Самаркандский | Samarqand | Самарқанд | Samarkand
+        toyloq | d | Тайлякский | Toyloq | Тойлоқ | Tailak
+        urgut | d | Ургутский | Urgut | Ургут | Urgut
+        kattaqorgon_city | c | Каттакурган | Kattaqoʻrgʻon | Каттақўрғон | Kattakurgan
+        samarqand_city | c | Самарканд | Samarqand | Самарқанд | Samarkand
+    """,
+    "surkhandarya": """
+        angor | d | Ангорский | Angor | Ангор | Angor
+        bandixon | d | Бандихонский | Bandixon | Бандихон | Bandykhan
+        boysun | d | Байсунский | Boysun | Бойсун | Baysun
+        denov | d | Денауский | Denov | Денов | Denau
+        jarqorgon | d | Джаркурганский | Jarqoʻrgʻon | Жарқўрғон | Jarkurgan
+        muzrabot | d | Музрабадский | Muzrabot | Музработ | Muzrabad
+        oltinsoy | d | Алтынсайский | Oltinsoy | Олтинсой | Altynsay
+        qiziriq | d | Кизирикский | Qiziriq | Қизириқ | Kizirik
+        qumqorgon | d | Кумкурганский | Qumqoʻrgʻon | Қумқўрғон | Kumkurgan
+        sariosiyo | d | Сариасийский | Sariosiyo | Сариосиё | Sariosia
+        sherobod | d | Шерабадский | Sherobod | Шеробод | Sherabad
+        shorchi | d | Шурчинский | Shoʻrchi | Шўрчи | Shurchi
+        termiz | d | Термезский | Termiz | Термиз | Termiz
+        uzun | d | Узунский | Uzun | Узун | Uzun
+        termiz_city | c | Термез | Termiz | Термиз | Termiz
+    """,
+    "syrdarya": """
+        boyovut | d | Баяутский | Boyovut | Боёвут | Bayaut
+        guliston | d | Гулистанский | Guliston | Гулистон | Gulistan
+        mirzaobod | d | Мирзаабадский | Mirzaobod | Мирзаобод | Mirzaabad
+        oqoltin | d | Акалтынский | Oqoltin | Оқолтин | Akaltyn
+        sardoba | d | Сардобский | Sardoba | Сардоба | Sardoba
+        sayxunobod | d | Сайхунабадский | Sayxunobod | Сайхунобод | Saykhunabad
+        sirdaryo | d | Сырдарьинский | Sirdaryo | Сирдарё | Syrdarya
+        xovos | d | Хавасский | Xovos | Ховос | Khovos
+        guliston_city | c | Гулистан | Guliston | Гулистон | Gulistan
+        shirin_city | c | Ширин | Shirin | Ширин | Shirin
+        yangiyer_city | c | Янгиер | Yangiyer | Янгиер | Yangier
+    """,
+    "tashkent_region": """
+        bekobod | d | Бекабадский | Bekobod | Бекобод | Bekabad
+        boka | d | Букинский | Boʻka | Бўка | Buka
+        bostonliq | d | Бостанлыкский | Boʻstonliq | Бўстонлиқ | Bostanlyk
+        chinoz | d | Чиназский | Chinoz | Чиноз | Chinaz
+        ohangaron | d | Ахангаранский | Ohangaron | Оҳангарон | Akhangaran
+        oqqorgon | d | Аккурганский | Oqqoʻrgʻon | Оққўрғон | Akkurgan
+        ortachirchiq | d | Уртачирчикский | Oʻrta Chirchiq | Ўрта Чирчиқ | Urtachirchik
+        parkent | d | Паркентский | Parkent | Паркент | Parkent
+        piskent | d | Пскентский | Piskent | Пискент | Piskent
+        qibray | d | Кибрайский | Qibray | Қибрай | Kibray
+        quyichirchiq | d | Куйичирчикский | Quyi Chirchiq | Қуйи Чирчиқ | Kuyichirchik
+        toshkent | d | Ташкентский | Toshkent | Тошкент | Tashkent
+        yangiyol | d | Янгиюльский | Yangiyoʻl | Янгийўл | Yangiyul
+        yuqorichirchiq | d | Юкоричирчикский | Yuqori Chirchiq | Юқори Чирчиқ | Yukorichirchik
+        zangiota | d | Зангиатинский | Zangiota | Зангиота | Zangiata
+        angren_city | c | Ангрен | Angren | Ангрен | Angren
+        bekobod_city | c | Бекабад | Bekobod | Бекобод | Bekabad
+        chirchiq_city | c | Чирчик | Chirchiq | Чирчиқ | Chirchik
+        nurafshon_city | c | Нурафшон | Nurafshon | Нурафшон | Nurafshan
+        ohangaron_city | c | Ахангаран | Ohangaron | Оҳангарон | Akhangaran
+        olmaliq_city | c | Алмалык | Olmaliq | Олмалиқ | Almalyk
+        yangiyol_city | c | Янгиюль | Yangiyoʻl | Янгийўл | Yangiyul
+    """,
+    "fergana": """
+        bagdod | d | Багдадский | Bagʻdod | Бағдод | Baghdad
+        beshariq | d | Бешарыкский | Beshariq | Бешариқ | Besharik
+        buvayda | d | Бувайдинский | Buvayda | Бувайда | Buvayda
+        dangara | d | Дангаринский | Dangʻara | Данғара | Dangara
+        fargona | d | Ферганский | Fargʻona | Фарғона | Fergana
+        furqat | d | Фуркатский | Furqat | Фурқат | Furkat
+        oltiariq | d | Алтыарыкский | Oltiariq | Олтиариқ | Altyaryk
+        ozbekiston | d | Узбекистанский | Oʻzbekiston | Ўзбекистон | Uzbekistan
+        qoshtepa | d | Куштепинский | Qoʻshtepa | Қўштепа | Kushtepa
+        quva | d | Кувинский | Quva | Қува | Kuva
+        rishton | d | Риштанский | Rishton | Риштон | Rishtan
+        sox | d | Сохский | Soʻx | Сўх | Sokh
+        toshloq | d | Ташлакский | Toshloq | Тошлоқ | Tashlak
+        uchkoprik | d | Учкуприкский | Uchkoʻprik | Учкўприк | Uchkuprik
+        yozyovon | d | Язъяванский | Yozyovon | Ёзёвон | Yazyavan
+        fargona_city | c | Фергана | Fargʻona | Фарғона | Fergana
+        margilon_city | c | Маргилан | Margʻilon | Марғилон | Margilan
+        qoqon_city | c | Коканд | Qoʻqon | Қўқон | Kokand
+        quvasoy_city | c | Кувасай | Quvasoy | Қувасой | Kuvasay
+    """,
+    "khorezm": """
+        bogot | d | Багатский | Bogʻot | Боғот | Bagat
+        gurlan | d | Гурленский | Gurlan | Гурлан | Gurlan
+        qoshkopir | d | Кошкупырский | Qoʻshkoʻpir | Қўшкўпир | Kushkupyr
+        shovot | d | Шаватский | Shovot | Шовот | Shavat
+        tuproqqala | d | Тупроккалинский | Tuproqqalʼa | Тупроққалъа | Tuprakkala
+        urganch | d | Ургенчский | Urganch | Урганч | Urgench
+        xazorasp | d | Хазараспский | Xazorasp | Хазорасп | Khazarasp
+        xiva | d | Хивинский | Xiva | Хива | Khiva
+        xonqa | d | Ханкинский | Xonqa | Хонқа | Khanka
+        yangiariq | d | Янгиарыкский | Yangiariq | Янгиариқ | Yangiaryk
+        yangibozor | d | Янгибазарский | Yangibozor | Янгибозор | Yangibazar
+        urganch_city | c | Ургенч | Urganch | Урганч | Urgench
+        xiva_city | c | Хива | Xiva | Хива | Khiva
+    """,
+    "tashkent_city": """
+        bektemir | d | Бектемирский | Bektemir | Бектемир | Bektemir
+        chilonzor | d | Чиланзарский | Chilonzor | Чилонзор | Chilanzar
+        mirobod | d | Мирабадский | Mirobod | Миробод | Mirabad
+        mirzo_ulugbek | d | Мирзо Улугбекский | Mirzo Ulugʻbek | Мирзо Улуғбек | Mirzo Ulugbek
+        olmazor | d | Алмазарский | Olmazor | Олмазор | Almazar
+        sergeli | d | Сергелийский | Sergeli | Сергели | Sergeli
+        shayxontohur | d | Шайхантахурский | Shayxontohur | Шайхонтоҳур | Shaykhantakhur
+        uchtepa | d | Учтепинский | Uchtepa | Учтепа | Uchtepa
+        yakkasaroy | d | Яккасарайский | Yakkasaroy | Яккасарой | Yakkasaray
+        yangihayot | d | Янгихаётский | Yangihayot | Янгиҳаёт | Yangikhayot
+        yashnobod | d | Яшнабадский | Yashnobod | Яшнобод | Yashnabad
+        yunusobod | d | Юнусабадский | Yunusobod | Юнусобод | Yunusabad
+    """,
 }
 
 
-def _code(kind: str, latin: str) -> str:
-    slug = "".join(ch for ch in latin.lower().replace(" ", "_") if ch.isascii() and (ch.isalnum() or ch == "_"))
-    return f"{slug}_city" if kind == CITY else slug
+def _parse(raw: str) -> list[tuple[str, str, str, str, str, str]]:
+    rows = []
+    for line in raw.strip().splitlines():
+        code, kind, ru, latin, cyrillic, english = (part.strip() for part in line.split("|"))
+        rows.append((code, kind, ru, latin, cyrillic, english))
+    return rows
 
 
-def _names(kind: str, ru: str, latin: str, cyrillic: str) -> dict[str, tuple[str, str]]:
+DATA = {region: _parse(raw) for region, raw in _RAW.items()}
+
+
+def _names(kind: str, ru: str, latin: str, cyrillic: str, english: str) -> dict[str, tuple[str, str]]:
     """{язык: (надпись на кнопке, полное название)}."""
     new_latin = to_new_latin(latin)
-    english = latin.replace("\u02bb", "'")
     if kind == CITY:
         return {
             "ru": (f"г. {ru}", f"город {ru}"),
@@ -270,7 +295,7 @@ def _names(kind: str, ru: str, latin: str, cyrillic: str) -> dict[str, tuple[str
 @lru_cache(maxsize=1)
 def _index() -> dict[str, list[tuple[str, str, dict]]]:
     return {
-        region: [(_code(kind, latin), kind, _names(kind, ru, latin, cyrillic)) for kind, ru, latin, cyrillic in rows]
+        region: [(code, kind, _names(kind, ru, latin, cyrillic, en)) for code, kind, ru, latin, cyrillic, en in rows]
         for region, rows in DATA.items()
     }
 

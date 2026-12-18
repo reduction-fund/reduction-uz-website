@@ -186,7 +186,6 @@ TEXTS = {
         "Если хотите что-то добавить (уточнения, фото, документы), просто отправьте сюда — "
         "мы передадим это вместе с обращением.",
         "new_appeal": "📝 Новое обращение",
-        "followup_saved": "✅ Передано вместе с обращением №{number}.",
         "reply_header": "💬 Ответ по обращению №{number}:",
         "button_expired": "Эта кнопка уже неактуальна.",
         "use_buttons": "Пожалуйста, выберите вариант с помощью кнопок выше.",
@@ -234,7 +233,6 @@ TEXTS = {
         "Qöşimça maʼlumot (aniqlik, rasm, hujjat) bermoqçi bölsangiz, şu yerga yuboring — "
         "biz uni murojaatingizga qöşib beramiz.",
         "new_appeal": "📝 Yangi murojaat",
-        "followup_saved": "✅ №{number} murojaatga qöşildi.",
         "reply_header": "💬 №{number} murojaat böyiça javob:",
         "button_expired": "Bu tugma endi amal qilmaydi.",
         "use_buttons": "Iltimos, yuqoridagi tugmalar yordamida tanlang.",
@@ -282,7 +280,6 @@ TEXTS = {
         "Қўшимча маълумот (аниқлик, расм, ҳужжат) бермоқчи бўлсангиз, шу ерга юборинг — "
         "биз уни мурожаатингизга қўшиб берамиз.",
         "new_appeal": "📝 Янги мурожаат",
-        "followup_saved": "✅ №{number} мурожаатга қўшилди.",
         "reply_header": "💬 №{number} мурожаат бўйича жавоб:",
         "button_expired": "Бу тугма энди амал қилмайди.",
         "use_buttons": "Илтимос, юқоридаги тугмалар ёрдамида танланг.",
@@ -329,7 +326,6 @@ TEXTS = {
         "If you want to add anything (details, photos, documents), just send it here — "
         "we will attach it to your report.",
         "new_appeal": "📝 New report",
-        "followup_saved": "✅ Added to report No. {number}.",
         "reply_header": "💬 Reply to report No. {number}:",
         "button_expired": "This button is no longer active.",
         "use_buttons": "Please choose an option using the buttons above.",
