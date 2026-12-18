@@ -6,6 +6,10 @@
 
 ### Безопасность
 
+- Развёртывание: задание работает в окружении GitHub `production` (секреты `DEPLOY_*` —
+  только для ветки `main`); SSH-ключ GitHub Actions ограничивается на сервере принудительной
+  командой `deploy/server/reduction-deploy-ssh`, которая допускает только
+  `sudo -n /usr/local/sbin/reduction-deploy <SHA>`.
 - Развёртывание production: GitHub Actions передаёт серверу SHA коммита, прошедшего CI;
   `deploy/server/reduction-deploy` разворачивает строго его — только если он вершина `main`
   и его CI успешен, до резервной копии и любых изменений; ошибка до запуска новой версии

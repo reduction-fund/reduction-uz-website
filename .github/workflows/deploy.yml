@@ -13,8 +13,11 @@
 # (deploy/server/reduction-deploy; установка — docs/DEPLOYMENT.md). Правило sudoers
 # разрешает только этот вызов с одним аргументом из 40 символов 0-9a-f.
 #
-# Секреты репозитория (Settings → Secrets and variables → Actions):
-#   DEPLOY_SSH_KEY      — приватный SSH-ключ для входа на VPS;
+# Секреты — в окружении production (Settings → Environments → production → Environment secrets),
+# а не на уровне репозитория: у окружения правило «только ветка main», поэтому workflow из
+# любой другой ветки эти секреты не получит (см. docs/DEPLOYMENT.md):
+#   DEPLOY_SSH_KEY      — приватный SSH-ключ для входа на VPS; на сервере он ограничен
+#                         принудительной командой deploy/server/reduction-deploy-ssh;
 #   DEPLOY_KNOWN_HOSTS  — публичный ключ VPS в формате known_hosts (ssh-keyscan, сверенный с сервером);
 #   DEPLOY_HOST         — адрес VPS;
 #   DEPLOY_USER         — пользователь VPS.
@@ -97,6 +100,8 @@ jobs:
     name: Развёртывание на VPS
     needs: gate
     if: needs.gate.outputs.deploy == 'true'
+    # Секреты DEPLOY_* хранятся в этом окружении; его правило допускает только ветку main.
+    environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Одновременно идёт не больше одного развёртывания; начатое не отменяется,

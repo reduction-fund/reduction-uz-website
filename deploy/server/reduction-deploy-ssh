@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Принудительная команда для SSH-ключа GitHub Actions: этим ключом на сервере можно выполнить
+# только развёртывание проверенного коммита — без оболочки, без пересылки портов и без других команд.
+#
+# Устанавливается копией (владелец root, права 0755) в /usr/local/sbin/reduction-deploy-ssh,
+# а ключ GitHub Actions в ~deploy/.ssh/authorized_keys записывается одной строкой так:
+#   restrict,command="/usr/local/sbin/reduction-deploy-ssh" ssh-ed25519 AAAA… github-actions-reduction-deploy
+# (см. docs/DEPLOYMENT.md, раздел «Автоматическое развёртывание»). Остальные ключи пользователя
+# этим не затрагиваются: ограничение действует только на строку с этим ключом.
+#
+# Команду, которую передал клиент (её sshd кладёт в SSH_ORIGINAL_COMMAND), сценарий не исполняет
+# через оболочку: он лишь проверяет, что она ровно такая, какую отправляет
+# .github/workflows/deploy.yml, и сам запускает sudo с проверенным SHA.
+#
+# Коды завершения: код reduction-deploy (0, 64, 65, 66, 75, 1) или 77 — команда не разрешена.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+
+requested="${SSH_ORIGINAL_COMMAND-}"
+if [[ "$requested" =~ ^sudo\ -n\ /usr/local/sbin/reduction-deploy\ ([0-9a-f]{40})$ ]]; then
+    exec sudo -n /usr/local/sbin/reduction-deploy "${BASH_REMATCH[1]}"
+fi
+
+# Запрещённая команда: в журнал — только её длина (сама строка от клиента не записывается).
+client="${SSH_CLIENT-}"
+logger -t reduction-deploy-ssh -p auth.warning \
+    "отклонена команда по ключу GitHub Actions (длина ${#requested}, клиент ${client%% *})" 2>/dev/null || true
+echo "reduction-deploy-ssh: этим ключом разрешено только развёртывание (sudo -n /usr/local/sbin/reduction-deploy <SHA>)" >&2
+exit 77

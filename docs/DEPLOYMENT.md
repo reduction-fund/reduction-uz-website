@@ -295,6 +295,41 @@ sudo -u deploy sudo -n /usr/local/sbin/reduction-deploy 000000000000000000000000
 в `/opt/reduction-uz`: иначе SSH-ключ из GitHub даёт больше, чем развёртывание проверенного
 коммита.
 
+**Ограничение SSH-ключа GitHub на сервере.** Ключ из секрета `DEPLOY_SSH_KEY` должен позволять
+только развёртывание — без оболочки, пересылки портов и других команд. Для этого в
+`authorized_keys` пользователя развёртывания ему задаётся принудительная команда
+`deploy/server/reduction-deploy-ssh`: она пропускает лишь строку
+`sudo -n /usr/local/sbin/reduction-deploy <40 символов 0-9a-f>` (ровно такую отправляет workflow),
+остальное отклоняет с кодом 77 и записью в журнал (`journalctl -t reduction-deploy-ssh`).
+Другие ключи этого пользователя ограничение не затрагивает. В сессии root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy-ssh -o /root/reduction-deploy-ssh.new
+echo "<sha256>  /root/reduction-deploy-ssh.new" | sha256sum -c -
+install -o root -g root -m 0755 /root/reduction-deploy-ssh.new /usr/local/sbin/reduction-deploy-ssh
+```
+
+Затем в `~deploy/.ssh/authorized_keys` в начало строки с ключом GitHub Actions (его открытая
+часть: `ssh-keygen -y -f <файл ключа>` там, где ключ создавался) допишите параметры:
+
+```
+restrict,command="/usr/local/sbin/reduction-deploy-ssh" ssh-ed25519 AAAA… github-actions-reduction-deploy
+```
+
+**Секреты — в окружении `production`.** Задание развёртывания работает в окружении
+`production` (`environment: production` в `deploy.yml`). Секреты `DEPLOY_*` храните в нём,
+а не на уровне репозитория: тогда workflow из любой другой ветки их не получит, даже если
+её запушит участник с правом записи. Settings → Environments → `production`:
+Deployment branches and tags → Selected branches and tags → `main`; Environment secrets —
+`DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`. После этого удалите
+одноимённые секреты в Settings → Secrets and variables → Actions → Repository secrets.
+Обязательных согласующих (Required reviewers) не задавайте, иначе развёртывание будет
+ждать ручного подтверждения.
+
+**Ветка `main`.** Settings → Rules → Rulesets → New branch ruleset: цель — ветка по умолчанию,
+Enforcement — Active, правила Restrict deletions и Block force pushes. Без них
+пользователь с правом записи может перезаписать или удалить историю `main`.
+
 ### Обновление вручную на сервере
 
 Предпочтительно — тем же сценарием, с SHA текущего `main` (его CI должен быть успешным):
