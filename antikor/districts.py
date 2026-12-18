@@ -1,9 +1,9 @@
 """Районы и города областного (республиканского) подчинения — шаг «Район или город» в боте.
 
 Состав: Национальный комитет по статистике (SIAT, показатель 2.01.01.0036 «Районы»,
-обновлён 12.06.2026: 177 районов). Сверено с порталами хокимиятов регионов (gov.uz) и
-постановлением Президента ПП-49 от 05.02.2026; расхождения в написании и принятые
-решения — в docs/ADMINISTRATIVE_DIVISIONS.md.
+обновлён 12.06.2026: 177 районов). Узбекские названия — по действующим актам Президента
+(ПП-49 и ПП-48 от 05.02.2026 и др.), русские и английские — по SIAT; сверено с порталами
+хокимиятов (gov.uz). Источники и спорные написания — в docs/ADMINISTRATIVE_DIVISIONS.md.
 
 Включены: все районы (в том числе 12 районов Ташкента и 2 района в городе Наманган)
 и города областного или республиканского подчинения (31). Не включены: города районного
@@ -30,7 +30,7 @@ _RAW = {
         beruniy | d | Берунийский | Beruniy | Беруний | Beruniy
         bozatov | d | Бозатауский | Boʻzatov | Бўзатов | Bozatau
         chimboy | d | Чимбайский | Chimboy | Чимбой | Chimbay
-        ellikkala | d | Элликкалинский | Ellikkala | Элликкала | Ellikkala
+        ellikqala | d | Элликкалинский | Ellikqalʼa | Элликқалъа | Ellikkala
         kegeyli | d | Кегейлийский | Kegeyli | Кегейли | Kegeyli
         moynoq | d | Муйнакский | Moʻynoq | Мўйноқ | Muynak
         nukus | d | Нукусский | Nukus | Нукус | Nukus
@@ -52,7 +52,7 @@ _RAW = {
         buloqboshi | d | Булакбашинский | Buloqboshi | Булоқбоши | Bulakbashi
         izboskan | d | Избасканский | Izboskan | Избоскан | Izbaskan
         jalaquduq | d | Жалакудукский | Jalaquduq | Жалақудуқ | Jalaquduk
-        marxamat | d | Мархаматский | Marxamat | Мархамат | Markhamat
+        marhamat | d | Мархаматский | Marhamat | Марҳамат | Markhamat
         oltinkol | d | Алтынкульский | Oltinkoʻl | Олтинкўл | Altynkul
         paxtaobod | d | Пахтаабадский | Paxtaobod | Пахтаобод | Pakhtaabad
         qorgontepa | d | Кургантепинский | Qoʻrgʻontepa | Қўрғонтепа | Kurgantepa
@@ -152,7 +152,7 @@ _RAW = {
         payariq | d | Пайарыкский | Payariq | Паяриқ | Payaryk
         qoshrabot | d | Кошрабадский | Qoʻshrabot | Қўшработ | Koshrabad
         samarqand | d | Самаркандский | Samarqand | Самарқанд | Samarkand
-        tayloq | d | Тайлякский | Tayloq | Тайлоқ | Tailak
+        toyloq | d | Тайлякский | Toyloq | Тойлоқ | Tailak
         urgut | d | Ургутский | Urgut | Ургут | Urgut
         kattaqorgon_city | c | Каттакурган | Kattaqoʻrgʻon | Каттақўрғон | Kattaqo'rg'on
         samarqand_city | c | Самарканд | Samarqand | Самарқанд | Samarkand
@@ -194,14 +194,14 @@ _RAW = {
         chinoz | d | Чиназский | Chinoz | Чиноз | Chinaz
         ohangaron | d | Ахангаранский | Ohangaron | Оҳангарон | Akhangaran
         oqqorgon | d | Аккурганский | Oqqoʻrgʻon | Оққўрғон | Akkurgan
-        ortachirchiq | d | Уртачирчикский | Oʻrtachirchiq | Ўртачирчиқ | Urtachirchik
+        ortachirchiq | d | Уртачирчикский | Oʻrta Chirchiq | Ўрта Чирчиқ | Urtachirchik
         parkent | d | Паркентский | Parkent | Паркент | Parkent
         piskent | d | Пскентский | Piskent | Пискент | Piskent
         qibray | d | Кибрайский | Qibray | Қибрай | Kibray
         quyichirchiq | d | Куйичирчикский | Quyi Chirchiq | Қуйи Чирчиқ | Kuyichirchik
         toshkent | d | Ташкентский | Toshkent | Тошкент | Tashkent
         yangiyol | d | Янгиюльский | Yangiyoʻl | Янгийўл | Yangiyul
-        yuqorichirchiq | d | Юкоричирчикский | Yuqorichirchiq | Юқоричирчиқ | Yukorichirchik
+        yuqorichirchiq | d | Юкоричирчикский | Yuqori Chirchiq | Юқори Чирчиқ | Yukorichirchik
         zangiota | d | Зангиатинский | Zangiota | Зангиота | Zangiata
         angren_city | c | Ангрен | Angren | Ангрен | Angren
         bekobod_city | c | Бекабад | Bekobod | Бекобод | Bekabad
@@ -239,7 +239,7 @@ _RAW = {
         shovot | d | Шаватский | Shovot | Шовот | Shavat
         tuproqqala | d | Тупроккалинский | Tuproqqalʼa | Тупроққалъа | Tuprakkala
         urganch | d | Ургенчский | Urganch | Урганч | Urgench
-        xazorasp | d | Хазараспский | Xazorasp | Хазорасп | Khazarasp
+        hazorasp | d | Хазараспский | Hazorasp | Ҳазорасп | Khazarasp
         xiva | d | Хивинский | Xiva | Хива | Khiva
         xonqa | d | Ханкинский | Xonqa | Хонқа | Khanka
         yangiariq | d | Янгиарыкский | Yangiariq | Янгиариқ | Yangiaryk

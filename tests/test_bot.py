@@ -601,6 +601,26 @@ def test_district_names_in_other_languages(lang, button, full):
     assert districts.district_name("tashkent_region", "quyichirchiq", "uz-latn") == "Quyi Çirçiq tumani"
 
 
+# Узбекские названия по действующим актам Президента (ПП-48 и ПП-49 от 05.02.2026 и др.)
+# там, где SIAT пишет иначе; см. docs/ADMINISTRATIVE_DIVISIONS.md, разделы 5.1–5.2.
+@pytest.mark.parametrize(
+    ("region", "code", "latin", "cyrillic", "ru"),
+    [
+        ("tashkent_region", "quyichirchiq", "Quyi Çirçiq", "Қуйи Чирчиқ", "Куйичирчикский"),
+        ("tashkent_region", "ortachirchiq", "Örta Çirçiq", "Ўрта Чирчиқ", "Уртачирчикский"),
+        ("tashkent_region", "yuqorichirchiq", "Yuqori Çirçiq", "Юқори Чирчиқ", "Юкоричирчикский"),
+        ("karakalpakstan", "ellikqala", "Ellikqalʼa", "Элликқалъа", "Элликкалинский"),
+        ("andijan", "marhamat", "Marhamat", "Марҳамат", "Мархаматский"),
+        ("samarkand", "toyloq", "Toyloq", "Тойлоқ", "Тайлякский"),
+        ("khorezm", "hazorasp", "Hazorasp", "Ҳазорасп", "Хазараспский"),
+    ],
+)
+def test_district_spelling_follows_normative_acts(region, code, latin, cyrillic, ru):
+    assert districts.district_name(region, code, "uz-latn") == f"{latin} tumani"
+    assert districts.district_name(region, code, "uz-cyrl") == f"{cyrillic} тумани"
+    assert districts.district_name(region, code, "ru") == f"{ru} район"
+
+
 # Число районов по данным Национального комитета по статистике (SIAT, показатель 2.01.01.0036,
 # 2026 год) и число городов областного (республиканского) подчинения.
 OFFICIAL_COUNTS = {
