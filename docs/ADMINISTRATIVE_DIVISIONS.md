@@ -45,11 +45,20 @@
    - ПП-234 от 25.06.2024 — https://lex.uz/uz/docs/-6997838
    - УП-5 от 04.01.2024 — https://lex.uz/uz/docs/-6732832
 
-   В этих актах есть все 208 пунктов справочника. Для кириллицы дополнительно использован
-   ПП-232 от 20.07.2023 (есть кириллический текст) — https://lex.uz/docs/-6539890
+   Каждый из 208 пунктов найден в этих актах по точному названию («… tumani» или
+   «… shahri»), минимум в 2 актах; в каких именно — столбец «Акты» в разделе 8. Ни один
+   акт сам по себе не перечисляет все 208 пунктов: в ПП-49 их 90, в ПП-48 — 203.
+   Районы в составе г. Наманган есть в общих актах отдельными строками после
+   «Namangan shahri» в разделе Наманганской области: **Давлатабадский** (Davlatobod tumani) —
+   в ПП-48, ПП-12 и ПП-234; **Янги Наманганский** (Yangi Namangan tumani) — в ПП-48, УП-190,
+   ПП-12 и ПП-234. В ПП-49 их нет. Их образование и границы — в актах пункта 3.
+
+   Для кириллицы дополнительно использован ПП-232 от 20.07.2023 (есть кириллический
+   текст) — https://lex.uz/docs/-6539890
 3. **Акты о районах в составе города Наманган** (lex.uz, только на узбекском):
    - Давлатабадский район — постановление Сената SQ-136-IV от 11.09.2020 (4 686 га,
-     25 махаллей города) — https://lex.uz/ru/docs/-5372644; постановление Кабмина № 718
+     25 махаллей города) — https://lex.uz/ru/docs/-5372644; постановление Законодательной
+     палаты 442-IV от 08.09.2020 — https://lex.uz/docs/-5188821; постановление Кабмина № 718
      от 12.11.2020 о хокимияте района — https://lex.uz/docs/-5096171;
    - Янги Наманганский район — постановление Законодательной палаты 873-IV от 19.04.2021
      (8 223 га, 24 махалли города; одобрено Сенатом) — https://lex.uz/uz/docs/-5423262.
@@ -68,7 +77,7 @@
 портал хокимията. Названия не приводятся к единообразию, если источники его не дают.
 
 - **Состав** — по SIAT.
-- **Узбекская латиница** — по действующим актам из раздела 2. Все 208 пунктов в них есть.
+- **Узбекская латиница** — по действующим актам из раздела 2 (источник каждого пункта — в разделе 8).
   Если акты расходятся, берётся написание большинства актов, в том числе самых новых —
   ПП-48 и ПП-49 от 05.02.2026. Где SIAT пишет иначе, принято написание актов (раздел 5.2).
 - **Узбекская кириллица** — по SIAT. Если латиница по актам отличается от SIAT,
@@ -107,13 +116,29 @@ SIAT учитывает эти два района в числе 177 (строк
 
 ### 5.1. Три района Ташкентской области: Quyi Chirchiq, Oʻrta Chirchiq, Yuqori Chirchiq
 
-Каждое название проверено отдельно, без приведения к общему виду.
+Каждое название проверено отдельно, без приведения к общему виду. В таблице — сколько раз
+название встречается в акте раздельно / слитно (с формами «tumani», «tumanidagi» и т. п.).
 
-| Район | В боте | Нормативные акты | SIAT | Хокимият |
-|---|---|---|---|---|
-| Куйичирчикский | **Quyi Chirchiq**, **Қуйи Чирчиқ** | раздельно: ПП-49, ПП-48 (2026), УП-190, ПП-12 (2025), ПП-234, УП-5 (2024); слитно: КМ-783 (2024), постановление Законодательной палаты 443-IV (2020) | Quyichirchiq, Қуйичирчиқ | Quyi Chirchiq |
-| Уртачирчикский | **Oʻrta Chirchiq**, **Ўрта Чирчиқ** | раздельно: ПП-48 (2026), УП-190, ПП-12 (2025), ПП-234, УП-5 (2024), ПП-232 (2023, кириллица «Ўрта Чирчиқ»); слитно: КМ-783 (2024), 443-IV (2020), один раз в ПП-12 | Oʻrtachirchiq, Ўртачирчиқ | Oʻrta Chirchiq |
-| Юкоричирчикский | **Yuqori Chirchiq**, **Юқори Чирчиқ** | раздельно: ПП-48 (2026), УП-190, ПП-12 (2025), ПП-234, УП-5 (2024), ПП-232 (2023, кириллица «Юқори Чирчиқ»); слитно: КМ-783 (2024) | Yuqorichirchiq, Юқоричирчиқ | Yuqori Chirchiq |
+| Акт | Quyi Chirchiq | Oʻrta Chirchiq | Yuqori Chirchiq |
+|---|---|---|---|
+| ПП-49 от 05.02.2026 | 2 / 0 | нет | нет |
+| ПП-48 от 05.02.2026 | 2 / 0 | 2 / 0 | 2 / 0 |
+| УП-190 от 23.10.2025 | 5 / 0 | 8 / 0 | 4 / 0 |
+| ПП-12 от 17.01.2025 | 7 / 0 | 7 / **1** | 4 / 0 |
+| КМ-783 от 25.11.2024 | 0 / 1 | 0 / 1 | 0 / 1 |
+| ПП-234 от 25.06.2024 | 1 / 0 | 1 / 0 | 1 / 0 |
+| УП-5 от 04.01.2024 | 1 / 0 | 1 / 0 | 2 / 0 |
+| ПП-232 от 20.07.2023 (кириллица: «Ўрта Чирчиқ», «Юқори Чирчиқ») | нет | 8 / 0 | 8 / 0 |
+| Законодательная палата 443-IV от 08.09.2020 | 0 / 6 | 0 / 8 | нет |
+| **Актов с раздельным / слитным написанием** | **5 / 2** | **6 / 2**, и ПП-12 с обоими | **6 / 1** |
+| SIAT (2026) | слитно | слитно | слитно |
+| Порталы хокимиятов района и области | раздельно | раздельно | раздельно |
+| **В боте** | **Quyi Chirchiq, Қуйи Чирчиқ** | **Oʻrta Chirchiq, Ўрта Чирчиқ** | **Yuqori Chirchiq, Юқори Чирчиқ** |
+
+**ПП-12** пишет Oʻrta Chirchiq раздельно в приложениях 5, 6, 9 и 11 (7 раз), слитно — один раз,
+в приложении 10 (адресный перечень микропромышленных зон: «Oʻrtachirchiq tumani “Turkiston”
+MFY»). Quyi Chirchiq и Yuqori Chirchiq в ПП-12 пишутся только раздельно (приложения 6, 8, 9,
+11 и 9, 11).
 
 Итог: все три района пишутся раздельно. Причина не в единообразии: так каждое название
 пишут большинство действующих актов, в том числе самые новые (ПП-48 от 05.02.2026 называет
@@ -200,280 +225,285 @@ SIAT непоследователен: одни названия даны по-�
 
 ## 8. Полный справочник
 
+Порядок строк — как кнопки в боте на русском: сначала города (район в составе города — сразу
+после своего города, как во втором меню), затем районы по алфавиту. «Акты» — в каких актах
+раздела 2 название найдено точно (латиницей, «… tumani» / «… shahri»). Таблица проверяется
+тестом `tests/test_district_docs.py`: она должна совпадать с `antikor/districts.py`.
+
 ### Город Ташкент — районов: 12, городов: 0
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `bektemir` | район | Бектемирский район | Bektemir tumani | Бектемир тумани | Bektemir district |
-| `chilonzor` | район | Чиланзарский район | Çilonzor tumani | Чилонзор тумани | Chilanzar district |
-| `mirobod` | район | Мирабадский район | Mirobod tumani | Миробод тумани | Mirabad district |
-| `mirzo_ulugbek` | район | Мирзо Улугбекский район | Mirzo Uluğbek tumani | Мирзо Улуғбек тумани | Mirzo Ulugbek district |
-| `olmazor` | район | Алмазарский район | Olmazor tumani | Олмазор тумани | Almazar district |
-| `sergeli` | район | Сергелийский район | Sergeli tumani | Сергели тумани | Sergeli district |
-| `shayxontohur` | район | Шайхантахурский район | Şayxontohur tumani | Шайхонтоҳур тумани | Shaykhantakhur district |
-| `uchtepa` | район | Учтепинский район | Uçtepa tumani | Учтепа тумани | Uchtepa district |
-| `yakkasaroy` | район | Яккасарайский район | Yakkasaroy tumani | Яккасарой тумани | Yakkasaray district |
-| `yangihayot` | район | Янгихаётский район | Yangihayot tumani | Янгиҳаёт тумани | Yangikhayot district |
-| `yashnobod` | район | Яшнободский район | Yaşnobod tumani | Яшнобод тумани | Yashnabad district |
-| `yunusobod` | район | Юнусабадский район | Yunusobod tumani | Юнусобод тумани | Yunusabad district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `olmazor` | район | Алмазарский район | Olmazor tumani | Олмазор тумани | Almazar district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `bektemir` | район | Бектемирский район | Bektemir tumani | Бектемир тумани | Bektemir district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `mirobod` | район | Мирабадский район | Mirobod tumani | Миробод тумани | Mirabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `mirzo_ulugbek` | район | Мирзо Улугбекский район | Mirzo Uluğbek tumani | Мирзо Улуғбек тумани | Mirzo Ulugbek district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783 |
+| `sergeli` | район | Сергелийский район | Sergeli tumani | Сергели тумани | Sergeli district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `uchtepa` | район | Учтепинский район | Uçtepa tumani | Учтепа тумани | Uchtepa district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `chilonzor` | район | Чиланзарский район | Çilonzor tumani | Чилонзор тумани | Chilanzar district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `shayxontohur` | район | Шайхантахурский район | Şayxontohur tumani | Шайхонтоҳур тумани | Shaykhantakhur district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yunusobod` | район | Юнусабадский район | Yunusobod tumani | Юнусобод тумани | Yunusabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yakkasaroy` | район | Яккасарайский район | Yakkasaroy tumani | Яккасарой тумани | Yakkasaray district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yangihayot` | район | Янгихаётский район | Yangihayot tumani | Янгиҳаёт тумани | Yangikhayot district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yashnobod` | район | Яшнободский район | Yaşnobod tumani | Яшнобод тумани | Yashnabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Ташкентская область — районов: 15, городов: 7
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `angren_city` | город | город Ангрен | Angren şahri | Ангрен шаҳри | Angren city |
-| `bekobod_city` | город | город Бекабад | Bekobod şahri | Бекобод шаҳри | Bekabad city |
-| `chirchiq_city` | город | город Чирчик | Çirçiq şahri | Чирчиқ шаҳри | Chirchik city |
-| `nurafshon_city` | город | город Нурафшон | Nurafşon şahri | Нурафшон шаҳри | Nurafshan city |
-| `ohangaron_city` | город | город Ахангаран | Ohangaron şahri | Оҳангарон шаҳри | Akhangaran city |
-| `olmaliq_city` | город | город Алмалык | Olmaliq şahri | Олмалиқ шаҳри | Almalyk city |
-| `yangiyol_city` | город | город Янгиюль | Yangiyöl şahri | Янгийўл шаҳри | Yangiyul city |
-| `bekobod` | район | Бекабадский район | Bekobod tumani | Бекобод тумани | Bekabad district |
-| `boka` | район | Букинский район | Böka tumani | Бўка тумани | Buka district |
-| `bostonliq` | район | Бостанлыкский район | Böstonliq tumani | Бўстонлиқ тумани | Bostanlyk district |
-| `chinoz` | район | Чиназский район | Çinoz tumani | Чиноз тумани | Chinaz district |
-| `ohangaron` | район | Ахангаранский район | Ohangaron tumani | Оҳангарон тумани | Akhangaran district |
-| `oqqorgon` | район | Аккурганский район | Oqqörğon tumani | Оққўрғон тумани | Akkurgan district |
-| `ortachirchiq` | район | Уртачирчикский район | Örta Çirçiq tumani | Ўрта Чирчиқ тумани | Urtachirchik district |
-| `parkent` | район | Паркентский район | Parkent tumani | Паркент тумани | Parkent district |
-| `piskent` | район | Пскентский район | Piskent tumani | Пискент тумани | Piskent district |
-| `qibray` | район | Кибрайский район | Qibray tumani | Қибрай тумани | Kibray district |
-| `quyichirchiq` | район | Куйичирчикский район | Quyi Çirçiq tumani | Қуйи Чирчиқ тумани | Kuyichirchik district |
-| `toshkent` | район | Ташкентский район | Toşkent tumani | Тошкент тумани | Tashkent district |
-| `yangiyol` | район | Янгиюльский район | Yangiyöl tumani | Янгийўл тумани | Yangiyul district |
-| `yuqorichirchiq` | район | Юкоричирчикский район | Yuqori Çirçiq tumani | Юқори Чирчиқ тумани | Yukorichirchik district |
-| `zangiota` | район | Зангиатинский район | Zangiota tumani | Зангиота тумани | Zangiata district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `olmaliq_city` | город | город Алмалык | Olmaliq şahri | Олмалиқ шаҳри | Almalyk city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `angren_city` | город | город Ангрен | Angren şahri | Ангрен шаҳри | Angren city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `ohangaron_city` | город | город Ахангаран | Ohangaron şahri | Оҳангарон шаҳри | Akhangaran city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `bekobod_city` | город | город Бекабад | Bekobod şahri | Бекобод шаҳри | Bekabad city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `nurafshon_city` | город | город Нурафшон | Nurafşon şahri | Нурафшон шаҳри | Nurafshan city | ПП-49, ПП-48, ПП-12, КМ-783, ПП-234, УП-5 |
+| `chirchiq_city` | город | город Чирчик | Çirçiq şahri | Чирчиқ шаҳри | Chirchik city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yangiyol_city` | город | город Янгиюль | Yangiyöl şahri | Янгийўл шаҳри | Yangiyul city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `oqqorgon` | район | Аккурганский район | Oqqörğon tumani | Оққўрғон тумани | Akkurgan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `ohangaron` | район | Ахангаранский район | Ohangaron tumani | Оҳангарон тумани | Akhangaran district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `bekobod` | район | Бекабадский район | Bekobod tumani | Бекобод тумани | Bekabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `bostonliq` | район | Бостанлыкский район | Böstonliq tumani | Бўстонлиқ тумани | Bostanlyk district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `boka` | район | Букинский район | Böka tumani | Бўка тумани | Buka district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `zangiota` | район | Зангиатинский район | Zangiota tumani | Зангиота тумани | Zangiata district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `qibray` | район | Кибрайский район | Qibray tumani | Қибрай тумани | Kibray district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `quyichirchiq` | район | Куйичирчикский район | Quyi Çirçiq tumani | Қуйи Чирчиқ тумани | Kuyichirchik district | ПП-49, ПП-48, УП-190, ПП-12, ПП-234, УП-5 |
+| `parkent` | район | Паркентский район | Parkent tumani | Паркент тумани | Parkent district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `piskent` | район | Пскентский район | Piskent tumani | Пискент тумани | Piskent district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `toshkent` | район | Ташкентский район | Toşkent tumani | Тошкент тумани | Tashkent district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `ortachirchiq` | район | Уртачирчикский район | Örta Çirçiq tumani | Ўрта Чирчиқ тумани | Urtachirchik district | ПП-48, УП-190, ПП-12, ПП-234, УП-5 |
+| `chinoz` | район | Чиназский район | Çinoz tumani | Чиноз тумани | Chinaz district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `yuqorichirchiq` | район | Юкоричирчикский район | Yuqori Çirçiq tumani | Юқори Чирчиқ тумани | Yukorichirchik district | ПП-48, УП-190, ПП-12, ПП-234, УП-5 |
+| `yangiyol` | район | Янгиюльский район | Yangiyöl tumani | Янгийўл тумани | Yangiyul district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Андижанская область — районов: 14, городов: 2
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `andijon_city` | город | город Андижан | Andijon şahri | Андижон шаҳри | Andijan city |
-| `xonobod_city` | город | город Ханабад | Xonobod şahri | Хонобод шаҳри | Khanabad city |
-| `andijon` | район | Андижанский район | Andijon tumani | Андижон тумани | Andijan district |
-| `asaka` | район | Асакинский район | Asaka tumani | Асака тумани | Asaka district |
-| `baliqchi` | район | Балыкчинский район | Baliqçi tumani | Балиқчи тумани | Balykchi district |
-| `boston` | район | Бустонский район | Böston tumani | Бўстон тумани | Bustan district |
-| `buloqboshi` | район | Булакбашинский район | Buloqboşi tumani | Булоқбоши тумани | Bulakbashi district |
-| `izboskan` | район | Избасканский район | Izboskan tumani | Избоскан тумани | Izbaskan district |
-| `jalaquduq` | район | Жалакудукский район | Jalaquduq tumani | Жалақудуқ тумани | Jalaquduk district |
-| `marhamat` | район | Мархаматский район | Marhamat tumani | Марҳамат тумани | Markhamat district |
-| `oltinkol` | район | Алтынкульский район | Oltinköl tumani | Олтинкўл тумани | Altynkul district |
-| `paxtaobod` | район | Пахтаабадский район | Paxtaobod tumani | Пахтаобод тумани | Pakhtaabad district |
-| `qorgontepa` | район | Кургантепинский район | Qörğontepa tumani | Қўрғонтепа тумани | Kurgantepa district |
-| `shahrixon` | район | Шахриханский район | Şahrixon tumani | Шаҳрихон тумани | Shakhrikhan district |
-| `ulugnor` | район | Улугнорский район | Uluğnor tumani | Улуғнор тумани | Ulugnor district |
-| `xojaobod` | район | Ходжаабадский район | Xöjaobod tumani | Хўжаобод тумани | Khojaabad district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `andijon_city` | город | город Андижан | Andijon şahri | Андижон шаҳри | Andijan city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `xonobod_city` | город | город Ханабад | Xonobod şahri | Хонобод шаҳри | Khanabad city | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `oltinkol` | район | Алтынкульский район | Oltinköl tumani | Олтинкўл тумани | Altynkul district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `andijon` | район | Андижанский район | Andijon tumani | Андижон тумани | Andijan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `asaka` | район | Асакинский район | Asaka tumani | Асака тумани | Asaka district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `baliqchi` | район | Балыкчинский район | Baliqçi tumani | Балиқчи тумани | Balykchi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `buloqboshi` | район | Булакбашинский район | Buloqboşi tumani | Булоқбоши тумани | Bulakbashi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `boston` | район | Бустонский район | Böston tumani | Бўстон тумани | Bustan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `jalaquduq` | район | Жалакудукский район | Jalaquduq tumani | Жалақудуқ тумани | Jalaquduk district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `izboskan` | район | Избасканский район | Izboskan tumani | Избоскан тумани | Izbaskan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `qorgontepa` | район | Кургантепинский район | Qörğontepa tumani | Қўрғонтепа тумани | Kurgantepa district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `marhamat` | район | Мархаматский район | Marhamat tumani | Марҳамат тумани | Markhamat district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `paxtaobod` | район | Пахтаабадский район | Paxtaobod tumani | Пахтаобод тумани | Pakhtaabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `ulugnor` | район | Улугнорский район | Uluğnor tumani | Улуғнор тумани | Ulugnor district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `xojaobod` | район | Ходжаабадский район | Xöjaobod tumani | Хўжаобод тумани | Khojaabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `shahrixon` | район | Шахриханский район | Şahrixon tumani | Шаҳрихон тумани | Shakhrikhan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Бухарская область — районов: 11, городов: 2
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `buxoro_city` | город | город Бухара | Buxoro şahri | Бухоро шаҳри | Bukhara city |
-| `kogon_city` | город | город Каган | Kogon şahri | Когон шаҳри | Kagan city |
-| `buxoro` | район | Бухарский район | Buxoro tumani | Бухоро тумани | Bukhara district |
-| `gijduvon` | район | Гиждуванский район | Ğijduvon tumani | Ғиждувон тумани | Gijduvan district |
-| `jondor` | район | Жондорский район | Jondor tumani | Жондор тумани | Jondor district |
-| `kogon` | район | Каганский район | Kogon tumani | Когон тумани | Kagan district |
-| `olot` | район | Алатский район | Olot tumani | Олот тумани | Alat district |
-| `peshku` | район | Пешкунский район | Peşku tumani | Пешку тумани | Peshkun district |
-| `qorakol` | район | Каракульский район | Qoraköl tumani | Қоракўл тумани | Karakul district |
-| `qorovulbozor` | район | Караулбазарский район | Qorovulbozor tumani | Қоровулбозор тумани | Qorovulbozor district |
-| `romitan` | район | Ромитанский район | Romitan tumani | Ромитан тумани | Romitan district |
-| `shofirkon` | район | Шафирканский район | Şofirkon tumani | Шофиркон тумани | Shafirkan district |
-| `vobkent` | район | Вабкентский район | Vobkent tumani | Вобкент тумани | Vobkent district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `buxoro_city` | город | город Бухара | Buxoro şahri | Бухоро шаҳри | Bukhara city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `kogon_city` | город | город Каган | Kogon şahri | Когон шаҳри | Kagan city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `olot` | район | Алатский район | Olot tumani | Олот тумани | Alat district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `buxoro` | район | Бухарский район | Buxoro tumani | Бухоро тумани | Bukhara district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `vobkent` | район | Вабкентский район | Vobkent tumani | Вобкент тумани | Vobkent district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `gijduvon` | район | Гиждуванский район | Ğijduvon tumani | Ғиждувон тумани | Gijduvan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `jondor` | район | Жондорский район | Jondor tumani | Жондор тумани | Jondor district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `kogon` | район | Каганский район | Kogon tumani | Когон тумани | Kagan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qorakol` | район | Каракульский район | Qoraköl tumani | Қоракўл тумани | Karakul district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qorovulbozor` | район | Караулбазарский район | Qorovulbozor tumani | Қоровулбозор тумани | Qorovulbozor district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `peshku` | район | Пешкунский район | Peşku tumani | Пешку тумани | Peshkun district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `romitan` | район | Ромитанский район | Romitan tumani | Ромитан тумани | Romitan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `shofirkon` | район | Шафирканский район | Şofirkon tumani | Шофиркон тумани | Shafirkan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Джизакская область — районов: 12, городов: 1
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `jizzax_city` | город | город Джизак | Jizzax şahri | Жиззах шаҳри | Jizzakh city |
-| `arnasoy` | район | Арнасайский район | Arnasoy tumani | Арнасой тумани | Arnasay district |
-| `baxmal` | район | Бахмальский район | Baxmal tumani | Бахмал тумани | Bakhmal district |
-| `dostlik` | район | Дустликский район | Döstlik tumani | Дўстлик тумани | Dustlik district |
-| `forish` | район | Фаришский район | Foriş tumani | Фориш тумани | Farish district |
-| `gallaorol` | район | Галляаральский район | Ğallaorol tumani | Ғаллаорол тумани | Gallaaral district |
-| `mirzachol` | район | Мирзачульский район | Mirzaçöl tumani | Мирзачўл тумани | Mirzachul district |
-| `paxtakor` | район | Пахтакорский район | Paxtakor tumani | Пахтакор тумани | Pakhtakor district |
-| `sharof_rashidov` | район | Шароф-Рашидовский район | Şarof Raşidov tumani | Шароф Рашидов тумани | Sharof Rashidov district |
-| `yangiobod` | район | Янгиободский район | Yangiobod tumani | Янгиобод тумани | Yangiabad district |
-| `zafarobod` | район | Зафарабадский район | Zafarobod tumani | Зафаробод тумани | Zafarabad district |
-| `zarbdor` | район | Зарбдарский район | Zarbdor tumani | Зарбдор тумани | Zarbdar district |
-| `zomin` | район | Зааминский район | Zomin tumani | Зомин тумани | Zomin district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `jizzax_city` | город | город Джизак | Jizzax şahri | Жиззах шаҳри | Jizzakh city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `arnasoy` | район | Арнасайский район | Arnasoy tumani | Арнасой тумани | Arnasay district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `baxmal` | район | Бахмальский район | Baxmal tumani | Бахмал тумани | Bakhmal district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `gallaorol` | район | Галляаральский район | Ğallaorol tumani | Ғаллаорол тумани | Gallaaral district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `dostlik` | район | Дустликский район | Döstlik tumani | Дўстлик тумани | Dustlik district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `zomin` | район | Зааминский район | Zomin tumani | Зомин тумани | Zomin district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `zarbdor` | район | Зарбдарский район | Zarbdor tumani | Зарбдор тумани | Zarbdar district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `zafarobod` | район | Зафарабадский район | Zafarobod tumani | Зафаробод тумани | Zafarabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `mirzachol` | район | Мирзачульский район | Mirzaçöl tumani | Мирзачўл тумани | Mirzachul district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `paxtakor` | район | Пахтакорский район | Paxtakor tumani | Пахтакор тумани | Pakhtakor district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `forish` | район | Фаришский район | Foriş tumani | Фориш тумани | Farish district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `sharof_rashidov` | район | Шароф-Рашидовский район | Şarof Raşidov tumani | Шароф Рашидов тумани | Sharof Rashidov district | ПП-49, УП-190 |
+| `yangiobod` | район | Янгиободский район | Yangiobod tumani | Янгиобод тумани | Yangiabad district | УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Кашкадарьинская область — районов: 14, городов: 2
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `qarshi_city` | город | город Карши | Qarşi şahri | Қарши шаҳри | Karshi city |
-| `shahrisabz_city` | город | город Шахрисабз | Şahrisabz şahri | Шаҳрисабз шаҳри | Shakhrisabz city |
-| `chiroqchi` | район | Чиракчинский район | Çiroqçi tumani | Чироқчи тумани | Chirakchi district |
-| `dehqonobod` | район | Дехканабадский район | Dehqonobod tumani | Деҳқонобод тумани | Dehkanabad district |
-| `guzor` | район | Гузарский район | Ğuzor tumani | Ғузор тумани | Guzor district |
-| `kasbi` | район | Касбинский район | Kasbi tumani | Касби тумани | Kasbi district |
-| `kitob` | район | Китабский район | Kitob tumani | Китоб тумани | Kitab district |
-| `kokdala` | район | Кукдалинский район | Kökdala tumani | Кўкдала тумани | Kukdala district |
-| `koson` | район | Касанский район | Koson tumani | Косон тумани | Kasan district |
-| `mirishkor` | район | Миришкорский район | Mirişkor tumani | Миришкор тумани | Mirishkor district |
-| `muborak` | район | Мубарекский район | Muborak tumani | Муборак тумани | Mubarek district |
-| `nishon` | район | Нишанский район | Nişon tumani | Нишон тумани | Nishon district |
-| `qamashi` | район | Камашинский район | Qamaşi tumani | Қамаши тумани | Kamashi district |
-| `qarshi` | район | Каршинский район | Qarşi tumani | Қарши тумани | Karshi district |
-| `shahrisabz` | район | Шахрисабзский район | Şahrisabz tumani | Шаҳрисабз тумани | Shakhrisabz district |
-| `yakkabog` | район | Яккабагский район | Yakkaboğ tumani | Яккабоғ тумани | Yakkabag district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `qarshi_city` | город | город Карши | Qarşi şahri | Қарши шаҳри | Karshi city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `shahrisabz_city` | город | город Шахрисабз | Şahrisabz şahri | Шаҳрисабз шаҳри | Shakhrisabz city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `guzor` | район | Гузарский район | Ğuzor tumani | Ғузор тумани | Guzor district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `dehqonobod` | район | Дехканабадский район | Dehqonobod tumani | Деҳқонобод тумани | Dehkanabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qamashi` | район | Камашинский район | Qamaşi tumani | Қамаши тумани | Kamashi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qarshi` | район | Каршинский район | Qarşi tumani | Қарши тумани | Karshi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `koson` | район | Касанский район | Koson tumani | Косон тумани | Kasan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `kasbi` | район | Касбинский район | Kasbi tumani | Касби тумани | Kasbi district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `kitob` | район | Китабский район | Kitob tumani | Китоб тумани | Kitab district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `kokdala` | район | Кукдалинский район | Kökdala tumani | Кўкдала тумани | Kukdala district | УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `mirishkor` | район | Миришкорский район | Mirişkor tumani | Миришкор тумани | Mirishkor district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `muborak` | район | Мубарекский район | Muborak tumani | Муборак тумани | Mubarek district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `nishon` | район | Нишанский район | Nişon tumani | Нишон тумани | Nishon district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `chiroqchi` | район | Чиракчинский район | Çiroqçi tumani | Чироқчи тумани | Chirakchi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `shahrisabz` | район | Шахрисабзский район | Şahrisabz tumani | Шаҳрисабз тумани | Shakhrisabz district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yakkabog` | район | Яккабагский район | Yakkaboğ tumani | Яккабоғ тумани | Yakkabag district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Навоийская область — районов: 8, городов: 3
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `gozgon_city` | город | город Газган | Ğozğon şahri | Ғозғон шаҳри | Gazgan city |
-| `navoiy_city` | город | город Навои | Navoiy şahri | Навоий шаҳри | Navoi city |
-| `zarafshon_city` | город | город Зарафшан | Zarafşon şahri | Зарафшон шаҳри | Zarafshan city |
-| `karmana` | район | Карманинский район | Karmana tumani | Кармана тумани | Karmana district |
-| `konimex` | район | Канимехский район | Konimex tumani | Конимех тумани | Kanimekh district |
-| `navbahor` | район | Навбахорский район | Navbahor tumani | Навбаҳор тумани | Navbahor district |
-| `nurota` | район | Нуратинский район | Nurota tumani | Нурота тумани | Nurota district |
-| `qiziltepa` | район | Кызылтепинский район | Qiziltepa tumani | Қизилтепа тумани | Kyzyltepa district |
-| `tomdi` | район | Тамдынский район | Tomdi tumani | Томди тумани | Tomdy district |
-| `uchquduq` | район | Учкудукский район | Uçquduq tumani | Учқудуқ тумани | Uchkuduk district |
-| `xatirchi` | район | Хатырчинский район | Xatirçi tumani | Хатирчи тумани | Khatyrchi district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `gozgon_city` | город | город Газган | Ğozğon şahri | Ғозғон шаҳри | Gazgan city | УП-190, ПП-12, ПП-234 |
+| `zarafshon_city` | город | город Зарафшан | Zarafşon şahri | Зарафшон шаҳри | Zarafshan city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `navoiy_city` | город | город Навои | Navoiy şahri | Навоий шаҳри | Navoi city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `konimex` | район | Канимехский район | Konimex tumani | Конимех тумани | Kanimekh district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `karmana` | район | Карманинский район | Karmana tumani | Кармана тумани | Karmana district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qiziltepa` | район | Кызылтепинский район | Qiziltepa tumani | Қизилтепа тумани | Kyzyltepa district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `navbahor` | район | Навбахорский район | Navbahor tumani | Навбаҳор тумани | Navbahor district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `nurota` | район | Нуратинский район | Nurota tumani | Нурота тумани | Nurota district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `tomdi` | район | Тамдынский район | Tomdi tumani | Томди тумани | Tomdy district | ПП-48, ПП-12, КМ-783, ПП-234 |
+| `uchquduq` | район | Учкудукский район | Uçquduq tumani | Учқудуқ тумани | Uchkuduk district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `xatirchi` | район | Хатырчинский район | Xatirçi tumani | Хатирчи тумани | Khatyrchi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Наманганская область — районов: 13, городов: 1
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `namangan_city` | город | город Наманган | Namangan şahri | Наманган шаҳри | Namangan city |
-| `chortoq` | район | Чартакский район | Çortoq tumani | Чортоқ тумани | Chartak district |
-| `chust` | район | Чустский район | Çust tumani | Чуст тумани | Chust district |
-| `davlatobod` | район в составе города | Давлатабадский район (г. Наманган) | Davlatobod tumani (Namangan şahri) | Давлатобод тумани (Наманган шаҳри) | Davlatabad district (Namangan city) |
-| `kosonsoy` | район | Касансайский район | Kosonsoy tumani | Косонсой тумани | Kasansay district |
-| `mingbuloq` | район | Мингбулакский район | Mingbuloq tumani | Мингбулоқ тумани | Mingbulak district |
-| `namangan` | район | Наманганский район | Namangan tumani | Наманган тумани | Namangan district |
-| `norin` | район | Нарынский район | Norin tumani | Норин тумани | Naryn district |
-| `pop` | район | Папский район | Pop tumani | Поп тумани | Pop district |
-| `toraqorgon` | район | Туракурганский район | Töraqörğon tumani | Тўрақўрғон тумани | Turakurgan district |
-| `uchqorgon` | район | Учкурганский район | Uçqörğon tumani | Учқўрғон тумани | Uchkurgan district |
-| `uychi` | район | Уйчинский район | Uyçi tumani | Уйчи тумани | Uychi district |
-| `yangi_namangan` | район в составе города | Янги Наманганский район (г. Наманган) | Yangi Namangan tumani (Namangan şahri) | Янги Наманган тумани (Наманган шаҳри) | Yangi Namangan district (Namangan city) |
-| `yangiqorgon` | район | Янгикурганский район | Yangiqörğon tumani | Янгиқўрғон тумани | Yangikurgan district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `namangan_city` | город | город Наманган | Namangan şahri | Наманган шаҳри | Namangan city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `davlatobod` | район в составе города | Давлатабадский район (г. Наманган) | Davlatobod tumani (Namangan şahri) | Давлатобод тумани (Наманган шаҳри) | Davlatabad district (Namangan city) | ПП-48, ПП-12, ПП-234; образован: SQ-136-IV, 442-IV (2020) |
+| `yangi_namangan` | район в составе города | Янги Наманганский район (г. Наманган) | Yangi Namangan tumani (Namangan şahri) | Янги Наманган тумани (Наманган шаҳри) | Yangi Namangan district (Namangan city) | ПП-48, УП-190, ПП-12, ПП-234; образован: 873-IV (2021) |
+| `kosonsoy` | район | Касансайский район | Kosonsoy tumani | Косонсой тумани | Kasansay district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `mingbuloq` | район | Мингбулакский район | Mingbuloq tumani | Мингбулоқ тумани | Mingbulak district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `namangan` | район | Наманганский район | Namangan tumani | Наманган тумани | Namangan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `norin` | район | Нарынский район | Norin tumani | Норин тумани | Naryn district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `pop` | район | Папский район | Pop tumani | Поп тумани | Pop district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `toraqorgon` | район | Туракурганский район | Töraqörğon tumani | Тўрақўрғон тумани | Turakurgan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `uychi` | район | Уйчинский район | Uyçi tumani | Уйчи тумани | Uychi district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `uchqorgon` | район | Учкурганский район | Uçqörğon tumani | Учқўрғон тумани | Uchkurgan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `chortoq` | район | Чартакский район | Çortoq tumani | Чортоқ тумани | Chartak district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `chust` | район | Чустский район | Çust tumani | Чуст тумани | Chust district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yangiqorgon` | район | Янгикурганский район | Yangiqörğon tumani | Янгиқўрғон тумани | Yangikurgan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
 
 ### Самаркандская область — районов: 14, городов: 2
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `kattaqorgon_city` | город | город Каттакурган | Kattaqörğon şahri | Каттақўрғон шаҳри | Kattaqo'rg'on city |
-| `samarqand_city` | город | город Самарканд | Samarqand şahri | Самарқанд шаҳри | Samarkand city |
-| `bulungur` | район | Булунгурский район | Bulunğur tumani | Булунғур тумани | Bulungur district |
-| `ishtixon` | район | Иштыханский район | Iştixon tumani | Иштихон тумани | Ishtykhan district |
-| `jomboy` | район | Джамбайский район | Jomboy tumani | Жомбой тумани | Jomboy district |
-| `kattaqorgon` | район | Каттакурганский район | Kattaqörğon tumani | Каттақўрғон тумани | Kattakurgan district |
-| `narpay` | район | Нарпайский район | Narpay tumani | Нарпай тумани | Narpai district |
-| `nurobod` | район | Нурабадский район | Nurobod tumani | Нуробод тумани | Nurabad district |
-| `oqdaryo` | район | Акдарьинский район | Oqdaryo tumani | Оқдарё тумани | Akdarya district |
-| `pastdargom` | район | Пастдаргомский район | Pastdarğom tumani | Пастдарғом тумани | Pastdargom district |
-| `paxtachi` | район | Пахтачийский район | Paxtaçi tumani | Пахтачи тумани | Pakhtachi district |
-| `payariq` | район | Пайарыкский район | Payariq tumani | Паяриқ тумани | Payaryk district |
-| `qoshrabot` | район | Кошрабадский район | Qöşrabot tumani | Қўшработ тумани | Koshrabad district |
-| `samarqand` | район | Самаркандский район | Samarqand tumani | Самарқанд тумани | Samarkand district |
-| `toyloq` | район | Тайлякский район | Toyloq tumani | Тойлоқ тумани | Tailak district |
-| `urgut` | район | Ургутский район | Urgut tumani | Ургут тумани | Urgut district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `kattaqorgon_city` | город | город Каттакурган | Kattaqörğon şahri | Каттақўрғон шаҳри | Kattaqo'rg'on city | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `samarqand_city` | город | город Самарканд | Samarqand şahri | Самарқанд шаҳри | Samarkand city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `oqdaryo` | район | Акдарьинский район | Oqdaryo tumani | Оқдарё тумани | Akdarya district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `bulungur` | район | Булунгурский район | Bulunğur tumani | Булунғур тумани | Bulungur district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `jomboy` | район | Джамбайский район | Jomboy tumani | Жомбой тумани | Jomboy district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `ishtixon` | район | Иштыханский район | Iştixon tumani | Иштихон тумани | Ishtykhan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `kattaqorgon` | район | Каттакурганский район | Kattaqörğon tumani | Каттақўрғон тумани | Kattakurgan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `qoshrabot` | район | Кошрабадский район | Qöşrabot tumani | Қўшработ тумани | Koshrabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `narpay` | район | Нарпайский район | Narpay tumani | Нарпай тумани | Narpai district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `nurobod` | район | Нурабадский район | Nurobod tumani | Нуробод тумани | Nurabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `payariq` | район | Пайарыкский район | Payariq tumani | Паяриқ тумани | Payaryk district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `pastdargom` | район | Пастдаргомский район | Pastdarğom tumani | Пастдарғом тумани | Pastdargom district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `paxtachi` | район | Пахтачийский район | Paxtaçi tumani | Пахтачи тумани | Pakhtachi district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `samarqand` | район | Самаркандский район | Samarqand tumani | Самарқанд тумани | Samarkand district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `toyloq` | район | Тайлякский район | Toyloq tumani | Тойлоқ тумани | Tailak district | ПП-48, УП-190, ПП-12, ПП-234 |
+| `urgut` | район | Ургутский район | Urgut tumani | Ургут тумани | Urgut district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Сурхандарьинская область — районов: 14, городов: 1
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `termiz_city` | город | город Термез | Termiz şahri | Термиз шаҳри | Termiz city |
-| `angor` | район | Ангорский район | Angor tumani | Ангор тумани | Angor district |
-| `bandixon` | район | Бандихонский район | Bandixon tumani | Бандихон тумани | Bandykhan district |
-| `boysun` | район | Байсунский район | Boysun tumani | Бойсун тумани | Baysun district |
-| `denov` | район | Денауский район | Denov tumani | Денов тумани | Denau district |
-| `jarqorgon` | район | Джаркурганский район | Jarqörğon tumani | Жарқўрғон тумани | Jarkurgan district |
-| `muzrabot` | район | Музрабадский район | Muzrabot tumani | Музработ тумани | Muzrabad district |
-| `oltinsoy` | район | Алтынсайский район | Oltinsoy tumani | Олтинсой тумани | Altynsay district |
-| `qiziriq` | район | Кизирикский район | Qiziriq tumani | Қизириқ тумани | Kizirik district |
-| `qumqorgon` | район | Кумкурганский район | Qumqörğon tumani | Қумқўрғон тумани | Kumkurgan district |
-| `sariosiyo` | район | Сариасийский район | Sariosiyo tumani | Сариосиё тумани | Sariosia district |
-| `sherobod` | район | Шерабадский район | Şerobod tumani | Шеробод тумани | Sherabad district |
-| `shorchi` | район | Шурчинский район | Şörçi tumani | Шўрчи тумани | Shurchi district |
-| `termiz` | район | Термезский район | Termiz tumani | Термиз тумани | Termiz district |
-| `uzun` | район | Узунский район | Uzun tumani | Узун тумани | Uzun district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `termiz_city` | город | город Термез | Termiz şahri | Термиз шаҳри | Termiz city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `oltinsoy` | район | Алтынсайский район | Oltinsoy tumani | Олтинсой тумани | Altynsay district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `angor` | район | Ангорский район | Angor tumani | Ангор тумани | Angor district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `boysun` | район | Байсунский район | Boysun tumani | Бойсун тумани | Baysun district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `bandixon` | район | Бандихонский район | Bandixon tumani | Бандихон тумани | Bandykhan district | ПП-49, УП-190, ПП-12, КМ-783, ПП-234 |
+| `denov` | район | Денауский район | Denov tumani | Денов тумани | Denau district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `jarqorgon` | район | Джаркурганский район | Jarqörğon tumani | Жарқўрғон тумани | Jarkurgan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `qiziriq` | район | Кизирикский район | Qiziriq tumani | Қизириқ тумани | Kizirik district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `qumqorgon` | район | Кумкурганский район | Qumqörğon tumani | Қумқўрғон тумани | Kumkurgan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `muzrabot` | район | Музрабадский район | Muzrabot tumani | Музработ тумани | Muzrabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `sariosiyo` | район | Сариасийский район | Sariosiyo tumani | Сариосиё тумани | Sariosia district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `termiz` | район | Термезский район | Termiz tumani | Термиз тумани | Termiz district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `uzun` | район | Узунский район | Uzun tumani | Узун тумани | Uzun district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `sherobod` | район | Шерабадский район | Şerobod tumani | Шеробод тумани | Sherabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `shorchi` | район | Шурчинский район | Şörçi tumani | Шўрчи тумани | Shurchi district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Сырдарьинская область — районов: 8, городов: 3
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `guliston_city` | город | город Гулистан | Guliston şahri | Гулистон шаҳри | Gulistan city |
-| `shirin_city` | город | город Ширин | Şirin şahri | Ширин шаҳри | Shirin city |
-| `yangiyer_city` | город | город Янгиер | Yangiyer şahri | Янгийер шаҳри | Yangier city |
-| `boyovut` | район | Баяутский район | Boyovut tumani | Боёвут тумани | Bayaut district |
-| `guliston` | район | Гулистанский район | Guliston tumani | Гулистон тумани | Gulistan district |
-| `mirzaobod` | район | Мирзаабадский район | Mirzaobod tumani | Мирзаобод тумани | Mirzaabad district |
-| `oqoltin` | район | Акалтынский район | Oqoltin tumani | Оқолтин тумани | Akaltyn district |
-| `sardoba` | район | Сардобский район | Sardoba tumani | Сардоба тумани | Sardoba district |
-| `sayxunobod` | район | Сайхунабадский район | Sayxunobod tumani | Сайхунобод тумани | Saykhunabad district |
-| `sirdaryo` | район | Сырдарьинский район | Sirdaryo tumani | Сирдарё тумани | Syrdarya district |
-| `xovos` | район | Хавасский район | Xovos tumani | Ховос тумани | Khovos district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `guliston_city` | город | город Гулистан | Guliston şahri | Гулистон шаҳри | Gulistan city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `shirin_city` | город | город Ширин | Şirin şahri | Ширин шаҳри | Shirin city | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `yangiyer_city` | город | город Янгиер | Yangiyer şahri | Янгийер шаҳри | Yangier city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `oqoltin` | район | Акалтынский район | Oqoltin tumani | Оқолтин тумани | Akaltyn district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `boyovut` | район | Баяутский район | Boyovut tumani | Боёвут тумани | Bayaut district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `guliston` | район | Гулистанский район | Guliston tumani | Гулистон тумани | Gulistan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `mirzaobod` | район | Мирзаабадский район | Mirzaobod tumani | Мирзаобод тумани | Mirzaabad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `sayxunobod` | район | Сайхунабадский район | Sayxunobod tumani | Сайхунобод тумани | Saykhunabad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `sardoba` | район | Сардобский район | Sardoba tumani | Сардоба тумани | Sardoba district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `sirdaryo` | район | Сырдарьинский район | Sirdaryo tumani | Сирдарё тумани | Syrdarya district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `xovos` | район | Хавасский район | Xovos tumani | Ховос тумани | Khovos district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Ферганская область — районов: 15, городов: 4
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `fargona_city` | город | город Фергана | Farğona şahri | Фарғона шаҳри | Fergana city |
-| `margilon_city` | город | город Маргилан | Marğilon şahri | Марғилон шаҳри | Margilan city |
-| `qoqon_city` | город | город Коканд | Qöqon şahri | Қўқон шаҳри | Kokand city |
-| `quvasoy_city` | город | город Кувасай | Quvasoy şahri | Қувасой шаҳри | Kuvasay city |
-| `bagdod` | район | Багдадский район | Bağdod tumani | Бағдод тумани | Baghdad district |
-| `beshariq` | район | Бешарыкский район | Beşariq tumani | Бешариқ тумани | Besharik district |
-| `buvayda` | район | Бувайдинский район | Buvayda tumani | Бувайда тумани | Buvayda district |
-| `dangara` | район | Дангаринский район | Danğara tumani | Данғара тумани | Dangara district |
-| `fargona` | район | Ферганский район | Farğona tumani | Фарғона тумани | Fergana district |
-| `furqat` | район | Фуркатский район | Furqat tumani | Фурқат тумани | Furkat district |
-| `oltiariq` | район | Алтыарыкский район | Oltiariq tumani | Олтиариқ тумани | Altyaryk district |
-| `ozbekiston` | район | Узбекистанский район | Özbekiston tumani | Ўзбекистон тумани | Uzbekistan district |
-| `qoshtepa` | район | Куштепинский район | Qöştepa tumani | Қўштепа тумани | Kushtepa district |
-| `quva` | район | Кувинский район | Quva tumani | Қува тумани | Kuva district |
-| `rishton` | район | Риштанский район | Rişton tumani | Риштон тумани | Rishtan district |
-| `sox` | район | Сохский район | Söx tumani | Сўх тумани | Sokh district |
-| `toshloq` | район | Ташлакский район | Toşloq tumani | Тошлоқ тумани | Tashlak district |
-| `uchkoprik` | район | Учкуприкский район | Uçköprik tumani | Учкўприк тумани | Uchkuprik district |
-| `yozyovon` | район | Язъяванский район | Yozyovon tumani | Ёзёвон тумани | Yazyavan district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `qoqon_city` | город | город Коканд | Qöqon şahri | Қўқон шаҳри | Kokand city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `quvasoy_city` | город | город Кувасай | Quvasoy şahri | Қувасой шаҳри | Kuvasay city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `margilon_city` | город | город Маргилан | Marğilon şahri | Марғилон шаҳри | Margilan city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `fargona_city` | город | город Фергана | Farğona şahri | Фарғона шаҳри | Fergana city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `oltiariq` | район | Алтыарыкский район | Oltiariq tumani | Олтиариқ тумани | Altyaryk district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `bagdod` | район | Багдадский район | Bağdod tumani | Бағдод тумани | Baghdad district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `beshariq` | район | Бешарыкский район | Beşariq tumani | Бешариқ тумани | Besharik district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `buvayda` | район | Бувайдинский район | Buvayda tumani | Бувайда тумани | Buvayda district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `dangara` | район | Дангаринский район | Danğara tumani | Данғара тумани | Dangara district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `quva` | район | Кувинский район | Quva tumani | Қува тумани | Kuva district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `qoshtepa` | район | Куштепинский район | Qöştepa tumani | Қўштепа тумани | Kushtepa district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `rishton` | район | Риштанский район | Rişton tumani | Риштон тумани | Rishtan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `sox` | район | Сохский район | Söx tumani | Сўх тумани | Sokh district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `toshloq` | район | Ташлакский район | Toşloq tumani | Тошлоқ тумани | Tashlak district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `ozbekiston` | район | Узбекистанский район | Özbekiston tumani | Ўзбекистон тумани | Uzbekistan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `uchkoprik` | район | Учкуприкский район | Uçköprik tumani | Учкўприк тумани | Uchkuprik district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `fargona` | район | Ферганский район | Farğona tumani | Фарғона тумани | Fergana district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `furqat` | район | Фуркатский район | Furqat tumani | Фурқат тумани | Furkat district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yozyovon` | район | Язъяванский район | Yozyovon tumani | Ёзёвон тумани | Yazyavan district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
 
 ### Хорезмская область — районов: 11, городов: 2
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `urganch_city` | город | город Ургенч | Urganç şahri | Урганч шаҳри | Urgench city |
-| `xiva_city` | город | город Хива | Xiva şahri | Хива шаҳри | Khiva city |
-| `bogot` | район | Багатский район | Boğot tumani | Боғот тумани | Bagat district |
-| `gurlan` | район | Гурленский район | Gurlan tumani | Гурлан тумани | Gurlan district |
-| `qoshkopir` | район | Кошкупырский район | Qöşköpir tumani | Қўшкўпир тумани | Kushkupyr district |
-| `shovot` | район | Шаватский район | Şovot tumani | Шовот тумани | Shavat district |
-| `tuproqqala` | район | Тупроккалинский район | Tuproqqalʼa tumani | Тупроққалъа тумани | Tuprakkala district |
-| `urganch` | район | Ургенчский район | Urganç tumani | Урганч тумани | Urgench district |
-| `hazorasp` | район | Хазараспский район | Hazorasp tumani | Ҳазорасп тумани | Khazarasp district |
-| `xiva` | район | Хивинский район | Xiva tumani | Хива тумани | Khiva district |
-| `xonqa` | район | Ханкинский район | Xonqa tumani | Хонқа тумани | Khanka district |
-| `yangiariq` | район | Янгиарыкский район | Yangiariq tumani | Янгиариқ тумани | Yangiaryk district |
-| `yangibozor` | район | Янгибазарский район | Yangibozor tumani | Янгибозор тумани | Yangibazar district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `urganch_city` | город | город Ургенч | Urganç şahri | Урганч шаҳри | Urgench city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `xiva_city` | город | город Хива | Xiva şahri | Хива шаҳри | Khiva city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `bogot` | район | Багатский район | Boğot tumani | Боғот тумани | Bagat district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `gurlan` | район | Гурленский район | Gurlan tumani | Гурлан тумани | Gurlan district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qoshkopir` | район | Кошкупырский район | Qöşköpir tumani | Қўшкўпир тумани | Kushkupyr district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `tuproqqala` | район | Тупроккалинский район | Tuproqqalʼa tumani | Тупроққалъа тумани | Tuprakkala district | ПП-48, УП-190, ПП-12, ПП-234 |
+| `urganch` | район | Ургенчский район | Urganç tumani | Урганч тумани | Urgench district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `hazorasp` | район | Хазараспский район | Hazorasp tumani | Ҳазорасп тумани | Khazarasp district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `xonqa` | район | Ханкинский район | Xonqa tumani | Хонқа тумани | Khanka district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `xiva` | район | Хивинский район | Xiva tumani | Хива тумани | Khiva district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `shovot` | район | Шаватский район | Şovot tumani | Шовот тумани | Shavat district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yangiariq` | район | Янгиарыкский район | Yangiariq tumani | Янгиариқ тумани | Yangiaryk district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `yangibozor` | район | Янгибазарский район | Yangibozor tumani | Янгибозор тумани | Yangibazar district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
 
 ### Республика Каракалпакстан — районов: 16, городов: 1
 
-| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English |
-|---|---|---|---|---|---|
-| `nukus_city` | город | город Нукус | Nukus şahri | Нукус шаҳри | Nukus city |
-| `amudaryo` | район | Амударьинский район | Amudaryo tumani | Амударё тумани | Amudarya district |
-| `beruniy` | район | Берунийский район | Beruniy tumani | Беруний тумани | Beruniy district |
-| `bozatov` | район | Бозатауский район | Bözatov tumani | Бўзатов тумани | Bozatau district |
-| `chimboy` | район | Чимбайский район | Çimboy tumani | Чимбой тумани | Chimbay district |
-| `ellikqala` | район | Элликкалинский район | Ellikqalʼa tumani | Элликқалъа тумани | Ellikkala district |
-| `kegeyli` | район | Кегейлийский район | Kegeyli tumani | Кегейли тумани | Kegeyli district |
-| `moynoq` | район | Муйнакский район | Möynoq tumani | Мўйноқ тумани | Muynak district |
-| `nukus` | район | Нукусский район | Nukus tumani | Нукус тумани | Nukus district |
-| `qonlikol` | район | Канлыкульский район | Qonliköl tumani | Қонликўл тумани | Kanlykul district |
-| `qongirot` | район | Кунградский район | Qönğirot tumani | Қўнғирот тумани | Kungrad district |
-| `qoraozak` | район | Караузякский район | Qoraözak tumani | Қораўзак тумани | Karauzak district |
-| `shumanay` | район | Шуманайский район | Şumanay tumani | Шуманай тумани | Shumanai district |
-| `taxiatosh` | район | Тахиаташский район | Taxiatoş tumani | Тахиатош тумани | Takhiatash district |
-| `taxtakopir` | район | Тахтакупырский район | Taxtaköpir tumani | Тахтакўпир тумани | Takhtakupyr district |
-| `tortkol` | район | Турткульский район | Törtköl tumani | Тўрткўл тумани | Turtkul district |
-| `xojayli` | район | Ходжейлийский район | Xöjayli tumani | Хўжайли тумани | Khojeyli district |
+| Код | Тип | Русский | Oʻzbekcha (lotin) | Ўзбекча (кирилл) | English | Акты |
+|---|---|---|---|---|---|---|
+| `nukus_city` | город | город Нукус | Nukus şahri | Нукус шаҳри | Nukus city | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `amudaryo` | район | Амударьинский район | Amudaryo tumani | Амударё тумани | Amudarya district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `beruniy` | район | Берунийский район | Beruniy tumani | Беруний тумани | Beruniy district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `bozatov` | район | Бозатауский район | Bözatov tumani | Бўзатов тумани | Bozatau district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qonlikol` | район | Канлыкульский район | Qonliköl tumani | Қонликўл тумани | Kanlykul district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qoraozak` | район | Караузякский район | Qoraözak tumani | Қораўзак тумани | Karauzak district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `kegeyli` | район | Кегейлийский район | Kegeyli tumani | Кегейли тумани | Kegeyli district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `qongirot` | район | Кунградский район | Qönğirot tumani | Қўнғирот тумани | Kungrad district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `moynoq` | район | Муйнакский район | Möynoq tumani | Мўйноқ тумани | Muynak district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `nukus` | район | Нукусский район | Nukus tumani | Нукус тумани | Nukus district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `taxiatosh` | район | Тахиаташский район | Taxiatoş tumani | Тахиатош тумани | Takhiatash district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234, УП-5 |
+| `taxtakopir` | район | Тахтакупырский район | Taxtaköpir tumani | Тахтакўпир тумани | Takhtakupyr district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `tortkol` | район | Турткульский район | Törtköl tumani | Тўрткўл тумани | Turtkul district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `xojayli` | район | Ходжейлийский район | Xöjayli tumani | Хўжайли тумани | Khojeyli district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `chimboy` | район | Чимбайский район | Çimboy tumani | Чимбой тумани | Chimbay district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `shumanay` | район | Шуманайский район | Şumanay tumani | Шуманай тумани | Shumanai district | ПП-49, ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
+| `ellikqala` | район | Элликкалинский район | Ellikqalʼa tumani | Элликқалъа тумани | Ellikkala district | ПП-48, УП-190, ПП-12, КМ-783, ПП-234 |
