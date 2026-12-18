@@ -1,0 +1,10 @@
+# /etc/sudoers.d/reduction-deploy — права пользователя, от имени которого GitHub Actions
+# подключается к серверу (DEPLOY_USER). Установка: docs/DEPLOYMENT.md, «Автоматическое развёртывание».
+#
+# Разрешено только одно: запустить /usr/local/sbin/reduction-deploy с ровно одним аргументом
+# из 40 символов 0-9a-f (SHA коммита). Каждый [0-9a-f] ниже — ровно один символ, поэтому
+# запуск без аргумента, с другим или с дополнительными аргументами sudo отклонит.
+# Шаблон-glob работает в любой версии sudo (регулярные выражения — только с 1.9.10).
+# DEPLOY_USER_NAME заменяется именем пользователя при установке.
+Defaults!/usr/local/sbin/reduction-deploy env_reset
+DEPLOY_USER_NAME ALL=(root) NOPASSWD: /usr/local/sbin/reduction-deploy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]

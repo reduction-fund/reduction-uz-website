@@ -151,6 +151,72 @@ curl -sI https://reduction.uz/ru/ | grep -iE "strict-transport|content-security"
 
 ## 7. Обновление сайта
 
+### Автоматическое развёртывание (GitHub Actions)
+
+После успешного CI на push в `main` workflow `.github/workflows/deploy.yml` подключается
+к серверу по SSH и выполняет одну команду — `sudo -n /usr/local/sbin/reduction-deploy <SHA>`,
+где SHA — коммит, прошедший CI. Ручной запуск (Actions → «Развёртывание (production)»)
+передаёт текущий SHA ветки `main`.
+
+Сценарий `deploy/server/reduction-deploy` разворачивает **строго переданный коммит**
+(fast-forward, не `git pull`) и до любых изменений проверяет:
+
+- аргумент — ровно 40 символов `0-9a-f`;
+- не идёт другое развёртывание (`flock`, иначе код 75);
+- рабочая копия `/opt/reduction-uz` чистая и стоит на ветке `main`;
+- после `git fetch` с `https://github.com/reduction-fund/reduction-uz-website.git` переданный
+  коммит — вершина `origin/main` (иначе код 65: в `main` пришёл новый коммит);
+- в GitHub для коммита есть успешный прогон CI на push в `main` (иначе код 66).
+
+Затем: резервная копия (`backup.sh`), переход на коммит, сборка образа, `check --deploy`
+в новом образе и `nginx -t`. Ошибка на этих шагах возвращает рабочую копию и образ
+к прежней версии — работающие контейнеры не затрагиваются. После этого `docker compose up -d`,
+ожидание готовности `web`, проверка, что все сервисы запущены, `check --deploy` в контейнере
+и перечитывание Nginx, если менялась его конфигурация.
+
+Сценарий устанавливается **копией** с владельцем root — из рабочей копии он не запускается.
+Правило sudoers (`deploy/server/reduction-deploy.sudoers`) разрешает пользователю
+развёртывания только этот вызов с одним аргументом-SHA.
+
+Установка или обновление сценария на сервере (`<коммит>` — коммит репозитория, из которого
+берутся файлы; `<sha256>` — контрольная сумма файла из описания изменений):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy -o /tmp/reduction-deploy.new
+echo "<sha256>  /tmp/reduction-deploy.new" | sha256sum -c -
+sudo install -o root -g root -m 0755 /tmp/reduction-deploy.new /usr/local/sbin/reduction-deploy
+```
+
+Правило sudoers (`deploy` — пользователь из секрета `DEPLOY_USER`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/reduction-fund/reduction-uz-website/<коммит>/deploy/server/reduction-deploy.sudoers \
+  | sed 's/^DEPLOY_USER_NAME /deploy /' > /tmp/reduction-deploy.sudoers
+sudo visudo -cf /tmp/reduction-deploy.sudoers
+sudo install -o root -g root -m 0440 /tmp/reduction-deploy.sudoers /etc/sudoers.d/reduction-deploy
+sudo grep -rn reduction-deploy /etc/sudoers /etc/sudoers.d/   # других правил для сценария быть не должно
+```
+
+Безопасная проверка (ничего не меняет: такого коммита нет, сценарий завершится с кодом 65):
+
+```bash
+sudo -u deploy sudo -n /usr/local/sbin/reduction-deploy 0000000000000000000000000000000000000000; echo "код $?"
+```
+
+Не давайте пользователю развёртывания прав на запись в `/opt/reduction-uz` и членства
+в группе `docker`: иначе он может изменить то, что сценарий запускает от root, а SSH-ключ
+из GitHub даёт больше, чем развёртывание проверенного коммита.
+
+### Обновление вручную на сервере
+
+Предпочтительно — тем же сценарием, с SHA текущего `main` (его CI должен быть успешным):
+
+```bash
+sudo /usr/local/sbin/reduction-deploy "$(git ls-remote https://github.com/reduction-fund/reduction-uz-website.git refs/heads/main | cut -f1)"
+```
+
+Или по шагам:
+
 ```bash
 cd /opt/reduction-uz
 ./deploy/scripts/backup.sh                  # копия перед обновлением
@@ -190,9 +256,22 @@ docker compose exec web python manage.py convert_uz_latin
 и справочники), адреса страниц и обращения в бот не трогает. Повторный
 запуск ничего не меняет.
 
-Откат: вернуть предыдущий коммит (`git checkout <коммит>`), пересобрать
-и перезапустить. Если новая версия меняла структуру базы — восстановить копию,
-сделанную перед обновлением.
+### Откат
+
+Прежний коммит указан в журнале развёртывания («развёрнут … (был …)», а также
+`journalctl -t reduction-deploy`); образ прежней версии сохраняется как `reduction-web:previous`.
+Команды `git` выполняйте от имени владельца `/opt/reduction-uz`:
+
+```bash
+cd /opt/reduction-uz
+git reset --keep <прежний SHA>                          # ветка main остаётся, история не теряется
+sudo docker image tag reduction-web:previous reduction-web:latest
+sudo docker compose up -d
+```
+
+Если новая версия меняла структуру базы — восстановите копию, сделанную перед
+обновлением (`deploy/scripts/restore.sh`, раздел 6). Следующее автоматическое развёртывание
+снова переведёт сервер на вершину `main` — исправление нужно сначала внести в `main`.
 
 ### Обновление PostgreSQL до новой мажорной версии
 

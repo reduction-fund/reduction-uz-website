@@ -1,0 +1,247 @@
+#!/usr/bin/env bash
+# Развёртывание production reduction.uz строго до заданного коммита.
+#
+# Использование (от root, обычно через sudo из GitHub Actions):
+#   sudo -n /usr/local/sbin/reduction-deploy <40-символьный SHA коммита>
+#
+# Установка на сервере — см. docs/DEPLOYMENT.md, раздел «Автоматическое развёртывание».
+# Файл устанавливается КОПИЕЙ в /usr/local/sbin (владелец root, права 0755) и из рабочей
+# копии проекта не запускается: иначе тот, кто может менять файлы проекта, менял бы и
+# то, что выполняется от root.
+#
+# Порядок работы:
+#   1. Проверки, которые ничего не меняют: аргумент; одна копия скрипта (flock); рабочая копия
+#      чистая и стоит на ветке main; после fetch переданный SHA — вершина origin/main;
+#      в GitHub для него есть успешный прогон CI (push в main); его можно получить fast-forward.
+#   2. Резервная копия базы и media (deploy/scripts/backup.sh).
+#   3. Рабочая копия переводится строго на переданный SHA (fast-forward, не git pull),
+#      собирается образ, новый образ и конфигурация Nginx проверяются.
+#      Любая ошибка на этом этапе возвращает рабочую копию и образ к прежней версии —
+#      работающие контейнеры не затрагиваются.
+#   4. docker compose up -d (миграции применяет web при старте), ожидание готовности,
+#      manage.py check --deploy в работающем контейнере.
+#
+# Коды завершения:
+#   0  — развёрнуто;
+#   64 — неверный аргумент;
+#   65 — переданный коммит уже не вершина main (в main пришёл новый коммит) — ничего не изменено;
+#   66 — для коммита нет успешного CI — ничего не изменено;
+#   75 — уже идёт другое развёртывание — ничего не изменено;
+#   1  — прочие ошибки (до шага 4 — с возвратом к прежней версии).
+set -Eeuo pipefail
+umask 022
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C.UTF-8 GIT_TERMINAL_PROMPT=0
+
+# ------------------------------------------------------------------ настройки
+# Меняются только правкой этого файла (владелец root). Переменные окружения с префиксом
+# REDUCTION_DEPLOY_ учитываются лишь при запуске root напрямую, без sudo (для проверок).
+APP_DIR=/opt/reduction-uz
+BRANCH=main
+REPO_SLUG=reduction-fund/reduction-uz-website
+REPO_URL="https://github.com/${REPO_SLUG}.git"
+CI_WORKFLOW_PATH=.github/workflows/ci.yml
+GITHUB_API=https://api.github.com
+BACKUP_DIR=/var/backups/reduction
+LOCK_FILE=/run/reduction-deploy.lock
+APP_IMAGE=reduction-web:latest
+ROLLBACK_IMAGE=reduction-web:previous
+HEALTH_TIMEOUT=300
+
+if [ -z "${SUDO_USER:-}" ]; then
+    APP_DIR="${REDUCTION_DEPLOY_APP_DIR:-$APP_DIR}"
+    REPO_URL="${REDUCTION_DEPLOY_REPO_URL:-$REPO_URL}"
+    GITHUB_API="${REDUCTION_DEPLOY_GITHUB_API:-$GITHUB_API}"
+    BACKUP_DIR="${REDUCTION_DEPLOY_BACKUP_DIR:-$BACKUP_DIR}"
+    LOCK_FILE="${REDUCTION_DEPLOY_LOCK_FILE:-$LOCK_FILE}"
+    HEALTH_TIMEOUT="${REDUCTION_DEPLOY_HEALTH_TIMEOUT:-$HEALTH_TIMEOUT}"
+fi
+
+# ------------------------------------------------------------------ вспомогательное
+log() { printf '%s [reduction-deploy] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+die() {
+    local code="$1"
+    shift
+    log "ОШИБКА: $*" >&2
+    exit "$code"
+}
+
+# git выполняется от имени владельца рабочей копии: root не запускает хуки и
+# настройки репозитория, которые может менять другой пользователь.
+git_app() {
+    if [ "$APP_OWNER" = root ]; then
+        git -C "$APP_DIR" "$@"
+    else
+        runuser -u "$APP_OWNER" -- env HOME="$APP_OWNER_HOME" GIT_TERMINAL_PROMPT=0 git -C "$APP_DIR" "$@"
+    fi
+}
+
+compose() { docker compose --project-directory "$APP_DIR" "$@"; }
+
+# Запущен ли сервис (весь вывод читается целиком: grep -q в конвейере с pipefail ненадёжен).
+service_running() {
+    local running
+    running="$(compose ps --status running --services)"
+    grep -qx "$1" <<<"$running"
+}
+
+# Проверка через публичный API GitHub, что для коммита есть успешный прогон CI
+# на push в main этого репозитория (повтор на случай задержки обновления API).
+ci_succeeded() {
+    local attempt
+    for attempt in 1 2 3; do
+        if python3 -I - "$GITHUB_API" "$REPO_SLUG" "$1" "$BRANCH" "$CI_WORKFLOW_PATH" <<'PY'; then
+import json
+import sys
+import urllib.request
+
+api, repo, sha, branch, path = sys.argv[1:6]
+url = f"{api}/repos/{repo}/actions/runs?head_sha={sha}&event=push&branch={branch}&per_page=100"
+request = urllib.request.Request(
+    url,
+    headers={"Accept": "application/vnd.github+json", "User-Agent": "reduction-deploy"},
+)
+try:
+    with urllib.request.urlopen(request, timeout=20) as response:
+        runs = json.load(response).get("workflow_runs", [])
+except Exception as exc:  # сеть, ограничение частоты запросов, неверный ответ
+    print(f"API GitHub недоступен: {type(exc).__name__}", file=sys.stderr)
+    sys.exit(2)
+ok = any(
+    run.get("head_sha") == sha
+    and run.get("path") == path
+    and run.get("event") == "push"
+    and run.get("head_branch") == branch
+    and run.get("status") == "completed"
+    and run.get("conclusion") == "success"
+    and (run.get("head_repository") or {}).get("full_name") == repo
+    for run in runs
+)
+sys.exit(0 if ok else 1)
+PY
+            return 0
+        fi
+        [ "$attempt" -lt 3 ] && sleep 10
+    done
+    return 1
+}
+
+# ------------------------------------------------------------------ 1. проверки без изменений
+[ "$(id -u)" -eq 0 ] || die 1 "запускайте от root (sudo -n $0 <SHA>)"
+[ "$#" -eq 1 ] || die 64 "нужен ровно один аргумент — SHA коммита"
+TARGET_SHA="$1"
+[[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || die 64 "SHA должен состоять из 40 символов 0-9a-f"
+
+# Одна копия скрипта: второе развёртывание сразу отказывается, а не ждёт и не мешает первому.
+[ -L "$LOCK_FILE" ] && die 1 "файл блокировки $LOCK_FILE — символическая ссылка"
+exec 9>>"$LOCK_FILE"
+flock -n 9 || die 75 "уже идёт другое развёртывание — ничего не изменено"
+
+[ -d "$APP_DIR/.git" ] || die 1 "нет рабочей копии git в $APP_DIR"
+APP_OWNER="$(stat -c %U "$APP_DIR/.git")"
+APP_OWNER_HOME="$(getent passwd "$APP_OWNER" | cut -d: -f6 || true)"
+[ -n "$APP_OWNER_HOME" ] || die 1 "не удалось определить владельца $APP_DIR/.git"
+cd "$APP_DIR"
+
+log "Запрошено развёртывание ${TARGET_SHA:0:12}"
+current_branch="$(git_app symbolic-ref --quiet --short HEAD || true)"
+[ "$current_branch" = "$BRANCH" ] || die 1 "рабочая копия не на ветке $BRANCH (сейчас: ${current_branch:-отделённый HEAD})"
+if [ -n "$(git_app status --porcelain=v1 --untracked-files=normal)" ]; then
+    git_app status --short >&2
+    die 1 "в рабочей копии есть изменения или неотслеживаемые файлы — ничего не изменено"
+fi
+PREV_SHA="$(git_app rev-parse HEAD)"
+
+# Вершина main берётся с фиксированного адреса, а не из настроек remote в рабочей копии.
+git_app fetch --quiet --no-tags "$REPO_URL" "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+REMOTE_SHA="$(git_app rev-parse "refs/remotes/origin/$BRANCH")"
+if [ "$REMOTE_SHA" != "$TARGET_SHA" ]; then
+    die 65 "вершина origin/$BRANCH — ${REMOTE_SHA:0:12}, а не ${TARGET_SHA:0:12}: в main пришёл новый коммит, развёртывание отменено (его выполнит CI нового коммита) — ничего не изменено"
+fi
+git_app cat-file -e "${TARGET_SHA}^{commit}" || die 1 "коммит ${TARGET_SHA:0:12} не найден"
+ci_succeeded "$TARGET_SHA" || die 66 "не подтверждён успешный прогон CI для ${TARGET_SHA:0:12} (push в $BRANCH) — ничего не изменено"
+git_app merge-base --is-ancestor "$PREV_SHA" "$TARGET_SHA" \
+    || die 1 "текущий ${PREV_SHA:0:12} не является предком ${TARGET_SHA:0:12} (локальные коммиты?) — ничего не изменено"
+log "Проверено: ${TARGET_SHA:0:12} — вершина $BRANCH, CI успешен; сейчас развёрнут ${PREV_SHA:0:12}"
+
+# ------------------------------------------------------------------ 2. резервная копия
+log "Резервная копия базы и media → $BACKUP_DIR"
+BACKUP_DIR="$BACKUP_DIR" "$APP_DIR/deploy/scripts/backup.sh"
+
+# ------------------------------------------------------------------ 3. подготовка новой версии
+PHASE=prepare
+image_saved=0
+restore_previous() {
+    log "Возврат рабочей копии к ${PREV_SHA:0:12}; работающие контейнеры не менялись"
+    git_app reset --quiet --keep "$PREV_SHA" || log "не удалось вернуть рабочую копию: git reset --keep $PREV_SHA"
+    if [ "$image_saved" = 1 ]; then
+        docker image tag "$ROLLBACK_IMAGE" "$APP_IMAGE" || log "не удалось вернуть тег образа $APP_IMAGE"
+    fi
+}
+on_exit() {
+    local rc=$?
+    [ "$rc" -eq 0 ] && return
+    case "${PHASE:-}" in
+        prepare) restore_previous ;;
+        switch)
+            log "Сбой после запуска новой версии ${TARGET_SHA:0:12} (была ${PREV_SHA:0:12})."
+            log "Журналы: docker compose logs --tail=200 web. Откат: см. docs/DEPLOYMENT.md, «Откат»."
+            ;;
+    esac
+}
+trap on_exit EXIT
+
+if docker image inspect "$APP_IMAGE" >/dev/null 2>&1; then
+    docker image tag "$APP_IMAGE" "$ROLLBACK_IMAGE"
+    image_saved=1
+fi
+
+log "Переход на ${TARGET_SHA:0:12} (fast-forward)"
+git_app merge --quiet --ff-only "$TARGET_SHA"
+[ "$(git_app rev-parse HEAD)" = "$TARGET_SHA" ] || die 1 "после обновления HEAD не равен ${TARGET_SHA:0:12}"
+[ -z "$(git_app status --porcelain=v1 --untracked-files=normal)" ] || die 1 "рабочая копия изменена после обновления"
+
+compose config --quiet
+log "Сборка образа"
+compose build --pull
+
+log "Проверка нового образа: manage.py check --deploy"
+compose run --rm --no-deps -T -e DJANGO_MIGRATE=0 web python manage.py check --deploy
+
+nginx_running=0
+if service_running nginx; then
+    nginx_running=1
+    log "Проверка конфигурации Nginx"
+    compose exec -T nginx nginx -t -q
+fi
+
+# ------------------------------------------------------------------ 4. запуск новой версии
+PHASE=switch
+log "Запуск новой версии"
+compose up -d
+
+log "Ожидание готовности web (до ${HEALTH_TIMEOUT} с)"
+deadline=$((SECONDS + HEALTH_TIMEOUT))
+while :; do
+    web_id="$(compose ps -q web)"
+    status="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$web_id" 2>/dev/null || echo unknown)"
+    [ "$status" = healthy ] && break
+    [ "$SECONDS" -ge "$deadline" ] && die 1 "web не стал healthy за ${HEALTH_TIMEOUT} с (состояние: $status)"
+    sleep 5
+done
+for service in $(compose config --services); do
+    service_running "$service" || die 1 "сервис $service не запущен"
+done
+
+log "manage.py check --deploy в работающем контейнере"
+compose exec -T web python manage.py check --deploy
+
+if [ "$nginx_running" = 1 ] && ! git_app diff --quiet "$PREV_SHA" "$TARGET_SHA" -- deploy/nginx; then
+    log "Конфигурация Nginx изменилась — перечитывание"
+    compose exec -T nginx nginx -s reload
+fi
+
+PHASE=finished
+docker image prune -f >/dev/null || true
+logger -t reduction-deploy "развёрнут ${TARGET_SHA} (был ${PREV_SHA})" 2>/dev/null || true
+log "Готово: развёрнут ${TARGET_SHA:0:12} (был ${PREV_SHA:0:12})"
