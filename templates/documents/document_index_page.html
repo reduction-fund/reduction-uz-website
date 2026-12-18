@@ -5,6 +5,7 @@
 <div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
     {% include "includes/section_menu.html" %}
     <div class="page-content">
+    {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
     {% if categories or years %}
     <form class="filters" method="get" action="{% pageurl page %}">
         {% if categories %}
@@ -33,7 +34,7 @@
     {% include "includes/pagination.html" with page_obj=documents_page %}
     {% elif active_category or active_year %}
     <p class="empty-state">{% translate "Nothing was found. Try changing your query." %}</p>
-    {% else %}
+    {% elif not page.body %}
     {% include "includes/empty_page.html" %}
     {% endif %}
     </div>

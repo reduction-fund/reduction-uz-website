@@ -36,8 +36,15 @@ class DocumentIndexPage(SectionMenuMixin, Page):
         default=True,
         help_text="Снимите отметку для раздела утративших силу документов.",
     )
+    body = StreamField(
+        BodyBlock(),
+        blank=True,
+        verbose_name="Текст раздела",
+        help_text="Выводится над списком документов: перечень актов со ссылками, таблицы отчётов и т. п.",
+    )
 
-    content_panels = Page.content_panels + [FieldPanel("intro")]
+    content_panels = Page.content_panels + [FieldPanel("intro"), FieldPanel("body")]
+    search_fields = Page.search_fields + [index.SearchField("intro"), index.SearchField("body")]
     settings_panels = Page.settings_panels + [FieldPanel("show_on_home")]
     parent_page_types = CONTAINER_PAGE_TYPES
     subpage_types = ["site_documents.DocumentPage"]

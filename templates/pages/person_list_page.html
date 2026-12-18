@@ -7,20 +7,23 @@
     <div class="page-content">
         {% with people=page.people.all %}
         {% if people %}
-        <div class="people">
-            {% for person in people %}
-            {% ifchanged person.group %}{% if person.group %}<h2 class="people__group">{{ person.group }}</h2>{% endif %}{% endifchanged %}
+        {% regroup people by group as groups %}
+        <div class="people{% if page.layout == 'leaders' %} people--leaders{% endif %}">
+            {% for grp in groups %}
+            {% if grp.grouper and grp.list|length > 1 %}<h2 class="people__group">{{ grp.grouper }}</h2>{% endif %}
+            {% for person in grp.list %}
             <article class="person-card">
                 <div class="person-card__photo">
-                    {% if person.photo %}{% picture person.photo format-{webp,jpeg} fill-240x300 loading="lazy" alt="" %}
+                    {% if person.photo %}{% picture person.photo format-{webp,jpeg} fill-400x500-c75 loading="lazy" alt=person.full_name %}
                     {% else %}<span class="person-card__placeholder" aria-hidden="true">{% icon "users" %}</span>{% endif %}
                 </div>
                 <div class="person-card__body">
+                    {% if grp.grouper and grp.list|length == 1 %}<span class="person-card__group">{{ grp.grouper }}</span>{% endif %}
                     <h3 class="person-card__name">{{ person.full_name }}</h3>
                     <p class="person-card__position">{{ person.position }}</p>
                     {% if person.phone or person.email or person.reception %}
                     <ul class="person-card__contacts">
-                        {% if person.phone %}<li>{% icon "phone" %}<a href="tel:{{ person.phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ person.phone }}</a></li>{% endif %}
+                        {% if person.phone %}<li>{% icon "phone" %}<a href="tel:{{ person.phone|tel_href }}">{{ person.phone }}</a></li>{% endif %}
                         {% if person.email %}<li>{% icon "mail" %}<a href="mailto:{{ person.email }}">{{ person.email }}</a></li>{% endif %}
                         {% if person.reception %}<li>{% icon "clock" %}<span>{% translate "Reception days" %}: {{ person.reception }}</span></li>{% endif %}
                     </ul>
@@ -33,6 +36,7 @@
                     {% endif %}
                 </div>
             </article>
+            {% endfor %}
             {% endfor %}
         </div>
         {% elif not page.body %}

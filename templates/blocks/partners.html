@@ -1,0 +1,17 @@
+{% load i18n wagtailimages_tags site_tags %}
+<section class="partners">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    <ul class="partners__grid">
+        {% for partner in value.partners %}
+        <li class="partner-card">
+            <div class="partner-card__logo">
+                {% if partner.logo %}{% image partner.logo max-320x160 loading="lazy" alt="" %}
+                {% else %}<span class="partner-card__placeholder" aria-hidden="true">{% icon "building" %}</span>{% endif %}
+            </div>
+            <h3 class="partner-card__name">{{ partner.name }}</h3>
+            {% if partner.description %}<p class="partner-card__text">{{ partner.description }}</p>{% endif %}
+            {% if partner.url %}<a class="partner-card__link" href="{{ partner.url }}" target="_blank" rel="noopener">{% translate "Official website" %}{% icon "external" %}<span class="visually-hidden"> — {{ partner.name }}</span></a>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>

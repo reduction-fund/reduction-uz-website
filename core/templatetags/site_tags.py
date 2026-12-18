@@ -1,6 +1,7 @@
 """Шаблонные теги: меню, хлебные крошки, переключатель языков, даты."""
 
 import datetime
+import re
 
 from django import template
 from django.conf import settings
@@ -324,3 +325,82 @@ def link_attrs(context, page):
 def localized_page(page):
     """Перевод страницы на активный язык (если опубликован), иначе сама страница."""
     return getattr(page, "localized", page) if page else page
+
+
+NUMBER_RE = re.compile(r"[-+−]?\d[\d\s\u00a0\u202f]*([.,]\d+)?\s*%?")
+
+
+@register.simple_tag
+def grid_table(value, header_rows=0):
+    """Строки таблицы с объединёнными ячейками (блок «Таблица с объединением ячеек»).
+
+    Возвращает {"head": [...], "body": [...]}; каждая строка — список ячеек
+    {"text", "rowspan", "colspan", "strong"}. Ячейки, перекрытые объединением, пропускаются.
+    """
+    value = value or {}
+    data = value.get("data") or []
+    spans = {}
+    covered = set()
+    for merge in value.get("mergeCells") or []:
+        try:
+            row, col = int(merge["row"]), int(merge["col"])
+            rowspan, colspan = max(1, int(merge.get("rowspan", 1))), max(1, int(merge.get("colspan", 1)))
+        except (KeyError, TypeError, ValueError):
+            continue
+        spans[(row, col)] = (rowspan, colspan)
+        for r in range(row, row + rowspan):
+            for c in range(col, col + colspan):
+                if (r, c) != (row, col):
+                    covered.add((r, c))
+    strong = {
+        (int(cell.get("row", -1)), int(cell.get("col", -1)))
+        for cell in value.get("cell") or []
+        if "is-head" in str(cell.get("className", ""))
+    }
+    rows = []
+    for r, row in enumerate(data):
+        cells = []
+        for c, text in enumerate(row or []):
+            if (r, c) in covered:
+                continue
+            rowspan, colspan = spans.get((r, c), (1, 1))
+            text = "" if text is None else str(text)
+            cells.append(
+                {
+                    "text": text,
+                    "rowspan": rowspan,
+                    "colspan": colspan,
+                    "strong": (r, c) in strong,
+                    "numeric": c > 0 and bool(NUMBER_RE.fullmatch(text.strip())),
+                }
+            )
+        rows.append(cells)
+    header_rows = max(0, min(int(header_rows or 0), len(rows)))
+    return {"head": rows[:header_rows], "body": rows[header_rows:]}
+
+
+@register.filter
+def tel_href(phone):
+    """Номер для ссылки tel:, без добавочного: «+998 71 238 69 00 (3359)» → «+998712386900»."""
+
+    main = re.split(r"\(|доб|ext|qöş|қўш", str(phone or ""), maxsplit=1, flags=re.IGNORECASE)[0]
+    digits = re.sub(r"\D", "", main)
+    return f"+{digits}" if main.strip().startswith("+") else digits
+
+
+@register.simple_tag
+def glossary_groups(items):
+    """Термины словаря по алфавиту, сгруппированные по первой букве (кавычки и знаки пропускаются)."""
+
+    def key(item):
+        term = str(item.get("term") or "")
+        return re.sub(r"^[^\w]+", "", term).casefold()
+
+    groups = []
+    for item in sorted(items, key=key):
+        letter = (key(item)[:1] or "#").upper()
+        if groups and groups[-1]["letter"] == letter:
+            groups[-1]["items"].append(item)
+        else:
+            groups.append({"letter": letter, "items": [item]})
+    return groups

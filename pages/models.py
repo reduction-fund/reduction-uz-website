@@ -147,9 +147,16 @@ class PersonListPage(SectionMenuMixin, Page):
         verbose_name="Дополнительная информация",
         help_text="Выводится под списком сотрудников.",
     )
+    layout = models.CharField(
+        "Вид списка",
+        max_length=20,
+        choices=[("grid", "Карточки в две колонки"), ("leaders", "Крупные карточки (руководство)")],
+        default="grid",
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
+        FieldPanel("layout"),
         InlinePanel("people", label="Сотрудники", heading="Сотрудники"),
         FieldPanel("body"),
     ]
