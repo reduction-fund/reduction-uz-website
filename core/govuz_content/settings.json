@@ -1,0 +1,22 @@
+{
+ "address_uz_latn": "100027, Toşkent şahri, Qoratoş köçasi, 1-uy",
+ "working_hours_uz_latn": "Duşanba – Juma 9:00 - 18:00.\nTuşlik: 13:00 - 14:00.\nDam oliş kunlari: Şanba, Yakşanba",
+ "directions_uz_latn": "Metro: Xalqlar döstligi bekati.\nAvtobuslar: № 100, 11, 13, 32, 47, 76, 81, 103, 118, 126, 141, 196.",
+ "phone": "+998 71 238 69 96",
+ "trust_phone": "+998 71 238 69 96",
+ "email": "info@reduction.uz",
+ "map": {
+  "longitude": "69.237651",
+  "latitude": "41.311950",
+  "zoom": "16"
+ },
+ "address_uz_cyrl": "100027, Тошкент шаҳри, Қоратош кўчаси, 1-уй",
+ "working_hours_uz_cyrl": "Душанба – Жума 9:00 - 18:00.\nТушлик: 13:00 - 14:00.\nДам олиш кунлари: Шанба, Якшанба",
+ "directions_uz_cyrl": "Метро: Халқлар дўстлиги бекати.\nАвтобуслар: № 100, 11, 13, 32, 47, 76, 81, 103, 118, 126, 141, 196.",
+ "address_ru": "100027, город Ташкент, улица Караташ, дом 1",
+ "working_hours_ru": "Понедельник – Пятница 9:00 – 18:00.\nОбед: 13:00 - 14:00.\nВыходные дни: Суббота, Воскресенье",
+ "directions_ru": "Метро: станция Дружба народов.\nАвтобусы: № 100, 11, 13, 32, 47, 76, 81, 103, 118, 126, 141, 196.",
+ "address_en": "100027, Tashkent city, Karatash Street, 1",
+ "working_hours_en": "Monday to Friday 9:00 - 18:00.\nLunch: 13:00 - 14:00.\nDays off: Saturday, Sunday",
+ "directions_en": "Metro: Friendship of Peoples Station.\nBuses: No. 100, 11, 13, 32, 47, 76, 81, 103, 118, 126, 141, 196."
+}

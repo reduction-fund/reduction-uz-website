@@ -1,10 +1,11 @@
 """Блоки содержимого страниц (StreamField), общие для всех типов страниц."""
 
 from wagtail import blocks
+from wagtail.contrib.table_block.blocks import TableBlock as GridTableBlock
 from wagtail.contrib.typed_table_block.blocks import TypedTableBlock
 from wagtail.documents.blocks import DocumentChooserBlock
 from wagtail.embeds.blocks import EmbedBlock
-from wagtail.images.blocks import ImageBlock
+from wagtail.images.blocks import ImageBlock, ImageChooserBlock
 
 from .icons import ICON_CHOICES
 
@@ -220,6 +221,127 @@ class QuickLinkBlock(blocks.StructBlock):
         return value
 
 
+class DataTableBlock(blocks.StructBlock):
+    """Таблица с объединёнными ячейками (отчёты, сводные данные)."""
+
+    caption = blocks.TextBlock(label="Название таблицы", required=False)
+    unit = blocks.CharBlock(label="Единица измерения", required=False, max_length=60, help_text="Например: млн сум")
+    header_rows = blocks.IntegerBlock(
+        label="Строк в шапке таблицы",
+        min_value=0,
+        max_value=5,
+        default=1,
+        help_text="Сколько первых строк — заголовки столбцов.",
+    )
+    table = GridTableBlock(
+        label="Таблица",
+        table_options={"mergeCells": True, "contextMenu": True, "startRows": 4, "startCols": 3},
+    )
+
+    class Meta:
+        icon = "table"
+        label = "Таблица с объединением ячеек"
+        template = "blocks/data_table.html"
+
+
+class ProgramDetailBlock(blocks.StructBlock):
+    label = blocks.CharBlock(label="Название пункта", max_length=80, help_text="Например: Цель, Примечание")
+    text = blocks.RichTextBlock(label="Текст", features=RICH_FEATURES)
+
+
+class ProgramCardBlock(blocks.StructBlock):
+    title = blocks.CharBlock(label="Название вида помощи", max_length=400)
+    amount = blocks.RichTextBlock(label="Размер", features=INLINE_FEATURES, required=False)
+    details = blocks.ListBlock(ProgramDetailBlock(), label="Пункты", default=[])
+
+
+class ProgramsBlock(blocks.StructBlock):
+    """Карточки видов финансовой помощи: ссуда, субсидия, грант."""
+
+    heading = blocks.CharBlock(label="Заголовок", required=False)
+    cards = blocks.ListBlock(ProgramCardBlock(), label="Виды помощи")
+
+    class Meta:
+        icon = "list-ul"
+        label = "Виды финансовой помощи"
+        template = "blocks/programs.html"
+
+
+class PartnerBlock(blocks.StructBlock):
+    logo = ImageChooserBlock(label="Логотип", required=False)
+    name = blocks.CharBlock(label="Название", max_length=250)
+    description = blocks.TextBlock(label="Описание", required=False)
+    url = blocks.URLBlock(label="Официальный сайт", required=False)
+
+
+class PartnersBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label="Заголовок группы", required=False)
+    partners = blocks.ListBlock(PartnerBlock(), label="Партнёры")
+
+    class Meta:
+        icon = "group"
+        label = "Партнёры"
+        template = "blocks/partners.html"
+
+
+class OrgUnitBlock(blocks.StructBlock):
+    name = blocks.CharBlock(label="Подразделение / должность", max_length=300)
+    staff = blocks.IntegerBlock(label="Штатная численность", required=False, min_value=0)
+
+
+class OrgChartBlock(blocks.StructBlock):
+    """Организационная структура: руководитель → заместитель → подразделения."""
+
+    head = blocks.CharBlock(label="Руководитель", max_length=200)
+    deputy = blocks.CharBlock(label="Заместитель", required=False, max_length=200)
+    units = blocks.ListBlock(OrgUnitBlock(), label="Подразделения")
+    note = blocks.TextBlock(label="Примечание", required=False)
+
+    class Meta:
+        icon = "site"
+        label = "Организационная структура"
+        template = "blocks/org_chart.html"
+
+
+class DefinitionItemBlock(blocks.StructBlock):
+    term = blocks.CharBlock(label="Термин / название", max_length=250)
+    description = blocks.RichTextBlock(label="Описание / значение", features=RICH_FEATURES)
+
+
+class DefinitionsBlock(blocks.StructBlock):
+    """Словарь терминов или список «название — значение» (реквизиты, контакты)."""
+
+    heading = blocks.CharBlock(label="Заголовок", required=False)
+    style = blocks.ChoiceBlock(
+        label="Вид",
+        choices=[("glossary", "Словарь терминов (с алфавитным указателем)"), ("details", "Реквизиты / сведения")],
+        default="details",
+    )
+    items = blocks.ListBlock(DefinitionItemBlock(), label="Пункты")
+
+    class Meta:
+        icon = "list-ol"
+        label = "Термины / реквизиты"
+        template = "blocks/definitions.html"
+
+
+class LegalActBlock(blocks.StructBlock):
+    title = blocks.CharBlock(label="Вид, дата и номер акта", max_length=300)
+    name = blocks.CharBlock(label="Название акта", required=False, max_length=600)
+    description = blocks.TextBlock(label="Краткое описание", required=False)
+    url = blocks.URLBlock(label="Ссылка на текст (lex.uz)", required=False)
+
+
+class LegalActsBlock(blocks.StructBlock):
+    heading = blocks.CharBlock(label="Заголовок", required=False)
+    items = blocks.ListBlock(LegalActBlock(), label="Нормативные акты")
+
+    class Meta:
+        icon = "doc-full-inverse"
+        label = "Нормативные правовые акты"
+        template = "blocks/legal_acts.html"
+
+
 class TelegramBotBlock(blocks.StaticBlock):
     """Кнопка антикоррупционного Telegram-бота. Адрес бота берётся из настроек бота."""
 
@@ -247,3 +369,9 @@ class BodyBlock(blocks.StreamBlock):
     cta = CallToActionBlock()
     telegram_bot = TelegramBotBlock()
     video = VideoBlock()
+    data_table = DataTableBlock()
+    programs = ProgramsBlock()
+    partners = PartnersBlock()
+    org_chart = OrgChartBlock()
+    definitions = DefinitionsBlock()
+    legal_acts = LegalActsBlock()

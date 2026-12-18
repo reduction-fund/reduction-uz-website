@@ -26,6 +26,11 @@ PY
 
 if [ "${DJANGO_MIGRATE:-0}" = "1" ]; then
     python manage.py migrate --noinput
+    # Разовый перенос постоянных разделов с gov.uz/mj: заполняет только пустые страницы
+    # и поля, повторно не выполняется. Ошибка переноса не мешает запуску сайта.
+    if [ "${DJANGO_IMPORT_GOVUZ:-1}" = "1" ]; then
+        python manage.py import_govuz --once || echo "Перенос с gov.uz не выполнен — см. журнал выше" >&2
+    fi
 fi
 
 exec "$@"

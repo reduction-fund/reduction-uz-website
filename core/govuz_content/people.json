@@ -1,0 +1,1141 @@
+{
+ "fund/leadership": {
+  "source": "https://gov.uz/oz/mj/guides",
+  "people": {
+   "uz-latn": [
+    {
+     "gov_id": 10165,
+     "group": "",
+     "full_name": "Davlatov Alişer Saparoviç",
+     "position": "Ijro etuvçi direktor",
+     "phone": "+998 71 238 69 00 (3359)",
+     "email": "davlatov@reduction.uz",
+     "reception": "Çorşanba 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10165.jpg"
+    },
+    {
+     "gov_id": 10180,
+     "group": "",
+     "full_name": "Kurbanov Xudaynazar Xamdamoviç",
+     "position": "Direktor örinbosari",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "x.kurbanov@reduction.uz",
+     "reception": "Juma 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10180.jpg"
+    }
+   ],
+   "uz-cyrl": [
+    {
+     "gov_id": 10165,
+     "group": "",
+     "full_name": "Давлатов Алишер Сапарович",
+     "position": "Ижро этувчи директор",
+     "phone": "+998 71 238 69 00 (3359)",
+     "email": "davlatov@reduction.uz",
+     "reception": "Чоршанба 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10165.jpg"
+    },
+    {
+     "gov_id": 10180,
+     "group": "",
+     "full_name": "Қурбанов Ҳудайназар Ҳамдамович",
+     "position": "Директор ўринбосари",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "x.kurbanov@reduction.uz",
+     "reception": "Жума 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10180.jpg"
+    }
+   ],
+   "ru": [
+    {
+     "gov_id": 10165,
+     "group": "",
+     "full_name": "Давлатов Алишер Сапарович",
+     "position": "Исполнительный директор",
+     "phone": "+998 71 238 69 00 (3359)",
+     "email": "davlatov@reduction.uz",
+     "reception": "Среда 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10165.jpg"
+    },
+    {
+     "gov_id": 10180,
+     "group": "",
+     "full_name": "Курбанов Худайназар Хамдамович",
+     "position": "Заместитель директора",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "x.kurbanov@reduction.uz",
+     "reception": "Пятница 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10180.jpg"
+    }
+   ],
+   "en": [
+    {
+     "gov_id": 10165,
+     "group": "",
+     "full_name": "Davlatov Alisher Saparovich",
+     "position": "Executive director",
+     "phone": "+998 71 238 69 00 (3359)",
+     "email": "davlatov@reduction.uz",
+     "reception": "Wednesday 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10165.jpg"
+    },
+    {
+     "gov_id": 10180,
+     "group": "",
+     "full_name": "Kurbanov Khudaynazar Khamdamovich",
+     "position": "Deputy Director",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "x.kurbanov@reduction.uz",
+     "reception": "Friday 10:00 - 12:00",
+     "biography": "",
+     "photo": "photos/10180.jpg"
+    }
+   ]
+  }
+ },
+ "fund/central-office": {
+  "source": "https://gov.uz/oz/mj/departments/staff",
+  "people": {
+   "uz-latn": [
+    {
+     "gov_id": 8406,
+     "group": "",
+     "full_name": "Djumayev Saidjon Ernazaroviç",
+     "position": "Rejalaştiriş va moliyalaştiriş bölimi boş mutaxassisi",
+     "phone": "+998 71 238 69 00 (3357)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8406.jpg"
+    },
+    {
+     "gov_id": 8403,
+     "group": "",
+     "full_name": "Xotamov Bekzot Nuraliyeviç",
+     "position": "Buxgalteriya bölimi boşliği",
+     "phone": "+998 71 238 69 00 (3355)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8403.jpg"
+    },
+    {
+     "gov_id": 8404,
+     "group": "",
+     "full_name": "Kurbanov Doniyor Baxtiyoroviç",
+     "position": "Boş yuriskonsult",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8404.jpg"
+    },
+    {
+     "gov_id": 8407,
+     "group": "",
+     "full_name": "Mamatqulov Uktam Muhammadiyeviç",
+     "position": "Xaridlar va ta’minot bölimi boşliği",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8407.jpg"
+    },
+    {
+     "gov_id": 8327,
+     "group": "",
+     "full_name": "Maxkamov Suxrob Olimjonoviç",
+     "position": "Buxgalteriya bölimi boş mutaxassisi",
+     "phone": "+998 71 238 69 00 (3358)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8327.jpg"
+    },
+    {
+     "gov_id": 8290,
+     "group": "",
+     "full_name": "Yusupov Olim Urozoviç",
+     "position": "Xaridlar va ta’minot bölimi boş mutaxassisi",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8290.jpg"
+    },
+    {
+     "gov_id": 8291,
+     "group": "",
+     "full_name": "Qosimxöjaeva Manzuraxon Rustam qizi",
+     "position": "Inson resurslarini boşqariş böyiça kiçik mutaxassis",
+     "phone": "+998 71 238 69 00 (3360)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8291.jpg"
+    },
+    {
+     "gov_id": 8292,
+     "group": "",
+     "full_name": "Yusupova Dilafruz Şodmon qizi",
+     "position": "Murojaatlar bilan işlaş böyiça kiçik mutaxassis",
+     "phone": "+998 71 238 69 00 (3301)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8292.jpg"
+    },
+    {
+     "gov_id": 8293,
+     "group": "",
+     "full_name": "Babadjanov Alijon Alimdjanoviç",
+     "position": "Xöjalik işlari mudiri",
+     "phone": "+998 71 238 69 00 (3366)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8293.jpg"
+    }
+   ],
+   "uz-cyrl": [
+    {
+     "gov_id": 8406,
+     "group": "",
+     "full_name": "Джумаев Саиджон Эрназарович",
+     "position": "Режалаштириш ва молиялаштириш бўлими бош мутахассиси",
+     "phone": "+998 71 238 69 00 (3357)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8406.jpg"
+    },
+    {
+     "gov_id": 8403,
+     "group": "",
+     "full_name": "Ҳотамов Бекзот Нуралиевич",
+     "position": "Бухгалтерия бўлими бошлиғи",
+     "phone": "+998 71 238 69 00 (3355)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8403.jpg"
+    },
+    {
+     "gov_id": 8404,
+     "group": "",
+     "full_name": "Курбанов Дониёр Бахтиёрович",
+     "position": "Бош юрисконсульт",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8404.jpg"
+    },
+    {
+     "gov_id": 8407,
+     "group": "",
+     "full_name": "Маматқулов Уктам Муҳаммадиевич",
+     "position": "Харидлар ва таъминот бўлими бошлиғи",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8407.jpg"
+    },
+    {
+     "gov_id": 8327,
+     "group": "",
+     "full_name": "Махкамов Сухроб Олимжонович",
+     "position": "Бухгалтерия бўлими бош мутахассиси",
+     "phone": "+998 71 238 69 00 (3358)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8327.jpg"
+    },
+    {
+     "gov_id": 8290,
+     "group": "",
+     "full_name": "Юсупов Олим Урозович",
+     "position": "Харидлар ва таъминот бўлими бош мутахассиси",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8290.jpg"
+    },
+    {
+     "gov_id": 8291,
+     "group": "",
+     "full_name": "Қосимхўжаева Манзурахон Рустам қизи",
+     "position": "Инсон ресурсларини бошқариш бўйича кичик мутахассис",
+     "phone": "+998 71 238 69 00 (3360)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8291.jpg"
+    },
+    {
+     "gov_id": 8292,
+     "group": "",
+     "full_name": "Юсупова Дилафруз Шодмон қизи",
+     "position": "Мурожаатлар билан ишлаш бўйича кичик мутахассис",
+     "phone": "+998 71 238 69 00 (3301)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8292.jpg"
+    },
+    {
+     "gov_id": 8293,
+     "group": "",
+     "full_name": "Бабаджанов Алижон Алимджанович",
+     "position": "Хўжалик ишлари мудири",
+     "phone": "+998 71 238 69 00 (3366)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8293.jpg"
+    }
+   ],
+   "ru": [
+    {
+     "gov_id": 8406,
+     "group": "",
+     "full_name": "Джумаев Саиджон Эрназарович",
+     "position": "Главный специалист отдела планирования и финансирования",
+     "phone": "+998 71 238 69 00 (3357)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8406.jpg"
+    },
+    {
+     "gov_id": 8403,
+     "group": "",
+     "full_name": "Хотамов Бекзот Нуралиевич",
+     "position": "Начальник бухгалтерии",
+     "phone": "+998 71 238 69 00 (3355)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8403.jpg"
+    },
+    {
+     "gov_id": 8404,
+     "group": "",
+     "full_name": "Курбанов Дониёр Бахтиёрович",
+     "position": "Главный юрисконсульт",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8404.jpg"
+    },
+    {
+     "gov_id": 8407,
+     "group": "",
+     "full_name": "Маматкулов Уктам Мухаммадиевич",
+     "position": "Начальник отдела закупок и снабжения",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8407.jpg"
+    },
+    {
+     "gov_id": 8327,
+     "group": "",
+     "full_name": "Махкамов Сухроб Олимжонович",
+     "position": "Главный специалист бухгалтерии",
+     "phone": "+998 71 238 69 00 (3358)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8327.jpg"
+    },
+    {
+     "gov_id": 8290,
+     "group": "",
+     "full_name": "Юсупов Олим Урозович",
+     "position": "Главный специалист отдела закупок и снабжения",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8290.jpg"
+    },
+    {
+     "gov_id": 8291,
+     "group": "",
+     "full_name": "Косимходжаева Манзурахон Рустам кизи",
+     "position": "Младший специалист по управлению человеческими ресурсами",
+     "phone": "+998 71 238 69 00 (3360)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8291.jpg"
+    },
+    {
+     "gov_id": 8292,
+     "group": "",
+     "full_name": "Юсупова Дилафруз Шодмон кизи",
+     "position": "Младший специалист по обращениям",
+     "phone": "+998 71 238 69 00 (3301)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8292.jpg"
+    },
+    {
+     "gov_id": 8293,
+     "group": "",
+     "full_name": "Бабаджанов Алижон Алимджанович",
+     "position": "Заведующий хозяйственными делами",
+     "phone": "+998 71 238 69 00 (3366)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8293.jpg"
+    }
+   ],
+   "en": [
+    {
+     "gov_id": 8406,
+     "group": "",
+     "full_name": "Djumayev Saidjon Ernazarovich",
+     "position": "Chief Specialist of the Planning and Financing Department",
+     "phone": "+998 71 238 69 00 (3357)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8406.jpg"
+    },
+    {
+     "gov_id": 8403,
+     "group": "",
+     "full_name": "Khotamov Bekzot Nuraliyevich",
+     "position": "Head of the Accounting Department",
+     "phone": "+998 71 238 69 00 (3355)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8403.jpg"
+    },
+    {
+     "gov_id": 8404,
+     "group": "",
+     "full_name": "Kurbanov Doniyor Bakhtiyorovich",
+     "position": "Chief Legal Counsel",
+     "phone": "+998 71 238 69 00 (3363)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8404.jpg"
+    },
+    {
+     "gov_id": 8407,
+     "group": "",
+     "full_name": "Mamatkulov Uktam Mukhammadievich",
+     "position": "Head of Procurement and Supply",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8407.jpg"
+    },
+    {
+     "gov_id": 8327,
+     "group": "",
+     "full_name": "Makhkamov Sukhrob Olimjonovich",
+     "position": "Chief Accounting Specialist",
+     "phone": "+998 71 238 69 00 (3358)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8327.jpg"
+    },
+    {
+     "gov_id": 8290,
+     "group": "",
+     "full_name": "Yusupov Olim Urozovich",
+     "position": "Lead Specialist, Procurement and Supply Department",
+     "phone": "+998 71 238 69 00 (3356)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8290.jpg"
+    },
+    {
+     "gov_id": 8291,
+     "group": "",
+     "full_name": "Kosimkhujaeva Manzurakhon Rustam kizi",
+     "position": "Junior Human Resources Specialist",
+     "phone": "+998 71 238 69 00 (3360)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8291.jpg"
+    },
+    {
+     "gov_id": 8292,
+     "group": "",
+     "full_name": "Yusupova Dilafruz Shodmon kizi",
+     "position": "Junior Inquiries Specialist",
+     "phone": "+998 71 238 69 00 (3301)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8292.jpg"
+    },
+    {
+     "gov_id": 8293,
+     "group": "",
+     "full_name": "Babadjanov Alijon Alimdjanovich",
+     "position": "Head of Facilities",
+     "phone": "+998 71 238 69 00 (3366)",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8293.jpg"
+    }
+   ]
+  }
+ },
+ "fund/regional-representatives": {
+  "source": "https://gov.uz/oz/mj/departments/regional",
+  "people": {
+   "uz-latn": [
+    {
+     "gov_id": 8294,
+     "group": "Qoraqalpoğiston Respublikasi boşqarmasi",
+     "full_name": "Saburov Qudrat Ğafurjonoviç",
+     "position": "Qoraqalpoğiston Respublikasi hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 94 909 70 77",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8294.jpg"
+    },
+    {
+     "gov_id": 8295,
+     "group": "Andijon viloyati boşqarmasi",
+     "full_name": "Abduvositov Baxodirjon Abduvosit öğli",
+     "position": "Andijon viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 90 755 00 16",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8295.jpg"
+    },
+    {
+     "gov_id": 8296,
+     "group": "Buxoro viloyati boşqarmasi",
+     "full_name": "Mirzaaliyev Anvar Ahat öğli",
+     "position": "Buxoro viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 94 129 19 89",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8296.jpg"
+    },
+    {
+     "gov_id": 8297,
+     "group": "Jizzax viloyati boşqarmasi",
+     "full_name": "Alkarov Xusnutdin Yaxşilikoviç",
+     "position": "Jizzax viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 93 290 77 17",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8297.jpg"
+    },
+    {
+     "gov_id": 8298,
+     "group": "Qaşqadaryo viloyati boşqarmasi",
+     "full_name": "Avlayev Asror Omonquloviç",
+     "position": "Qaşqadaryo viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 88 078 00 10",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8298.jpg"
+    },
+    {
+     "gov_id": 8299,
+     "group": "Navoiy viloyati boşqarmasi",
+     "full_name": "Şakarov Şuxratjon Azamatoviç",
+     "position": "Navoiy viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 94 416 16 66",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8299.jpg"
+    },
+    {
+     "gov_id": 8300,
+     "group": "Namangan viloyati boşqarmasi",
+     "full_name": "Asiljanov Jasurbek Qaxramonjon öğli",
+     "position": "Namangan viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 90 599 15 51",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8300.jpg"
+    },
+    {
+     "gov_id": 8301,
+     "group": "Samarqand viloyati boşqarmasi",
+     "full_name": "Turdinazarov Lutfiddin Nuriddinoviç",
+     "position": "Samarqand viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 95 660 07 90",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8301.jpg"
+    },
+    {
+     "gov_id": 8302,
+     "group": "Surxondaryo viloyati boşqarmasi",
+     "full_name": "Mengniyazov Sirojiddin Çariyeviç",
+     "position": "Surxondaryo viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 99 422 71 72",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8302.jpg"
+    },
+    {
+     "gov_id": 8303,
+     "group": "Sirdaryo viloyati boşqarmasi",
+     "full_name": "Xakimov Botirjon Şokiroviç",
+     "position": "Sirdaryo viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 91 500 76 45",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8303.jpg"
+    },
+    {
+     "gov_id": 8304,
+     "group": "Farğona viloyati boşqarmasi",
+     "full_name": "Bannopov Oybek Mirzaraxmanoviç",
+     "position": "Farğona viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 98 276 22 27",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8304.jpg"
+    },
+    {
+     "gov_id": 8305,
+     "group": "Toşkent viloyati boşqarmasi",
+     "full_name": "Toşqulov Şohruh Ilyoszoda",
+     "position": "Toşkent viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 90 523 35 91",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8305.jpg"
+    },
+    {
+     "gov_id": 8306,
+     "group": "Xorazm viloyati boşqarmasi",
+     "full_name": "Sobirov Ilyos Jumanazar öğli",
+     "position": "Xorazm viloyati hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 93 741 56 07",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8306.jpg"
+    },
+    {
+     "gov_id": 8307,
+     "group": "Toşkent şahar boşqarmasi",
+     "full_name": "Raximjonov Farruxjon Sobirjon öğli",
+     "position": "Toşkent şahar hududiy boşqarmasi boş mutaxassisi",
+     "phone": "+998 99 885 92 95",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8307.jpg"
+    }
+   ],
+   "uz-cyrl": [
+    {
+     "gov_id": 8294,
+     "group": "Қорақалпоғистон Республикаси бошқармаси",
+     "full_name": "Сабуров Қудрат Ғафуржонович",
+     "position": "Қорақалпоғистон Республикаси ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 94 909 70 77",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8294.jpg"
+    },
+    {
+     "gov_id": 8295,
+     "group": "Андижон вилояти бошқармаси",
+     "full_name": "Абдувоситов Баходиржон Абдувосит ўғли",
+     "position": "Андижон вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 90 755 00 16",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8295.jpg"
+    },
+    {
+     "gov_id": 8296,
+     "group": "Бухоро ҳудудий бошқармаси",
+     "full_name": "Мирзаалиев Анвар Аҳат ўғли",
+     "position": "Бухоро вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 94 129 19 89",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8296.jpg"
+    },
+    {
+     "gov_id": 8297,
+     "group": "Жиззах вилояти бошқармаси",
+     "full_name": "Алкаров Хуснутдин Яхшиликович",
+     "position": "Жиззах вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 93 290 77 17",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8297.jpg"
+    },
+    {
+     "gov_id": 8298,
+     "group": "Қашқадарё вилояти бошқармаси",
+     "full_name": "Авлаев Асрор Омонқулович",
+     "position": "Қашкадарё вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 88 078 00 10",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8298.jpg"
+    },
+    {
+     "gov_id": 8299,
+     "group": "Навоий вилояти бошқармаси",
+     "full_name": "Шакаров Шухратжон Азаматович",
+     "position": "Навоий вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 94 416 16 66",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8299.jpg"
+    },
+    {
+     "gov_id": 8300,
+     "group": "Наманган вилояти бошқармаси",
+     "full_name": "Асилжанов Жасурбек Қахрамонжон ўғли",
+     "position": "Наманган вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 90 599 15 51",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8300.jpg"
+    },
+    {
+     "gov_id": 8301,
+     "group": "Самарқанд вилояти бошқармаси",
+     "full_name": "Турдиназаров Лутфиддин Нуриддинович",
+     "position": "Самарқанд вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 95 660 07 90",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8301.jpg"
+    },
+    {
+     "gov_id": 8302,
+     "group": "Сурхондарё вилояти бошқармаси",
+     "full_name": "Менгниязов Сирожиддин Чариевич",
+     "position": "Сурхондарё вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 99 422 71 72",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8302.jpg"
+    },
+    {
+     "gov_id": 8303,
+     "group": "Сирдарё вилояти бошқармаси",
+     "full_name": "Хакимов Ботиржон Шокирович",
+     "position": "Сирдарё вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 91 500 76 45",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8303.jpg"
+    },
+    {
+     "gov_id": 8304,
+     "group": "Фарғона вилояти бошқармаси",
+     "full_name": "Баннопов Ойбек Мирзарахманович",
+     "position": "Фарғона вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 98 276 22 27",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8304.jpg"
+    },
+    {
+     "gov_id": 8305,
+     "group": "Тошкент вилояти бошқармаси",
+     "full_name": "Тошқулов Шоҳруҳ Илёсзода",
+     "position": "Тошкент вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 90 523 35 91",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8305.jpg"
+    },
+    {
+     "gov_id": 8306,
+     "group": "Хоразм вилояти бошқармаси",
+     "full_name": "Собиров Илёс Жуманазар ўғли",
+     "position": "Хоразм вилояти ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 93 741 56 07",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8306.jpg"
+    },
+    {
+     "gov_id": 8307,
+     "group": "Тошкент шаҳар бошқармаси",
+     "full_name": "Рахимжонов Фаррухжон Собиржон ўғли",
+     "position": "Тошкент шахар ҳудудий бошқармаси бош мутахассиси",
+     "phone": "+998 99 885 92 95",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8307.jpg"
+    }
+   ],
+   "ru": [
+    {
+     "gov_id": 8294,
+     "group": "Управление по Республике Каракалпакстан",
+     "full_name": "Сабуров Кудрат Гафуржанович",
+     "position": "Главный специалист территориального управления Республики Каракалпакстан",
+     "phone": "+998 94 909 70 77",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8294.jpg"
+    },
+    {
+     "gov_id": 8295,
+     "group": "Управление по Андижанской области",
+     "full_name": "Абдувоситов Баходиржон Абдувосит угли",
+     "position": "Главный специалист Андижанского областного территориального управления",
+     "phone": "+998 90 755 00 16",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8295.jpg"
+    },
+    {
+     "gov_id": 8296,
+     "group": "Управление по Бухарской области",
+     "full_name": "Мирзаалиев Анвар Ахат угли",
+     "position": "Главный специалист территориального управления Бухарской области",
+     "phone": "+998 94 129 19 89",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8296.jpg"
+    },
+    {
+     "gov_id": 8297,
+     "group": "Управление по Джизакской области",
+     "full_name": "Алкаров Хуснутдин Яхшиликович",
+     "position": "Главный специалист Джизакского областного территориального управления",
+     "phone": "+998 93 290 77 17",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8297.jpg"
+    },
+    {
+     "gov_id": 8298,
+     "group": "Управление по Кашкадарьинской области",
+     "full_name": "Авлаев Асрор Омонкулович",
+     "position": "Главный специалист Кашкадарьинского областного территориального управления",
+     "phone": "+998 88 078 00 10",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8298.jpg"
+    },
+    {
+     "gov_id": 8299,
+     "group": "Управление по Навоийской области",
+     "full_name": "Шакаров Шухратжон Азаматович",
+     "position": "Главный специалист территориального управления Навоийской области",
+     "phone": "+998 94 416 16 66",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8299.jpg"
+    },
+    {
+     "gov_id": 8300,
+     "group": "Управление по Наманганской области",
+     "full_name": "Асилжанов Джасурбек Кахрамонжон угли",
+     "position": "Главный специалист территориального управления Наманганской области",
+     "phone": "+998 90 599 15 51",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8300.jpg"
+    },
+    {
+     "gov_id": 8301,
+     "group": "Управление по Самаркандской области",
+     "full_name": "Турдиназаров Лутфиддин Нуриддинович",
+     "position": "Главный специалист Самаркандского областного территориального управления",
+     "phone": "+998 95 660 07 90",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8301.jpg"
+    },
+    {
+     "gov_id": 8302,
+     "group": "Управление по Сурхандарьинской области",
+     "full_name": "Менгниязов Сирожиддин Чариевич",
+     "position": "Главный специалист территориального управления Сурхандарьинской области",
+     "phone": "+998 99 422 71 72",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8302.jpg"
+    },
+    {
+     "gov_id": 8303,
+     "group": "Управление по Сырдарьинской области",
+     "full_name": "Хакимов Ботиржон Шокирович",
+     "position": "Главный специалист территориального управления Сырдарьинской области",
+     "phone": "+998 91 500 76 45",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8303.jpg"
+    },
+    {
+     "gov_id": 8304,
+     "group": "Управление по Ферганской области",
+     "full_name": "Баннопов Ойбек Мирзарахманович",
+     "position": "Главный специалист Ферганского областного территориального управления",
+     "phone": "+998 98 276 22 27",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8304.jpg"
+    },
+    {
+     "gov_id": 8305,
+     "group": "Управление по Ташкентской области",
+     "full_name": "Тошкулов Шохрух Ильясзода",
+     "position": "Главный специалист территориального управления Ташкентской области",
+     "phone": "+998 90 523 35 91",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8305.jpg"
+    },
+    {
+     "gov_id": 8306,
+     "group": "Управление по Хорезмской области",
+     "full_name": "Собиров Ильяс Жуманазар угли",
+     "position": "Главный специалист территориального управления Хорезмской области",
+     "phone": "+998 93 741 56 07",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8306.jpg"
+    },
+    {
+     "gov_id": 8307,
+     "group": "Управление по городу Ташкент",
+     "full_name": "Рахимжонов Фаррухжон Собиржон угли",
+     "position": "Главный специалист Ташкентского городского территориального управления",
+     "phone": "+998 99 885 92 95",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8307.jpg"
+    }
+   ],
+   "en": [
+    {
+     "gov_id": 8294,
+     "group": "Administration in the Republic of Karakalpakstan",
+     "full_name": "Saburov Kudrat Gafurjonovich",
+     "position": "Chief Specialist of the Territorial Administration of the Republic of Karakalpakstan",
+     "phone": "+998 94 909 70 77",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8294.jpg"
+    },
+    {
+     "gov_id": 8295,
+     "group": "Administration of Andijan region",
+     "full_name": "Abduvositov Bakhodirjon Abduvosit ugli",
+     "position": "Chief Specialist of the Territorial Administration of Andijan Region",
+     "phone": "+998 90 755 00 16",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8295.jpg"
+    },
+    {
+     "gov_id": 8296,
+     "group": "Administration of Bukhara region",
+     "full_name": "Mirzaaliev Anvar Akhat ugli",
+     "position": "Chief Specialist of the Bukhara Regional Territorial Administration",
+     "phone": "+998 94 129 19 89",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8296.jpg"
+    },
+    {
+     "gov_id": 8297,
+     "group": "Administration of Djizak region",
+     "full_name": "Alkarov Khusnutdin Yakhshilikovich",
+     "position": "Chief Specialist of the Territorial Administration of Jizzakh Region",
+     "phone": "+998 93 290 77 17",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8297.jpg"
+    },
+    {
+     "gov_id": 8298,
+     "group": "Administration of Kashkadarya region",
+     "full_name": "Avlaev Asror Omonkulovich",
+     "position": "Chief Specialist of the Territorial Administration of Kashkadarya Region",
+     "phone": "+998 88 078 00 10",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8298.jpg"
+    },
+    {
+     "gov_id": 8299,
+     "group": "Administration of Navoiy region",
+     "full_name": "Shakarov Shukhratjon Azamatovich",
+     "position": "Chief Specialist of the Territorial Administration of Navoi Region",
+     "phone": "+998 94 416 16 66",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8299.jpg"
+    },
+    {
+     "gov_id": 8300,
+     "group": "Administration of Namangan region",
+     "full_name": "Asiljanov Jasurbek Kakhramonjon ugli",
+     "position": "Chief Specialist of the Territorial Administration of Namangan Region",
+     "phone": "+998 90 599 15 51",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8300.jpg"
+    },
+    {
+     "gov_id": 8301,
+     "group": "Administration of Samarkand region",
+     "full_name": "Turdinazarov Lutfiddin Nuriddinovich",
+     "position": "Chief Specialist of the Samarkand Regional Territorial Administration",
+     "phone": "+998 95 660 07 90",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8301.jpg"
+    },
+    {
+     "gov_id": 8302,
+     "group": "Administration of Surkhondaryo region",
+     "full_name": "Mengniyazov Sirojiddin Charievich",
+     "position": "Chief Specialist of the Territorial Administration of Surkhandarya Region",
+     "phone": "+998 99 422 71 72",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8302.jpg"
+    },
+    {
+     "gov_id": 8303,
+     "group": "Administration of Sirdaryo region",
+     "full_name": "Khakimov Botirjon Shokirovich",
+     "position": "Chief Specialist of the Syrdarya Regional Territorial Administration",
+     "phone": "+998 91 500 76 45",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8303.jpg"
+    },
+    {
+     "gov_id": 8304,
+     "group": "Administration of Ferghana region",
+     "full_name": "Bannopov Oybek Mirzarakhmanovich",
+     "position": "Chief Specialist of the Territorial Administration of Fergana Region",
+     "phone": "+998 98 276 22 27",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8304.jpg"
+    },
+    {
+     "gov_id": 8305,
+     "group": "Administration of Tashkent region",
+     "full_name": "Toshkulov Shokhrukh Ilyoszoda",
+     "position": "Chief Specialist of the Territorial Administration of Tashkent Region",
+     "phone": "+998 90 523 35 91",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8305.jpg"
+    },
+    {
+     "gov_id": 8306,
+     "group": "Administration of Khorezm region",
+     "full_name": "Sobirov Ilyos Jumanazar ugli",
+     "position": "Chief Specialist of the Territorial Administration of Khorezm Region",
+     "phone": "+998 93 741 56 07",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8306.jpg"
+    },
+    {
+     "gov_id": 8307,
+     "group": "Administration of Tashkent city",
+     "full_name": "Rakhimjonov Farrukhjon Sobirjon ugli",
+     "position": "Chief Specialist of the Tashkent City Territorial Administration",
+     "phone": "+998 99 885 92 95",
+     "email": "",
+     "reception": "",
+     "biography": "",
+     "photo": "photos/8307.jpg"
+    }
+   ]
+  }
+ }
+}

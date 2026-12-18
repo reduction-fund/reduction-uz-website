@@ -1,0 +1,17 @@
+{% load i18n site_tags %}
+<section class="legal-acts">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    <ol class="legal-acts__list">
+        {% for act in value.items %}
+        <li class="legal-act">
+            <span class="legal-act__icon" aria-hidden="true">{% icon "document" %}</span>
+            <div class="legal-act__body">
+                <p class="legal-act__type">{{ act.title }}</p>
+                {% if act.name %}<h3 class="legal-act__name">{{ act.name }}</h3>{% endif %}
+                {% if act.description %}<p class="legal-act__text">{{ act.description|linebreaksbr }}</p>{% endif %}
+                {% if act.url %}<a class="legal-act__link" href="{{ act.url }}" target="_blank" rel="noopener">{% translate "Full text of the document" %}{% icon "external" %}</a>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+</section>

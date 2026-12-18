@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 12:27+0500\n"
+"POT-Creation-Date: 2026-12-18 18:33+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -31,6 +31,24 @@ msgstr "Asosiy mazmunga ötiş"
 
 msgid "Back to top"
 msgstr "Yuqoriga"
+
+msgid "Alphabetical index"
+msgstr "Alifbo körsatkiçi"
+
+msgid "Full text of the document"
+msgstr "Hujjatning töliq matni"
+
+msgid "Organizational structure"
+msgstr "Taşkiliy tuzilma"
+
+#, python-format
+msgid "%(n)s staff position"
+msgid_plural "%(n)s staff positions"
+msgstr[0] "%(n)s ştat birligi"
+msgstr[1] "%(n)s ştat birligi"
+
+msgid "Official website"
+msgstr "Rasmiy veb-sayt"
 
 msgid "Report corruption via Telegram"
 msgstr "Korrupsiya haqida Telegram orqali xabar bering"
@@ -217,9 +235,6 @@ msgstr "Sayt xaritasi"
 
 msgid "When using site materials, a link to the source is required."
 msgstr "Sayt materiallaridan foydalanilganda manbaga havola körsatilişi şart."
-
-msgid "Official website"
-msgstr "Rasmiy veb-sayt"
 
 msgid "Dark theme"
 msgstr "Qoronği mavzu"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 12:27+0500\n"
+"POT-Creation-Date: 2026-12-18 18:33+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -32,6 +32,25 @@ msgstr "Перейти к основному содержанию"
 
 msgid "Back to top"
 msgstr "Наверх"
+
+msgid "Alphabetical index"
+msgstr "Алфавитный указатель"
+
+msgid "Full text of the document"
+msgstr "Полный текст документа"
+
+msgid "Organizational structure"
+msgstr "Организационная структура"
+
+#, python-format
+msgid "%(n)s staff position"
+msgid_plural "%(n)s staff positions"
+msgstr[0] "%(n)s штатная единица"
+msgstr[1] "%(n)s штатные единицы"
+msgstr[2] "%(n)s штатных единиц"
+
+msgid "Official website"
+msgstr "Официальный веб-сайт"
 
 msgid "Report corruption via Telegram"
 msgstr "Сообщить о коррупции через Telegram"
@@ -218,9 +237,6 @@ msgstr "Карта сайта"
 
 msgid "When using site materials, a link to the source is required."
 msgstr "При использовании материалов сайта ссылка на источник обязательна."
-
-msgid "Official website"
-msgstr "Официальный веб-сайт"
 
 msgid "Dark theme"
 msgstr "Тёмная тема"

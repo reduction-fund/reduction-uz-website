@@ -1,0 +1,28 @@
+{% load i18n wagtailcore_tags site_tags %}
+<section class="definitions definitions--{{ value.style }}">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    {% if value.style == "glossary" %}
+    {% glossary_groups value.items as letters %}
+    {% if letters|length > 3 %}
+    <nav class="glossary-index" aria-label="{% translate 'Alphabetical index' %}">
+        {% for group in letters %}<a href="#glossary-{{ block.id|default:'x'|slice:':8' }}-{{ forloop.counter }}">{{ group.letter }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% for group in letters %}
+    <div class="glossary-group" id="glossary-{{ block.id|default:'x'|slice:':8' }}-{{ forloop.counter }}">
+        <span class="glossary-group__letter" aria-hidden="true">{{ group.letter }}</span>
+        <dl class="glossary-list">
+            {% for item in group.items %}
+            <div class="glossary-item"><dt>{{ item.term }}</dt><dd class="rich-text">{{ item.description|richtext }}</dd></div>
+            {% endfor %}
+        </dl>
+    </div>
+    {% endfor %}
+    {% else %}
+    <dl class="details-list">
+        {% for item in value.items %}
+        <div class="details-list__row"><dt>{{ item.term }}</dt><dd class="rich-text">{{ item.description|richtext }}</dd></div>
+        {% endfor %}
+    </dl>
+    {% endif %}
+</section>

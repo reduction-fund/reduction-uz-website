@@ -1,0 +1,25 @@
+{% load wagtailcore_tags %}
+<section class="programs">
+    {% if value.heading %}<h2 class="block-heading">{{ value.heading }}</h2>{% endif %}
+    <ol class="programs__list">
+        {% for card in value.cards %}
+        <li class="program-card">
+            <div class="program-card__head">
+                <span class="program-card__num" aria-hidden="true">{{ forloop.counter }}</span>
+                <h3 class="program-card__title">{{ card.title }}</h3>
+            </div>
+            {% if card.amount %}<div class="program-card__amount rich-text">{{ card.amount|richtext }}</div>{% endif %}
+            {% if card.details %}
+            <dl class="program-card__details">
+                {% for item in card.details %}
+                <div class="program-card__row">
+                    <dt>{{ item.label }}</dt>
+                    <dd class="rich-text">{{ item.text|richtext }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</section>

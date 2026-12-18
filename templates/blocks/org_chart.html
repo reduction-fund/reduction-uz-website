@@ -1,0 +1,18 @@
+{% load i18n site_tags %}
+<section class="org-chart" aria-label="{% translate 'Organizational structure' %}">
+    <div class="org-chart__top">
+        <div class="org-node org-node--head">{% icon "building" %}<span>{{ value.head }}</span></div>
+        {% if value.deputy %}<div class="org-chart__line" aria-hidden="true"></div>
+        <div class="org-node org-node--deputy"><span>{{ value.deputy }}</span></div>{% endif %}
+        <div class="org-chart__line" aria-hidden="true"></div>
+    </div>
+    <ul class="org-chart__units">
+        {% for unit in value.units %}
+        <li class="org-node org-node--unit">
+            <span class="org-node__name">{{ unit.name }}</span>
+            {% if unit.staff is not None %}<span class="org-node__staff">{% blocktranslate count n=unit.staff %}{{ n }} staff position{% plural %}{{ n }} staff positions{% endblocktranslate %}</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% if value.note %}<p class="org-chart__note">{{ value.note|linebreaksbr }}</p>{% endif %}
+</section>

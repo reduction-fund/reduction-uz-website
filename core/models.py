@@ -203,3 +203,18 @@ class SiteSettings(BaseGenericSetting):
             ("x", "X", self.x_url),
         ]
         return [{"key": key, "label": label, "url": url} for key, label, url in items if url]
+
+
+class ContentImport(models.Model):
+    """Отметка о выполненном разовом переносе содержимого (чтобы не повторять его при каждом запуске)."""
+
+    name = models.CharField("Перенос", max_length=100, unique=True)
+    applied_at = models.DateTimeField("Выполнен", auto_now_add=True)
+    report = models.TextField("Итог", blank=True)
+
+    class Meta:
+        verbose_name = "Перенос содержимого"
+        verbose_name_plural = "Переносы содержимого"
+
+    def __str__(self) -> str:
+        return self.name
