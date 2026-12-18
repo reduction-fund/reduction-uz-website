@@ -95,6 +95,7 @@ class AppealViewSet(ModelViewSet):
         "full_name",
         "phone",
         "region_label",
+        "district_label",
         "telegram_username",
         "assigned_reviewer_name",
     ]
@@ -109,6 +110,7 @@ class AppealViewSet(ModelViewSet):
         "telegram_username",
         "telegram_user_id",
         "region_label",
+        "district_label",
         "language_label",
         "text",
         "assigned_reviewer_name",

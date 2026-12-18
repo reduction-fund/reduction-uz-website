@@ -7,7 +7,7 @@ from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 
 from .fields import EncryptedJSONField, EncryptedTextField
 from .forms import TelegramBotSettingsForm
-from .texts import REGIONS, language_label, region_name
+from .texts import REGIONS, district_name, language_label, location_name, region_name
 
 
 def parse_telegram_ids(raw: str) -> list[int]:
@@ -127,6 +127,8 @@ class Appeal(models.Model):
     full_name = EncryptedTextField("Ф. И. О.")
     phone = EncryptedTextField("Телефон")
     region = models.CharField("Регион", max_length=32, choices=[(code, names["ru"][1]) for code, names in REGIONS])
+    # Код района или города из antikor/districts.py; пусто — обращения, поданные до шага «Район».
+    district = models.CharField("Район или город", max_length=40, blank=True, default="")
     text = EncryptedTextField("Текст обращения")
     telegram_username = models.CharField("Telegram", max_length=64, blank=True)
     telegram_user_id = models.BigIntegerField("Telegram ID", null=True, blank=True)
@@ -180,6 +182,16 @@ class Appeal(models.Model):
         return region_name(self.region, "ru")
 
     region_label.fget.short_description = "Регион"
+
+    @property
+    def district_label(self) -> str:
+        return district_name(self.region, self.district, "ru") if self.district else "—"
+
+    district_label.fget.short_description = "Район или город"
+
+    @property
+    def location_label(self) -> str:
+        return location_name(self.region, self.district, "ru")
 
     @property
     def language_label(self) -> str:
