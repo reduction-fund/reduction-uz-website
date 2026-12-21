@@ -48,7 +48,9 @@ def section_menu(page: Page) -> dict | None:
     items = list(section.get_children().live().public().in_menu().specific())
     if not items:
         return None
-    return {"section": section.specific, "items": items}
+    # Подраздел, в котором находится страница (она сама или её предок) — для свёрнутого меню на телефоне
+    current = next((item for item in items if page.path.startswith(item.path)), None)
+    return {"section": section.specific, "items": items, "current": current}
 
 
 class SectionMenuMixin:

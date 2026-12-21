@@ -546,3 +546,50 @@ def test_telegram_bot_block_still_works_on_other_pages(site_tree):
     page.save_revision().publish()
     html = Client().get("/ru/fund/about/").content.decode()
     assert 'class="bot-card"' in html and 'class="anticor' not in html
+
+
+def _footer(html):
+    return html.partition('<footer class="site-footer">')[2]
+
+
+def test_hotline_shown_only_when_it_differs_from_phone(site_tree):
+    """Один и тот же номер в подвале и на странице контактов не повторяется строкой «Телефон доверия»."""
+    from core.models import SiteSettings
+
+    footer = _footer(Client().get("/ru/").content.decode())
+    contacts = Client().get("/ru/contact/contacts/").content.decode()
+    assert "Телефон: <a" in footer
+    assert "Телефон доверия" not in footer
+    assert "<dt>Телефон доверия</dt>" not in contacts
+    site = SiteSettings.load()
+    site.trust_phone = "+998 71 000 00 00"  # вымышленный номер
+    site.save()
+    footer = _footer(Client().get("/ru/").content.decode())
+    contacts = Client().get("/ru/contact/contacts/").content.decode()
+    assert "Телефон доверия: <a" in footer and "+998 71 000 00 00" in footer
+    assert "<dt>Телефон доверия</dt>" in contacts
+
+
+def test_footer_is_compact_and_separated(site_tree):
+    html = Client().get("/ru/").content.decode()
+    footer = _footer(html)
+    assert 'class="site-footer__ribbon"' in footer  # граница между страницей и подвалом
+    assert "При использовании материалов сайта ссылка на источник обязательна." in footer
+    assert footer.count("Официальный веб-сайт") == 1
+
+
+def test_section_menu_collapses_on_small_screens(site_tree):
+    html = Client().get("/ru/fund/leadership/").content.decode()
+    assert 'class="section-menu__full"' in html
+    compact = html.partition('<details class="section-menu__compact">')[2].partition("</details>")[0]
+    assert compact, "нет свёрнутого меню раздела"
+    assert '<span class="section-menu__compact-current">Руководство</span>' in compact
+    assert 'href="/ru/fund/"' in compact  # ссылка на сам раздел
+    assert 'aria-current="page"' in compact
+
+
+def test_home_tiles_are_not_customizable(site_tree):
+    html = Client().get("/ru/").content.decode()
+    assert 'class="quick-grid"' in html
+    assert "quick-tiles.js" not in html
+    assert "Настроить" not in html

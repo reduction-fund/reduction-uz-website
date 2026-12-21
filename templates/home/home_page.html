@@ -3,7 +3,6 @@
 {% block title_full %}{% firstof page.seo_title site.org_name page.title %}{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block structured_data %}{% org_jsonld %}{% endblock %}
-{% block extra_scripts %}{% if page.quick_links %}<script src="{% static 'js/quick-tiles.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
 <section class="hero{% if page.quick_links %} hero--with-tiles{% endif %}">
@@ -15,13 +14,9 @@
 </section>
 
 {% if page.quick_links %}
-<section class="quick-links" aria-label="{% translate 'Quick links' %}" data-quick-tiles
-         data-msg-left="{% translate 'Move left' %}" data-msg-right="{% translate 'Move right' %}" data-msg-hide="{% translate 'Hide' %}"
-         data-msg-hidden="{% translate '“{title}” is hidden' %}" data-msg-position="{% translate '“{title}”: position {position} of {total}' %}"
-         data-msg-sorted="{% translate 'Sorted alphabetically' %}" data-msg-reset="{% translate 'Default order restored' %}"
-         data-msg-undone="{% translate 'Change undone' %}">
+<section class="quick-links" aria-label="{% translate 'Quick links' %}">
     <div class="container">
-        <ul class="quick-grid" id="quick-grid">
+        <ul class="quick-grid">
             {% for block in page.quick_links %}{% with link=block.value %}
             <li>
                 {% if link.page %}{% with target=link.page|localized_page %}
@@ -40,29 +35,6 @@
             </li>
             {% endwith %}{% endfor %}
         </ul>
-        {# Посетитель может поменять порядок плиток и скрыть ненужные; хранится только в его браузере (quick-tiles.js) #}
-        <div class="quick-links__tools" hidden>
-            <p class="quick-links__hint" id="quick-tiles-hint"><span>{% translate "Drag the tiles or use the arrow buttons. The order is saved only in this browser." %}</span></p>
-            <button type="button" class="chip-button qt-only" data-qt-action="sort">{% icon "sort" %}{% translate "Sort A–Z" %}</button>
-            <button type="button" class="chip-button qt-only" data-qt-action="reset">{% icon "reset" %}{% translate "Reset" %}</button>
-            <button type="button" class="chip-button" data-qt-action="edit" aria-pressed="false" aria-controls="quick-grid" aria-describedby="quick-tiles-hint">
-                <span class="chip-button__state" data-qt-state="off">{% icon "sliders" %}{% translate "Customize" %}</span>
-                <span class="chip-button__state" data-qt-state="on" hidden>{% icon "check" %}{% translate "Done" %}</span>
-            </button>
-        </div>
-        <template id="quick-tiles-controls">
-            <div class="qt-controls">
-                <button type="button" class="qt-btn" data-qt="left">{% icon "arrow-left" %}</button>
-                <button type="button" class="qt-btn" data-qt="right">{% icon "arrow-right" %}</button>
-                <button type="button" class="qt-btn" data-qt="hide">{% icon "eye-off" %}</button>
-            </div>
-        </template>
-        <p class="visually-hidden" role="status" data-qt-live></p>
-        <div class="toast" data-qt-toast>
-            <p class="toast__message" data-qt-message></p>
-            <button type="button" class="toast__undo" data-qt-undo>{% icon "undo" %}{% translate "Undo" %}</button>
-            <span class="toast__progress" aria-hidden="true"></span>
-        </div>
     </div>
 </section>
 {% endif %}

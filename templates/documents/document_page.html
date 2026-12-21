@@ -2,7 +2,7 @@
 {% load i18n wagtailcore_tags site_tags %}
 {% block content %}
 {% include "includes/page_header.html" with title=page.title %}
-<div class="container container--narrow">
+<div class="container container--narrow page-body">
     <dl class="doc-details">
         {% if page.category %}<dt>{% translate "Document type" %}</dt><dd>{{ page.category.name }}</dd>{% endif %}
         {% if page.number %}<dt>{% translate "Number" %}</dt><dd>{{ page.number }}</dd>{% endif %}

@@ -10,7 +10,7 @@
         <dl class="contact-list">
             {% if site.address %}<dt>{% translate "Address" %}</dt><dd>{{ site.address|linebreaksbr }}</dd>{% endif %}
             {% if site.phone %}<dt>{% translate "Phone" %}</dt><dd><a href="tel:{{ site.phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.phone }}</a></dd>{% endif %}
-            {% if site.trust_phone %}<dt>{% translate "Hotline" %}</dt><dd><a href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.trust_phone }}</a></dd>{% endif %}
+            {% if site.trust_phone and site.trust_phone|tel_href != site.phone|tel_href %}<dt>{% translate "Hotline" %}</dt><dd><a href="tel:{{ site.trust_phone|cut:' '|cut:'-'|cut:'('|cut:')' }}">{{ site.trust_phone }}</a></dd>{% endif %}
             {% if site.fax %}<dt>{% translate "Fax" %}</dt><dd>{{ site.fax }}</dd>{% endif %}
             {% if site.email %}<dt>{% translate "Email" %}</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd>{% endif %}
             {% if site.working_hours %}<dt>{% translate "Working hours" %}</dt><dd>{{ site.working_hours|linebreaksbr }}</dd>{% endif %}

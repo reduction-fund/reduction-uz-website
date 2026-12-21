@@ -2,7 +2,7 @@
 // 1) отмечает, что JavaScript доступен (без него мобильное меню просто показывается раскрытым);
 // 2) применяет выбранную посетителем тему, чтобы не было «мигания».
 //    Без выбора используется тема устройства (prefers-color-scheme);
-// 3) если посетитель менял порядок быстрых ссылок, прячет их до применения порядка (motion.js);
+// 3) удаляет устаревшие настройки плиток быстрого доступа (настройка порядка убрана);
 // 4) задаёт направление перехода между страницами (вперёд / назад) — для View Transitions.
 (function () {
     "use strict";
@@ -13,10 +13,9 @@
         if (theme === "dark" || theme === "light") {
             root.setAttribute("data-theme", theme);
         }
-        if (window.localStorage.getItem("quick-tiles:" + root.lang)) {
-            root.classList.add("qt-pending");
-            // Страховка: даже если motion.js не загрузится, плитки появятся.
-            window.setTimeout(function () { root.classList.remove("qt-pending"); }, 1500);
+        for (var i = window.localStorage.length - 1; i >= 0; i--) {
+            var key = window.localStorage.key(i);
+            if (key && key.indexOf("quick-tiles:") === 0) { window.localStorage.removeItem(key); }
         }
     } catch (e) { /* localStorage недоступен — используем тему устройства */ }
 
