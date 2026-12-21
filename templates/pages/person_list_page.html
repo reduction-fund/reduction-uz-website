@@ -1,17 +1,19 @@
 {% extends "base.html" %}
-{% load i18n wagtailcore_tags wagtailimages_tags site_tags %}
+{% load i18n static wagtailcore_tags wagtailimages_tags site_tags %}
+{% block extra_scripts %}{% if region_map %}<script src="{% static 'js/region-map.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 {% include "includes/page_header.html" with title=page.title lead=page.intro %}
 <div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
     {% include "includes/section_menu.html" %}
     <div class="page-content">
         {% if people %}
+        {% if region_map %}{% include "includes/region_map.html" %}{% endif %}
         {% regroup people by group as groups %}
         <div class="people{% if page.layout == 'leaders' %} people--leaders{% endif %}">
             {% for grp in groups %}
             {% if grp.grouper and grp.list|length > 1 %}<h2 class="people__group">{{ grp.grouper }}</h2>{% endif %}
             {% for person in grp.list %}
-            <article class="person-card">
+            <article class="person-card" id="person-{{ person.pk }}"{% if person.region %} data-region="{{ person.region }}"{% endif %}>
                 <div class="person-card__photo">
                     {% if person.photo %}{% picture person.photo format-{webp,jpeg} fill-400x500-c75 loading="lazy" alt=person.full_name %}
                     {% else %}<span class="person-card__placeholder" aria-hidden="true">{% icon "users" %}</span>{% endif %}

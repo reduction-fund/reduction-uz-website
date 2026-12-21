@@ -1,0 +1,55 @@
+{% load i18n site_tags %}{# Интерактивная карта регионов. Без JavaScript регион — ссылка на карточку представителя в списке ниже. #}
+<section class="region-map" data-region-map aria-labelledby="region-map-title">
+    <div class="region-map__intro">
+        <div class="region-map__text">
+            <h2 class="region-map__title" id="region-map-title">{% icon "map-pin" %}<span>{% translate "Find the representative in your region" %}</span></h2>
+            <p class="region-map__hint">{% translate "Click your region on the map or choose it from the list." %}</p>
+        </div>
+        <div class="region-map__picker" data-region-picker hidden>
+            <label class="visually-hidden" for="region-map-select">{% translate "Region" %}</label>
+            <select id="region-map-select" class="region-map__select" data-region-select>
+                <option value="">{% translate "Choose a region" %}</option>
+                {% for item in region_map.options %}<option value="{{ item.code }}">{{ item.name }}</option>{% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="region-map__stage" data-region-stage>
+        <svg class="region-map__svg" viewBox="{{ region_map.viewbox }}" role="group" aria-label="{% translate 'Map of the regions of Uzbekistan' %}" data-region-svg>
+            <defs>
+                <linearGradient id="region-map-active" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" class="region-map__stop region-map__stop--from"></stop>
+                    <stop offset="1" class="region-map__stop region-map__stop--to"></stop>
+                </linearGradient>
+            </defs>
+            <g class="region-map__regions">
+            {% for item in region_map.regions %}
+            {% if item.people %}
+            <a class="region" href="#{{ item.anchor }}" data-region="{{ item.code }}" data-x="{{ item.label_x|stringformat:'s' }}" data-y="{{ item.label_y|stringformat:'s' }}" aria-label="{{ item.name }}">
+                <title>{{ item.name }}</title>
+                <path id="region-shape-{{ item.code }}" d="{{ item.d }}"></path>
+                {% if item.code == "tashkent-city" %}{# Ташкент на карте крошечный — крупный маркер, по которому легко попасть #}
+                <circle class="region-map__city-hit" cx="{{ region_map.city.x|stringformat:'s' }}" cy="{{ region_map.city.y|stringformat:'s' }}" r="16"></circle>
+                <circle class="region-map__city-dot" cx="{{ region_map.city.x|stringformat:'s' }}" cy="{{ region_map.city.y|stringformat:'s' }}" r="7"></circle>
+                {% endif %}
+            </a>
+            {% else %}
+            <path class="region region--empty" d="{{ item.d }}"><title>{{ item.name }}</title></path>
+            {% endif %}
+            {% endfor %}
+            </g>
+            <use class="region-map__outline" data-region-outline></use>
+            <use class="region-map__focus" data-region-focus></use>
+            <g class="region-map__labels" aria-hidden="true">
+                {% for item in region_map.regions %}<text class="region-map__label{% if item.small %} region-map__label--small{% endif %}" x="{{ item.label_x|stringformat:'s' }}" y="{{ item.label_y|stringformat:'s' }}" text-anchor="{% if item.code == 'tashkent-city' %}end{% else %}middle{% endif %}" data-label="{{ item.code }}">{{ item.short }}</text>{% endfor %}
+            </g>
+        </svg>
+        <div class="region-map__panel" data-region-panel role="region" aria-live="polite" aria-labelledby="region-map-panel-title" tabindex="-1" hidden>
+            <div class="region-map__panel-head">
+                <p class="region-map__panel-title" id="region-map-panel-title" data-region-title></p>
+                <button type="button" class="region-map__close" data-region-close aria-label="{% translate 'Close' %}">{% icon "close" %}</button>
+            </div>
+            <div class="region-map__panel-body" data-region-body></div>
+        </div>
+    </div>
+    <p class="region-map__note">{% translate "The map is schematic and is meant only to help you find your region." %}</p>
+</section>
