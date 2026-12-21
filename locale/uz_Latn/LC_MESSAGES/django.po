@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 18:33+0500\n"
+"POT-Creation-Date: 2026-12-21 10:07+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -121,56 +121,8 @@ msgstr "Rasmiy manba"
 msgid "Quick links"
 msgstr "Tezkor havolalar"
 
-msgid "Move left"
-msgstr "Çapga suriş"
-
-msgid "Move right"
-msgstr "Öngga suriş"
-
-msgid "Hide"
-msgstr "Yaşiriş"
-
-#, python-brace-format
-msgid "“{title}” is hidden"
-msgstr "«{title}» yaşirildi"
-
-#, python-brace-format
-msgid "“{title}”: position {position} of {total}"
-msgstr "«{title}»: {total} tadan {position}-örin"
-
-msgid "Sorted alphabetically"
-msgstr "Alifbo böyiça saralandi"
-
-msgid "Default order restored"
-msgstr "Asl tartib tiklandi"
-
-msgid "Change undone"
-msgstr "Özgariş bekor qilindi"
-
 msgid "external site"
 msgstr "taşqi sayt"
-
-msgid ""
-"Drag the tiles or use the arrow buttons. The order is saved only in this "
-"browser."
-msgstr ""
-"Plitkalarni sudrang yoki öqli tugmalardan foydalaning. Tartib faqat şu "
-"brauzerda saqlanadi."
-
-msgid "Sort A–Z"
-msgstr "Alifbo böyiça"
-
-msgid "Reset"
-msgstr "Asliga qaytariş"
-
-msgid "Customize"
-msgstr "Sozlaş"
-
-msgid "Done"
-msgstr "Tayyor"
-
-msgid "Undo"
-msgstr "Bekor qiliş"
 
 msgid "News"
 msgstr "Yangiliklar"
@@ -224,9 +176,6 @@ msgstr "Işonç telefoni"
 msgid "Anti-corruption Telegram bot"
 msgstr "Korrupsiyaga qarşi Telegram-bot"
 
-msgid "We are on social media"
-msgstr "Biz ijtimoiy tarmoqlarda"
-
 msgid "Official social media"
 msgstr "Rasmiy ijtimoiy tarmoqlar"
 
@@ -269,6 +218,9 @@ msgstr "Oldingi"
 
 msgid "Next"
 msgstr "Keyingi"
+
+msgid "Subsections"
+msgstr "Bölimlar"
 
 msgid "Upcoming events"
 msgstr "Yaqinlaşayotgan tadbirlar"

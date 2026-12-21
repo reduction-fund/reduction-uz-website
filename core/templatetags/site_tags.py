@@ -330,12 +330,17 @@ def localized_page(page):
 NUMBER_RE = re.compile(r"[-+−]?\d[\d\s\u00a0\u202f]*([.,]\d+)?\s*%?")
 
 
+# Сколько столбцов должно быть в таблице, чтобы на телефоне она показывалась карточками
+STACK_MIN_COLUMNS = 4
+
+
 @register.simple_tag
 def grid_table(value, header_rows=0):
     """Строки таблицы с объединёнными ячейками (блок «Таблица с объединением ячеек»).
 
-    Возвращает {"head": [...], "body": [...]}; каждая строка — список ячеек
-    {"text", "rowspan", "colspan", "strong"}. Ячейки, перекрытые объединением, пропускаются.
+    Возвращает {"head": [...], "body": [...], "stack": bool}; каждая строка — список ячеек
+    {"text", "rowspan", "colspan", "strong", "numeric"}, в таблице для карточек ещё "label" и "index".
+    Ячейки, перекрытые объединением, пропускаются.
     """
     value = value or {}
     data = value.get("data") or []
@@ -376,7 +381,23 @@ def grid_table(value, header_rows=0):
             )
         rows.append(cells)
     header_rows = max(0, min(int(header_rows or 0), len(rows)))
-    return {"head": rows[:header_rows], "body": rows[header_rows:]}
+    head, body = rows[:header_rows], rows[header_rows:]
+    # Широкую простую таблицу (одна строка заголовков, без объединений) на телефоне
+    # показываем карточками: каждой ячейке нужна подпись из заголовка её столбца.
+    stack = (
+        len(head) == 1
+        and len(head[0]) >= STACK_MIN_COLUMNS
+        and not spans
+        and all(len(row) == len(head[0]) for row in body)
+    )
+    if stack:
+        # Первый столбец из порядковых номеров («№») в карточке становится её номером
+        index = all(row and row[0]["text"].strip().isdigit() for row in body)
+        for row in body:
+            for label, cell in zip(head[0], row, strict=True):
+                cell["label"] = label["text"]
+            row[0]["index"] = index
+    return {"head": head, "body": body, "stack": stack}
 
 
 @register.filter

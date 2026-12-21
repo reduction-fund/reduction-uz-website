@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 18:33+0500\n"
+"POT-Creation-Date: 2026-12-21 10:07+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Cyrl\n"
 "Language: uz-Cyrl\n"
@@ -121,56 +121,8 @@ msgstr "Расмий манба"
 msgid "Quick links"
 msgstr "Тезкор ҳаволалар"
 
-msgid "Move left"
-msgstr "Чапга суриш"
-
-msgid "Move right"
-msgstr "Ўнгга суриш"
-
-msgid "Hide"
-msgstr "Яшириш"
-
-#, python-brace-format
-msgid "“{title}” is hidden"
-msgstr "«{title}» яширилди"
-
-#, python-brace-format
-msgid "“{title}”: position {position} of {total}"
-msgstr "«{title}»: {total} тадан {position}-ўрин"
-
-msgid "Sorted alphabetically"
-msgstr "Алифбо бўйича сараланди"
-
-msgid "Default order restored"
-msgstr "Асл тартиб тикланди"
-
-msgid "Change undone"
-msgstr "Ўзгариш бекор қилинди"
-
 msgid "external site"
 msgstr "ташқи сайт"
-
-msgid ""
-"Drag the tiles or use the arrow buttons. The order is saved only in this "
-"browser."
-msgstr ""
-"Плиткаларни судранг ёки ўқли тугмалардан фойдаланинг. Тартиб фақат шу "
-"браузерда сақланади."
-
-msgid "Sort A–Z"
-msgstr "Алифбо бўйича"
-
-msgid "Reset"
-msgstr "Аслига қайтариш"
-
-msgid "Customize"
-msgstr "Созлаш"
-
-msgid "Done"
-msgstr "Тайёр"
-
-msgid "Undo"
-msgstr "Бекор қилиш"
 
 msgid "News"
 msgstr "Янгиликлар"
@@ -224,9 +176,6 @@ msgstr "Ишонч телефони"
 msgid "Anti-corruption Telegram bot"
 msgstr "Коррупцияга қарши Telegram-бот"
 
-msgid "We are on social media"
-msgstr "Биз ижтимоий тармоқларда"
-
 msgid "Official social media"
 msgstr "Расмий ижтимоий тармоқлар"
 
@@ -269,6 +218,9 @@ msgstr "Олдинги"
 
 msgid "Next"
 msgstr "Кейинги"
+
+msgid "Subsections"
+msgstr "Бўлимлар"
 
 msgid "Upcoming events"
 msgstr "Яқинлашаётган тадбирлар"

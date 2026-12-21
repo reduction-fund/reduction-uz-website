@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 18:33+0500\n"
+"POT-Creation-Date: 2026-12-21 10:07+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -123,56 +123,8 @@ msgstr "Официальный источник"
 msgid "Quick links"
 msgstr "Быстрые ссылки"
 
-msgid "Move left"
-msgstr "Переместить влево"
-
-msgid "Move right"
-msgstr "Переместить вправо"
-
-msgid "Hide"
-msgstr "Скрыть"
-
-#, python-brace-format
-msgid "“{title}” is hidden"
-msgstr "«{title}»: плитка скрыта"
-
-#, python-brace-format
-msgid "“{title}”: position {position} of {total}"
-msgstr "«{title}»: место {position} из {total}"
-
-msgid "Sorted alphabetically"
-msgstr "Отсортировано по алфавиту"
-
-msgid "Default order restored"
-msgstr "Исходный порядок восстановлен"
-
-msgid "Change undone"
-msgstr "Изменение отменено"
-
 msgid "external site"
 msgstr "внешний сайт"
-
-msgid ""
-"Drag the tiles or use the arrow buttons. The order is saved only in this "
-"browser."
-msgstr ""
-"Перетаскивайте плитки или используйте кнопки со стрелками. Порядок "
-"сохраняется только в этом браузере."
-
-msgid "Sort A–Z"
-msgstr "По алфавиту"
-
-msgid "Reset"
-msgstr "Сбросить"
-
-msgid "Customize"
-msgstr "Настроить"
-
-msgid "Done"
-msgstr "Готово"
-
-msgid "Undo"
-msgstr "Отменить"
 
 msgid "News"
 msgstr "Новости"
@@ -226,9 +178,6 @@ msgstr "Телефон доверия"
 msgid "Anti-corruption Telegram bot"
 msgstr "Антикоррупционный Telegram-бот"
 
-msgid "We are on social media"
-msgstr "Мы в соцсетях"
-
 msgid "Official social media"
 msgstr "Официальные социальные сети"
 
@@ -271,6 +220,9 @@ msgstr "Назад"
 
 msgid "Next"
 msgstr "Далее"
+
+msgid "Subsections"
+msgstr "Подразделы"
 
 msgid "Upcoming events"
 msgstr "Предстоящие события"

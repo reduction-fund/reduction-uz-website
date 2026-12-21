@@ -1,13 +1,33 @@
 {% load i18n wagtailcore_tags site_tags %}{% if section_menu %}
 <aside class="section-menu" aria-labelledby="section-menu-title">
-    <h2 class="section-menu__title" id="section-menu-title">
-        {% if section_menu.section.icon %}{% icon section_menu.section.icon %}{% endif %}
-        <a href="{% pageurl section_menu.section %}">{{ section_menu.section.title }}</a>
-    </h2>
-    <ul>
-        {% for item in section_menu.items %}
-        <li><a {% link_attrs item %}{% if item.pk == page.pk %} aria-current="page"{% endif %}>{{ item.title }}{% if item.is_external_link %}{% icon "external" "icon--inline" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% endif %}</a></li>
-        {% endfor %}
-    </ul>
+    {# Компьютер: список подразделов сбоку #}
+    <div class="section-menu__full">
+        <h2 class="section-menu__title" id="section-menu-title">
+            {% if section_menu.section.icon %}{% icon section_menu.section.icon %}{% endif %}
+            <a href="{% pageurl section_menu.section %}">{{ section_menu.section.title }}</a>
+        </h2>
+        <ul>
+            {% for item in section_menu.items %}
+            <li><a {% link_attrs item %}{% if item.pk == page.pk %} aria-current="page"{% endif %}>{{ item.title }}{% if item.is_external_link %}{% icon "external" "icon--inline" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% endif %}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {# Телефон и планшет: тот же список свёрнут в одну строку над текстом страницы #}
+    <details class="section-menu__compact">
+        <summary>
+            {% if section_menu.section.icon %}<span class="section-menu__compact-icon" aria-hidden="true">{% icon section_menu.section.icon %}</span>{% endif %}
+            <span class="section-menu__compact-text">
+                <span class="section-menu__compact-section">{{ section_menu.section.title }}</span>
+                <span class="section-menu__compact-current">{% if section_menu.current %}{{ section_menu.current.title }}{% else %}{% translate "Subsections" %}{% endif %}</span>
+            </span>
+            {% icon "chevron-down" "section-menu__compact-chevron" %}
+        </summary>
+        <ul>
+            <li><a href="{% pageurl section_menu.section %}"{% if page.pk == section_menu.section.pk %} aria-current="page"{% endif %}>{{ section_menu.section.title }}</a></li>
+            {% for item in section_menu.items %}
+            <li><a {% link_attrs item %}{% if item.pk == page.pk %} aria-current="page"{% endif %}>{{ item.title }}{% if item.is_external_link %}{% icon "external" "icon--inline" %}<span class="visually-hidden"> ({% translate "external site" %})</span>{% endif %}</a></li>
+            {% endfor %}
+        </ul>
+    </details>
 </aside>
 {% endif %}

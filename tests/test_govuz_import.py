@@ -170,3 +170,16 @@ def test_people_data_has_no_mixed_scripts():
             for row in entry["people"][lang]:
                 for word in re.findall(r"\w+", row["full_name"] + " " + row["position"]):
                     assert not (re.search("[а-яёА-ЯЁўқғҳЎҚҒҲ]", word) and re.search("[A-Za-z]", word)), word
+
+
+def test_grid_table_stacks_wide_simple_tables():
+    """Широкая таблица без объединений на телефоне показывается карточками с подписями столбцов."""
+    data = [["№", "Услуга", "Получатели", "Форма"], ["1", "Субсидия", "Граждане", "Электронная"]]
+    grid = grid_table({"data": data, "mergeCells": [], "cell": []}, 1)
+    assert grid["stack"] is True
+    assert [cell["label"] for cell in grid["body"][0]] == data[0]
+    assert grid["body"][0][0]["index"] is True  # «№» становится номером карточки
+    narrow = grid_table({"data": [row[1:3] for row in data], "mergeCells": [], "cell": []}, 1)
+    assert narrow["stack"] is False and "label" not in narrow["body"][0][0]
+    merged = grid_table({"data": data, "mergeCells": [{"row": 1, "col": 2, "rowspan": 1, "colspan": 2}], "cell": []}, 1)
+    assert merged["stack"] is False

@@ -8,7 +8,7 @@
     </figcaption>
     {% endif %}
     <div class="table-wrap" role="region" tabindex="0"{% if value.caption %} aria-label="{{ value.caption }}"{% endif %}>
-        <table class="block-table block-table--grid">
+        <table class="block-table block-table--grid{% if grid.stack %} block-table--stack{% endif %}">
             {% if grid.head %}
             <thead>
                 {% for row in grid.head %}<tr>{% for cell in row %}<th scope="col"{% if cell.rowspan > 1 %} rowspan="{{ cell.rowspan }}"{% endif %}{% if cell.colspan > 1 %} colspan="{{ cell.colspan }}"{% endif %}>{{ cell.text|linebreaksbr }}</th>{% endfor %}</tr>
@@ -16,7 +16,7 @@
             </thead>
             {% endif %}
             <tbody>
-                {% for row in grid.body %}<tr>{% for cell in row %}<td{% if cell.rowspan > 1 %} rowspan="{{ cell.rowspan }}"{% endif %}{% if cell.colspan > 1 %} colspan="{{ cell.colspan }}"{% endif %}{% if cell.strong or cell.numeric %} class="{% if cell.strong %}is-strong{% endif %}{% if cell.numeric %} is-num{% endif %}"{% endif %}>{{ cell.text|linebreaksbr }}</td>{% endfor %}</tr>
+                {% for row in grid.body %}<tr>{% for cell in row %}<td{% if cell.label %} data-label="{{ cell.label }}"{% endif %}{% if cell.rowspan > 1 %} rowspan="{{ cell.rowspan }}"{% endif %}{% if cell.colspan > 1 %} colspan="{{ cell.colspan }}"{% endif %}{% if cell.strong or cell.numeric or cell.index %} class="{% if cell.strong %}is-strong {% endif %}{% if cell.numeric %}is-num {% endif %}{% if cell.index %}is-index{% endif %}"{% endif %}>{{ cell.text|linebreaksbr }}</td>{% endfor %}</tr>
                 {% endfor %}
             </tbody>
         </table>

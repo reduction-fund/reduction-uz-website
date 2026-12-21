@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 18:33+0500\n"
+"POT-Creation-Date: 2026-12-21 10:07+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: en\n"
 "Language: en\n"
@@ -117,53 +117,7 @@ msgstr ""
 msgid "Quick links"
 msgstr ""
 
-msgid "Move left"
-msgstr ""
-
-msgid "Move right"
-msgstr ""
-
-msgid "Hide"
-msgstr ""
-
-#, python-brace-format
-msgid "“{title}” is hidden"
-msgstr ""
-
-#, python-brace-format
-msgid "“{title}”: position {position} of {total}"
-msgstr ""
-
-msgid "Sorted alphabetically"
-msgstr ""
-
-msgid "Default order restored"
-msgstr ""
-
-msgid "Change undone"
-msgstr ""
-
 msgid "external site"
-msgstr ""
-
-msgid ""
-"Drag the tiles or use the arrow buttons. The order is saved only in this "
-"browser."
-msgstr ""
-
-msgid "Sort A–Z"
-msgstr ""
-
-msgid "Reset"
-msgstr ""
-
-msgid "Customize"
-msgstr ""
-
-msgid "Done"
-msgstr ""
-
-msgid "Undo"
 msgstr ""
 
 msgid "News"
@@ -216,9 +170,6 @@ msgstr ""
 msgid "Anti-corruption Telegram bot"
 msgstr ""
 
-msgid "We are on social media"
-msgstr ""
-
 msgid "Official social media"
 msgstr ""
 
@@ -260,6 +211,9 @@ msgid "Previous"
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+msgid "Subsections"
 msgstr ""
 
 msgid "Upcoming events"

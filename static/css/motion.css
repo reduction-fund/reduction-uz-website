@@ -65,8 +65,8 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 /* Языки */
 .lang-switcher.ti-host a { position: relative; z-index: 1; }
 .lang-switcher.ti-host a:hover, .lang-switcher.ti-host a.is-active { background: transparent; }
-.lang-switcher .ti__active { background: var(--primary-soft); border-radius: var(--radius-sm); }
-.lang-switcher .ti__hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); border-radius: var(--radius-sm); }
+.lang-switcher .ti__active { background: var(--primary-soft); border-radius: 8px; }
+.lang-switcher .ti__hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); border-radius: 8px; }
 /* Пункты списка языков появляются лесенкой */
 .lang-switcher li { opacity: 0; translate: 0 -4px; transition: opacity .2s ease, translate .3s var(--ease-out); }
 .lang-switcher li:nth-child(2) { transition-delay: 30ms; } .lang-switcher li:nth-child(3) { transition-delay: 60ms; } .lang-switcher li:nth-child(4) { transition-delay: 90ms; }
@@ -81,8 +81,8 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 .filter-chips .ti__hover { background: var(--primary-soft); border-radius: 999px; }
 
 /* Меню раздела (сбоку) */
-.section-menu.ti-host li a { position: relative; z-index: 1; }
-.section-menu.ti-host li a:hover, .section-menu.ti-host li a[aria-current] { background: transparent; border-left-color: transparent; }
+.section-menu__full.ti-host li a { position: relative; z-index: 1; }
+.section-menu__full.ti-host li a:hover, .section-menu__full.ti-host li a[aria-current] { background: transparent; border-left-color: transparent; }
 .section-menu .ti__hover { background: var(--surface-muted); border-radius: var(--radius-sm); }
 .section-menu .ti__active { background: var(--primary-soft); border-radius: var(--radius-sm); box-shadow: inset 3px 0 0 var(--primary); }
 
@@ -207,7 +207,6 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 /* ========== Появление ========== */
 
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
-@keyframes pop-in { from { opacity: 0; scale: .92; } }
 
 /* fill-mode backwards: после окончания анимация не держит значения и не мешает перетаскиванию */
 .hero__title, .hero__text { animation: rise .8s var(--ease-out) backwards; }
@@ -260,94 +259,6 @@ html:active-view-transition-type(backward)::view-transition-new(main-content) { 
 html.theme-vt #main, html.theme-vt .site-header { view-transition-name: none; }
 html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-/* ========== Быстрые ссылки: настройка, перетаскивание, отмена ========== */
-
-.quick-grid > li { position: relative; }
-/* Пока quick-tiles.js не применил сохранённый порядок плиток, они скрыты (см. theme-init.js) */
-.qt-pending .quick-grid { visibility: hidden; }
-.quick-links__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; }
-.quick-links__tools[hidden] { display: none; }
-.quick-links__hint {
-    flex: 1 1 280px; margin: 0; color: var(--text-muted); font-size: .9rem;
-    display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s var(--ease-out), opacity .3s ease;
-}
-.quick-links__hint > span { min-height: 0; overflow: hidden; }
-.qt-editing .quick-links__hint { grid-template-rows: 1fr; opacity: 1; }
-
-.chip-button {
-    display: inline-flex; align-items: center; gap: .45em; min-height: 40px; padding: .45em 1.05em;
-    border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text);
-    font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
-    transition: background-color .2s, border-color .2s, color .2s, scale .12s var(--ease-out), opacity .25s ease, translate .35s var(--ease-out), visibility 0s;
-}
-.chip-button:hover { border-color: var(--primary); color: var(--primary); }
-.chip-button:active { scale: .94; }
-.chip-button .icon { width: 1.1em; height: 1.1em; }
-.chip-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.chip-button__state { display: inline-flex; align-items: center; gap: .45em; }
-.chip-button__state[hidden] { display: none; }
-.chip-button__state:not([hidden]) { animation: pop-in .3s var(--ease-spring); }
-.qt-only { opacity: 0; translate: 8px 0; visibility: hidden; transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .25s; }
-.qt-editing .qt-only { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
-
-.qt-controls { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; gap: 4px; }
-.qt-btn {
-    display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
-    border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text);
-    box-shadow: var(--shadow-sm); cursor: pointer;
-    opacity: 0; scale: .6; visibility: hidden;
-    transition: opacity .2s ease, scale .35s var(--ease-spring), visibility 0s linear .35s, background-color .2s, color .2s, border-color .2s;
-    transition-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * 40ms), .35s, 0s, 0s, 0s;
-}
-.qt-btn .icon { width: 16px; height: 16px; }
-.qt-btn:hover { border-color: var(--primary); color: var(--primary); }
-.qt-btn:active { scale: .88; }
-.qt-btn[data-qt="hide"]:hover { border-color: var(--danger); color: var(--danger); }
-.qt-btn[aria-disabled="true"] { opacity: .35; cursor: default; }
-.qt-btn[aria-disabled="true"]:hover { border-color: var(--border); color: var(--text); }
-.qt-editing .qt-btn { opacity: 1; scale: 1; visibility: visible; transition-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * 40ms), 0s, 0s, 0s, 0s; }
-.qt-editing .qt-btn[aria-disabled="true"] { opacity: .35; }
-
-.qt-editing .quick-tile { cursor: grab; border-style: dashed; border-color: var(--border-strong); -webkit-user-drag: none; }
-.qt-editing .quick-tile:hover { transform: none; }
-.qt-editing .quick-grid > li { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
-.quick-grid > li.qt-pressing { scale: .96; transition: scale .3s var(--ease-out); }
-.qt-is-dragging .quick-tile { cursor: grabbing; }
-.quick-grid > li.qt-dragging { z-index: 10; scale: 1.05; cursor: grabbing; transition: scale .25s var(--ease-spring); }
-.quick-grid > li.qt-dragging .quick-tile { box-shadow: var(--shadow-lg); border-style: solid; border-color: var(--primary); cursor: grabbing; }
-/* После первой перестановки входная анимация не нужна: иначе она повторялась бы при каждом переносе узла */
-.quick-grid.qt-settled > li { animation: none; }
-.qt-entering .quick-tile { animation: qt-breathe .45s var(--ease-spring) calc(var(--i, 0) * 45ms) backwards; }
-@keyframes qt-breathe { 40% { scale: .95; } }
-.quick-grid > li.qt-dropping { z-index: 9; transition: translate .45s var(--ease-spring), scale .3s var(--ease-out); }
-
-/* Всплывающее сообщение с кнопкой «Отменить» */
-.toast {
-    position: fixed; left: 50%; bottom: 24px; z-index: 60;
-    display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px);
-    padding: 10px 10px 10px 18px; overflow: hidden;
-    border-radius: 14px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg);
-    opacity: 0; visibility: hidden; translate: -50% 28px; scale: .96;
-    transition: translate .45s var(--ease-spring), scale .35s var(--ease-out), opacity .25s ease, visibility 0s linear .45s;
-}
-.toast.is-visible { opacity: 1; visibility: visible; translate: -50% 0; scale: 1; transition-delay: 0s; }
-.toast__message { margin: 0; font-weight: 550; }
-@media (max-width: 640px) {
-    .toast { bottom: 16px; }
-    body:has(.back-to-top.is-visible) .toast { bottom: 82px; }
-}
-.toast__undo {
-    display: inline-flex; align-items: center; gap: .4em; min-height: 38px; padding: 0 14px;
-    border: 1px solid currentColor; border-radius: 999px; background: transparent; color: var(--primary-soft);
-    font: inherit; font-weight: 700; cursor: pointer; transition: background-color .2s, scale .12s var(--ease-out);
-}
-.toast__undo:hover { background: color-mix(in srgb, var(--primary-soft) 14%, transparent); }
-.toast__undo:active { scale: .93; }
-.toast__undo .icon { width: 1.05em; height: 1.05em; }
-.toast__undo:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.toast__undo[hidden] { display: none; }
-.toast__progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--primary-soft); opacity: .7; transform-origin: left center; }
-
 /* ========== Уменьшение движения, печать ========== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -357,5 +268,5 @@ html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(roo
 
 @media print {
     .reveal { opacity: 1 !important; translate: none !important; }
-    .back-to-top, .toast, .quick-links__tools, .qt-controls { display: none !important; }
+    .back-to-top { display: none !important; }
 }

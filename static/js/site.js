@@ -146,6 +146,26 @@
             }
         }
     });
+    // ---------- Таблицы шире экрана: подсказка, что их можно прокрутить ----------
+    ready(function () {
+        var wraps = document.querySelectorAll(".table-wrap");
+        if (!wraps.length) { return; }
+        function update(wrap) {
+            var scrollable = wrap.scrollWidth > wrap.clientWidth + 1;
+            wrap.classList.toggle("is-scrollable", scrollable);
+            wrap.classList.toggle("is-end", !scrollable || wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 2);
+        }
+        Array.prototype.forEach.call(wraps, function (wrap) {
+            update(wrap);
+            wrap.addEventListener("scroll", function () { update(wrap); }, { passive: true });
+        });
+        if (window.ResizeObserver) {
+            var observer = new ResizeObserver(function (entries) {
+                entries.forEach(function (entry) { update(entry.target); });
+            });
+            Array.prototype.forEach.call(wraps, function (wrap) { observer.observe(wrap); });
+        }
+    });
     // ---------- Видеоблог: превью при наведении, формат плеера, одно видео за раз ----------
     ready(function () {
         var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;

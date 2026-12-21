@@ -155,7 +155,7 @@
         each(".filter-chips", function (host) {
             new TabIndicator(host, "a", function (a) { return a.hasAttribute("aria-current"); });
         });
-        each(".section-menu", function (host) {
+        each(".section-menu__full", function (host) {
             new TabIndicator(host, "li > a", function (a) { return a.hasAttribute("aria-current"); });
         });
         var navList = document.querySelector(".main-nav__list");
@@ -181,7 +181,7 @@
             var to = parseInt(link.textContent, 10);
             return isNaN(to) || to === from ? null : (to > from ? "forward" : "backward");
         }
-        var group = link.closest(".filter-chips, .lang-switcher, .section-menu, .main-nav");
+        var group = link.closest(".filter-chips, .lang-switcher, .section-menu__full, .section-menu__compact, .main-nav");
         if (!group) { return null; }
         var links = group.querySelectorAll("a[href]");
         var current = group.querySelector('a[aria-current="page"]') || group.querySelector("a[aria-current], a.is-active");
