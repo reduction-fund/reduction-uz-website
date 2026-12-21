@@ -31,6 +31,8 @@ if [ "${DJANGO_MIGRATE:-0}" = "1" ]; then
     if [ "${DJANGO_IMPORT_GOVUZ:-1}" = "1" ]; then
         python manage.py import_govuz --once || echo "Перенос с gov.uz не выполнен — см. журнал выше" >&2
     fi
+    # Новая версия шаблонов и стилей: сохранённые копии страниц больше не годятся.
+    python manage.py clear_page_cache || echo "Кэш страниц не сброшен — устареет сам по таймауту" >&2
 fi
 
 exec "$@"

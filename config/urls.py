@@ -16,6 +16,7 @@ urlpatterns = [
     path("documents/", include(wagtaildocs_urls)),
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": MultilingualSitemap}}, name="sitemap"),
     path("robots.txt", core_views.robots_txt, name="robots_txt"),
+    path("speculation-rules.json", core_views.speculation_rules, name="speculation_rules"),
     # Старый сайт использовал префиксы /uz/ и /kaa/: постоянное перенаправление на новую главную.
     re_path(r"^(?:uz|kaa)(?:/.*)?$", RedirectView.as_view(url="/", permanent=True)),
 ]

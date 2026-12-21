@@ -5,7 +5,6 @@
 <div class="container page-layout{% if section_menu %} page-layout--sidebar{% endif %}">
     {% include "includes/section_menu.html" %}
     <div class="page-content">
-        {% with people=page.people.all %}
         {% if people %}
         {% regroup people by group as groups %}
         <div class="people{% if page.layout == 'leaders' %} people--leaders{% endif %}">
@@ -42,7 +41,6 @@
         {% elif not page.body %}
             {% include "includes/empty_page.html" %}
         {% endif %}
-        {% endwith %}
         {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
     </div>
 </div>

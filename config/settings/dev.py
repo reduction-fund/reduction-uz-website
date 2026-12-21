@@ -3,7 +3,7 @@
 import base64
 
 from .base import *  # noqa: F401,F403
-from .base import BASE_DIR, env, env_list
+from .base import BASE_DIR, env, env_int, env_list
 
 DEBUG = True
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-insecure-key-do-not-use-in-production")
@@ -27,3 +27,7 @@ WAGTAILADMIN_BASE_URL = "http://localhost:8000"
 ANTIKOR_ENCRYPTION_KEY = (
     env("ANTIKOR_ENCRYPTION_KEY") or base64.urlsafe_b64encode(b"dev-only-antikor-key-not-secret!").decode()
 )
+
+# При разработке изменения шаблонов должны быть видны сразу.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+PAGE_CACHE_SECONDS = env_int("PAGE_CACHE_SECONDS", 0)

@@ -57,6 +57,40 @@ def robots_txt(request):
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
 
 
+# Правила предзагрузки (Speculation Rules): браузер начинает готовить страницу, когда
+# посетитель навёл указатель на ссылку (или коснулся её), и переход выглядит мгновенным.
+# Файлы, документы, поиск и ссылки в новую вкладку не предзагружаются.
+SPECULATION_RULES = {
+    "prerender": [
+        {
+            "source": "document",
+            "where": {
+                "and": [
+                    {"href_matches": "/*"},
+                    {"not": {"href_matches": "/documents/*"}},
+                    {"not": {"href_matches": "/media/*"}},
+                    {"not": {"href_matches": "/static/*"}},
+                    {"not": {"href_matches": "/search/*"}},
+                    {"not": {"href_matches": "/*/search/*"}},
+                    {"not": {"href_matches": "/translation-missing/*"}},
+                    {"not": {"href_matches": "/*/translation-missing/*"}},
+                    {"not": {"selector_matches": "[rel~=nofollow], [download], [target=_blank], .no-prerender"}},
+                ]
+            },
+            "eagerness": "moderate",
+        }
+    ]
+}
+
+
+@require_GET
+@cache_control(max_age=86400, public=True)
+def speculation_rules(request):
+    import json
+
+    return HttpResponse(json.dumps(SPECULATION_RULES), content_type="application/speculationrules+json")
+
+
 def page_not_found(request, exception=None):
     return render(request, "404.html", status=404)
 

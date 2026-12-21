@@ -65,6 +65,8 @@ class SecurityHeadersMiddleware:
             content_type = response.headers.get("Content-Type", "")
             if content_type.startswith("text/html"):
                 response.headers["Content-Security-Policy"] = self.csp
+                # Предзагрузка страниц по наведению на ссылку (core.views.speculation_rules)
+                response.headers.setdefault("Speculation-Rules", '"/speculation-rules.json"')
         return response
 
 
