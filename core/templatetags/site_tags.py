@@ -114,41 +114,74 @@ def _site_root(request):
 
 @register.simple_tag(takes_context=True)
 def locale_home(context):
-    """Главная страница на активном языке (или None)."""
-    root = _site_root(context.get("request"))
+    """Главная страница на активном языке (или None). Ищется один раз за запрос."""
+    request = context.get("request")
+    language = translation.get_language()
+    cached = getattr(request, "_site_locale_home", None)
+    if cached is not None and cached[0] == language:
+        return cached[1]
+    root = _site_root(request)
     home = None
     if root is not None:
         home = root.specific.get_translation_or_none(Locale.get_active())
         if home is not None and not home.live:
             home = None
+    if request is not None:
+        request._site_locale_home = (language, home)
     return home
+
+
+def _menu_tree(context):
+    """Разделы меню с подразделами: (главная, [(раздел, [подразделы])]).
+
+    Главное меню и карта сайта в подвале показывают одно и то же дерево, поэтому
+    оно строится один раз на запрос и несколькими запросами к базе, а не двумя
+    запросами на каждый раздел.
+    """
+    request = context.get("request")
+    home = locale_home(context)
+    if home is None:
+        return None, []
+    cached = getattr(request, "_site_menu_tree", None)
+    if cached is not None and cached[0] == home.pk:
+        return home, cached[1]
+    pages = list(
+        Page.objects.live()
+        .public()
+        .in_menu()
+        .filter(path__startswith=home.path, depth__in=(home.depth + 1, home.depth + 2))
+        .order_by("path")
+        .defer_streamfields()
+        .specific()
+    )
+    sections = [p for p in pages if p.depth == home.depth + 1]
+    children = {section.path: [] for section in sections}
+    for p in pages:
+        parent_path = p.path[: -Page.steplen]
+        if p.depth == home.depth + 2 and parent_path in children:
+            children[parent_path].append(p)
+    tree = [(section, children[section.path]) for section in sections]
+    if request is not None:
+        request._site_menu_tree = (home.pk, tree)
+    return home, tree
 
 
 @register.inclusion_tag("includes/main_menu.html", takes_context=True)
 def main_menu(context):
-    home = locale_home(context)
+    home, tree = _menu_tree(context)
     current = context.get("page")
-    items = []
-    if home is not None:
-        sections = home.get_children().live().public().in_menu().specific()
-        for section in sections:
-            children = list(section.get_children().live().public().in_menu().specific())
-            active = bool(current and (current.pk == section.pk or current.is_descendant_of(section)))
-            items.append({"page": section, "children": children, "active": active})
+    current_path = getattr(current, "path", "")
+    items = [
+        {"page": section, "children": children, "active": bool(current_path.startswith(section.path))}
+        for section, children in tree
+    ]
     return {"home": home, "items": items, "request": context.get("request"), "page": current}
 
 
 @register.simple_tag(takes_context=True)
 def sitemap_sections(context):
     """Разделы меню с подразделами — для карты сайта в подвале."""
-    home = locale_home(context)
-    if home is None:
-        return []
-    sections = []
-    for section in home.get_children().live().public().in_menu().specific():
-        children = list(section.get_children().live().public().in_menu().specific())
-        sections.append({"page": section, "children": children})
-    return sections
+    return [{"page": section, "children": children} for section, children in _menu_tree(context)[1]]
 
 
 @register.simple_tag(takes_context=True)

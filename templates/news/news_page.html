@@ -15,7 +15,7 @@
     </div>
     <div class="container container--narrow">
         {% if page.cover %}
-        <figure class="article__cover">{% picture page.cover format-{webp,jpeg} width-1200 alt=page.cover_alt %}</figure>
+        <figure class="article__cover">{% picture page.cover format-{webp,jpeg} width-1200 alt=page.cover_alt fetchpriority="high" %}</figure>
         {% endif %}
         <p class="article__lead">{{ page.intro }}</p>
         <div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>

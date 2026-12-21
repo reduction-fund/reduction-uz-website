@@ -25,3 +25,7 @@ AXES_ENABLED = False
 # Ключ шифрования обращений только для тестов (не секрет: строится из открытой фразы).
 ANTIKOR_ENCRYPTION_KEY = base64.urlsafe_b64encode(b"test-only-antikor-key-not-secret").decode()
 ANTIKOR_ENCRYPTION_OLD_KEYS = []
+
+# Кэш в памяти процесса; кэш страниц включают отдельные тесты через override_settings.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+PAGE_CACHE_SECONDS = 0

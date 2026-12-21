@@ -13,7 +13,15 @@
     function each(selector, fn, scope) { Array.prototype.forEach.call((scope || document).querySelectorAll(selector), fn); }
     function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
     function ready(fn) {
-        if (document.readyState !== "loading") { fn(); } else { document.addEventListener("DOMContentLoaded", fn); }
+        function run() {
+            if (document.readyState !== "loading") { fn(); } else { document.addEventListener("DOMContentLoaded", fn); }
+        }
+        // Страница, подготовленная заранее (предзагрузка по наведению), оживает, когда её открыли.
+        if (document.prerendering) {
+            document.addEventListener("prerenderingchange", run, { once: true });
+        } else {
+            run();
+        }
     }
 
     // Положение элемента внутри контейнера без учёта transform / scale (их меняют анимации).

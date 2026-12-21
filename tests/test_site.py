@@ -593,3 +593,31 @@ def test_home_tiles_are_not_customizable(site_tree):
     assert 'class="quick-grid"' in html
     assert "quick-tiles.js" not in html
     assert "Настроить" not in html
+
+
+def test_event_calendar_shows_dates_of_multi_day_event(site_tree):
+    import datetime
+
+    from django.utils import timezone
+    from wagtail.models import Locale
+
+    from news.models import EventIndexPage, EventPage
+
+    index = EventIndexPage.objects.get(locale=Locale.objects.get(language_code="ru"), slug="events")
+    start = timezone.localtime(timezone.now() + datetime.timedelta(days=3)).replace(hour=10, minute=0)
+    one_day = EventPage(
+        title="Тестовый семинар", slug="seminar", start=start, end=start.replace(hour=12), intro="Кратко."
+    )
+    several = EventPage(
+        title="Тестовая выставка", slug="expo", start=start, end=start + datetime.timedelta(days=5), intro="Кратко."
+    )
+    for event in (one_day, several):
+        index.add_child(instance=event)
+        event.save_revision().publish()
+
+    html = Client().get(index.url).content.decode()
+    assert "10:00 – 12:00" in html
+    # Многодневное событие: видна дата окончания, а не «10:00 – 10:00»
+    assert "10:00 – 10:00" not in html
+    end = start + datetime.timedelta(days=5)
+    assert f"– {end.day} " in html

@@ -95,6 +95,8 @@ MIDDLEWARE = [
     "core.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "core.middleware.SiteLocaleMiddleware",  # LocaleMiddleware: без языка в адресе — uz-latn
+    # Готовые страницы для анонимных посетителей: после выбора языка, до CSRF и сообщений
+    "core.pagecache.PageCacheMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -151,6 +153,29 @@ DATABASES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Общий кэш всех контейнеров (сайт, планировщик, бот) — таблица в той же базе данных:
+# отдельный сервис кэша не нужен. Таблицу создаёт миграция core.0007.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "TIMEOUT": 600,
+        "OPTIONS": {"MAX_ENTRIES": env_int("CACHE_MAX_ENTRIES", 3000), "CULL_FREQUENCY": 4},
+    },
+    # Wagtail кэширует сведения о миниатюрах изображений; держим их в памяти процесса, как раньше,
+    # чтобы не писать в общую таблицу при каждой новой миниатюре.
+    "renditions": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "TIMEOUT": 600,
+        "OPTIONS": {"MAX_ENTRIES": 2000},
+    },
+}
+
+# Сколько секунд хранится готовая страница для анонимных посетителей (core.pagecache).
+# Любая публикация сбрасывает кэш сразу; таймаут ограничивает только то, что меняется само
+# со временем (статус тендера по сроку и т. п.). 0 — кэш страниц выключен.
+PAGE_CACHE_SECONDS = env_int("PAGE_CACHE_SECONDS", 300)
 
 # --------------------------------------------------------------------------
 # Пароли

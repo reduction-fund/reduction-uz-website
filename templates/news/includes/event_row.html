@@ -3,8 +3,12 @@
     <div class="event-row__main">
         <a class="event-row__title" href="{% pageurl event %}">{{ event.title }}</a>
         <p class="event-row__meta">
-            <span>{% icon "clock" %}{{ event.start|date:"H:i" }}{% if event.end %} – {{ event.end|date:"H:i" }}{% endif %}</span>
-            {% if event.location %}<span>{% icon "map-pin" %}{{ event.location }}</span>{% endif %}
+            {% if event.end and event.end|date:"Ymd" != event.start|date:"Ymd" %}
+            <span>{% icon "clock" %}{{ event.start|ldate:True }} – {{ event.end|ldate:True }}</span>
+            {% else %}
+            <span>{% icon "clock" %}{{ event.start|date:"H:i" }}{% if event.end and event.end > event.start %} – {{ event.end|date:"H:i" }}{% endif %}</span>
+            {% endif %}
+            {% if event.location %}<span class="event-row__place">{% icon "map-pin" %}<span>{{ event.location }}</span></span>{% endif %}
         </p>
     </div>
 </li>

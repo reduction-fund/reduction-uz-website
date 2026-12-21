@@ -171,6 +171,12 @@ class PersonListPage(SectionMenuMixin, Page):
     parent_page_types = CONTAINER_PAGE_TYPES
     subpage_types = []
 
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        # Фото и их уменьшенные копии — одним запросом на весь список, а не по запросу на сотрудника
+        context["people"] = list(self.people.select_related("photo").prefetch_related("photo__renditions"))
+        return context
+
     class Meta:
         verbose_name = "Список сотрудников"
         verbose_name_plural = "Списки сотрудников"
