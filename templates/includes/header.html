@@ -55,7 +55,7 @@
     <div class="masthead">
         <div class="container masthead__inner">
             <a class="brand" href="{% if home %}{% pageurl home %}{% else %}/{% endif %}">
-                <img class="brand__logo" src="{% static 'img/logo-96.png' %}" width="56" height="51" alt="">
+                {% emblem "brand__logo" %}
                 <span class="brand__name">{% firstof site.org_name "reduction.uz" %}</span>
             </a>
             <form class="search-form" role="search" action="{% url 'search' %}" method="get">

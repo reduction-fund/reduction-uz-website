@@ -2,10 +2,11 @@
 <footer class="site-footer">
     {# Полоса цветов Государственного флага — граница между содержимым страницы и подвалом #}
     <div class="site-footer__ribbon" aria-hidden="true"></div>
+    {% brand_art "site-footer__art" %}
     <div class="container site-footer__main">
         <section class="site-footer__about" aria-labelledby="footer-org">
             <a class="site-footer__brand" href="{% if home %}{% pageurl home %}{% else %}/{% endif %}">
-                <img src="{% static 'img/logo-96.png' %}" width="44" height="40" alt="">
+                {% emblem "site-footer__emblem" %}
                 <span id="footer-org">{% firstof site.org_name "reduction.uz" %}</span>
             </a>
             <ul class="footer-contacts">

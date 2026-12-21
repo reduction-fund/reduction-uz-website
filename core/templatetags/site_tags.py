@@ -341,6 +341,40 @@ def icon(name, css_class=""):
     )
 
 
+@register.simple_tag
+def brand_art(css_class=""):
+    """Линейный рисунок эмблемы из брендбука Фонда — фоновое украшение (скрыто от экранных дикторов).
+
+    Цвет линий задаётся в CSS: основные — свойство stroke, головы фигур — color.
+    """
+    from django.templatetags.static import static
+    from django.utils.html import format_html
+
+    return format_html(
+        '<svg class="{}" aria-hidden="true" focusable="false"><use href="{}#emblem-lines"></use></svg>',
+        f"brand-art {css_class}".strip(),
+        static("img/brand.svg"),
+    )
+
+
+@register.simple_tag
+def emblem(css_class=""):
+    """Векторная эмблема Фонда из брендбука (рядом всегда есть название, поэтому скрыта от экранных дикторов).
+
+    Цвета задаются в CSS: руки и центральная фигура — свойство fill, боковые фигуры — color.
+    На тёмном фоне по брендбуку используется белый вариант.
+    """
+    from django.templatetags.static import static
+    from django.utils.html import format_html
+
+    return format_html(
+        '<svg class="{}" viewBox="0 0 100 91.12" aria-hidden="true" focusable="false">'
+        '<use href="{}#emblem"></use></svg>',
+        f"emblem {css_class}".strip(),
+        static("img/brand.svg"),
+    )
+
+
 @register.simple_tag(takes_context=True)
 def link_attrs(context, page):
     """Атрибуты ссылки на страницу: для «Ссылки на внешний сайт» — прямой адрес в новой вкладке."""
