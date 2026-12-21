@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 10:07+0500\n"
+"POT-Creation-Date: 2026-12-21 16:17+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -218,6 +218,27 @@ msgstr "Oldingi"
 
 msgid "Next"
 msgstr "Keyingi"
+
+msgid "Find the representative in your region"
+msgstr "Hududingizdagi vakilni toping"
+
+msgid "Click your region on the map or choose it from the list."
+msgstr "Xaritada hududingizni bosing yoki röyxatdan tanlang."
+
+msgid "Region"
+msgstr "Hudud"
+
+msgid "Choose a region"
+msgstr "Hududni tanlang"
+
+msgid "Map of the regions of Uzbekistan"
+msgstr "Özbekiston hududlari xaritasi"
+
+msgid "Close"
+msgstr "Yopiş"
+
+msgid "The map is schematic and is meant only to help you find your region."
+msgstr "Xarita sxematik bölib, faqat öz hududingizni topişga yordam beradi."
 
 msgid "Subsections"
 msgstr "Bölimlar"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 10:07+0500\n"
+"POT-Creation-Date: 2026-12-21 16:17+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: en\n"
 "Language: en\n"
@@ -211,6 +211,27 @@ msgid "Previous"
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+msgid "Find the representative in your region"
+msgstr ""
+
+msgid "Click your region on the map or choose it from the list."
+msgstr ""
+
+msgid "Region"
+msgstr ""
+
+msgid "Choose a region"
+msgstr ""
+
+msgid "Map of the regions of Uzbekistan"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "The map is schematic and is meant only to help you find your region."
 msgstr ""
 
 msgid "Subsections"

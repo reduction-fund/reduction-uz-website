@@ -104,6 +104,14 @@
     --shadow-sm: 0 1px 2px rgba(15, 30, 60, .06);
     --shadow: 0 1px 2px rgba(15, 30, 60, .05), 0 8px 24px rgba(15, 30, 60, .08);
     --shadow-lg: 0 2px 6px rgba(15, 30, 60, .06), 0 18px 48px rgba(15, 30, 60, .16);
+    /* Карта регионов */
+    --map-fill: #d7e7f7;
+    --map-hover: #a6d4f7;
+    --map-line: #ffffff;
+    --map-label: #1d3a5f;
+    --map-empty: #e8edf3;
+    --map-from: #0779c0;
+    --map-to: #035ba5;
     color-scheme: light;
 }
 
@@ -142,6 +150,13 @@
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
     --shadow-lg: 0 2px 6px rgba(0, 0, 0, .3), 0 18px 48px rgba(0, 0, 0, .5);
+    --map-fill: #1b3050;
+    --map-hover: #23578a;
+    --map-line: #111b2d;
+    --map-label: #c3d4e8;
+    --map-empty: #152033;
+    --map-from: #0779c0;
+    --map-to: #035ba5;
     color-scheme: dark;
 }
 
@@ -179,6 +194,13 @@
         --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
         --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
         --shadow-lg: 0 2px 6px rgba(0, 0, 0, .3), 0 18px 48px rgba(0, 0, 0, .5);
+        --map-fill: #1b3050;
+        --map-hover: #23578a;
+        --map-line: #111b2d;
+        --map-label: #c3d4e8;
+        --map-empty: #152033;
+        --map-from: #0779c0;
+        --map-to: #035ba5;
         color-scheme: dark;
     }
 }
@@ -1104,6 +1126,104 @@ a.link-card__link:hover { box-shadow: var(--shadow); border-color: var(--primary
 .person-card__bio { margin-top: 12px; }
 .person-card__bio summary { cursor: pointer; color: var(--primary); font-weight: 650; }
 
+/* Без JavaScript регион на карте — ссылка на карточку: подсвечиваем ту, к которой перешли */
+.person-card { scroll-margin-top: 24px; }
+.person-card:target { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+/* ========== Карта регионов (региональные представители) ========== */
+
+.region-map {
+    container: region-map / inline-size;
+    margin-bottom: 32px; padding: 24px 24px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.region-map__intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin-bottom: 10px; }
+.region-map__text { flex: 1 1 320px; min-width: 0; }
+.region-map__title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.25rem; line-height: 1.3; }
+.region-map__title .icon { flex: none; width: 1.15em; height: 1.15em; color: var(--primary); }
+.region-map__hint { margin: 6px 0 0; color: var(--text-muted); }
+.region-map__picker[hidden], .region-map__panel[hidden] { display: none; }
+.region-map__picker { flex: 0 1 300px; min-width: 0; }
+.region-map__select { width: 100%; max-width: 100%; }
+
+.region-map__stage { position: relative; }
+.region-map__svg { display: block; width: 100%; height: auto; overflow: visible; -webkit-tap-highlight-color: transparent; }
+.region-map__regions { filter: drop-shadow(0 6px 14px rgba(3, 91, 165, .1)); }
+.region-map__stop--from { stop-color: var(--map-from); }
+.region-map__stop--to { stop-color: var(--map-to); }
+.region path, .region--empty {
+    stroke: var(--map-line); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.region path { fill: var(--map-fill); cursor: pointer; transition: fill .18s ease; }
+.region--empty { fill: var(--map-empty); }
+.region:hover path, .region:focus-visible path { fill: var(--map-hover); }
+.region:focus { outline: none; }
+.region-map__focus { fill: none; stroke: var(--focus); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.region.is-active path { fill: url(#region-map-active); }
+.region-map__outline { fill: none; stroke: var(--map-line); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.region-map__city-hit { fill: transparent; cursor: pointer; }
+.region-map__city-dot { fill: var(--map-to); stroke: var(--map-line); stroke-width: 2.5; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .18s ease; }
+.region:hover .region-map__city-dot, .region:focus-visible .region-map__city-dot { fill: var(--map-from); }
+.region.is-active .region-map__city-dot { fill: var(--cyan); }
+
+.region-map__labels { pointer-events: none; font-family: var(--font); }
+.region-map__label {
+    fill: var(--map-label); font-size: 15px; font-weight: 650; letter-spacing: .01em;
+    paint-order: stroke; stroke: var(--map-fill); stroke-width: 3px; stroke-linejoin: round;
+}
+.region-map__label--small { font-size: 12.5px; }
+.region-map__label.is-active {
+    fill: #fff; font-weight: 750;
+    paint-order: stroke; stroke: var(--map-to); stroke-width: 3px; stroke-linejoin: round;
+}
+.region-map__note { margin: 6px 0 0; color: var(--text-muted); font-size: .8rem; }
+
+/* Карточка представителя: под картой на узком экране, рядом с регионом — на широком */
+.region-map__panel {
+    position: relative; margin-top: 14px; padding: 14px 16px 16px;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+}
+.region-map__panel:focus { outline: none; }
+.region-map__panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.region-map__panel-title { margin: 0; padding-top: 4px; color: var(--primary); font-weight: 750; line-height: 1.3; }
+.region-map__close {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: -4px -6px 0 0;
+    border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.region-map__close:hover { background: var(--surface-muted); color: var(--text); }
+.region-map__close .icon { width: 18px; height: 18px; }
+.region-map__panel .person-card {
+    grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 0;
+    background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.region-map__panel .person-card + .person-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.region-map__panel .person-card__photo img, .region-map__panel .person-card__placeholder { width: 84px; height: 105px; }
+.region-map__panel .person-card__group { display: none; }
+.region-map__panel .person-card__name { font-size: 1rem; }
+.region-map__panel .person-card__position { margin: 4px 0 10px; font-size: .88rem; }
+.region-map__panel .person-card__contacts { padding-top: 10px; font-size: .9rem; }
+
+/* На широком экране карточка стоит в свободном левом нижнем углу карты и не закрывает регионы */
+@container region-map (min-width: 760px) {
+    .region-map__panel { position: absolute; z-index: 5; left: 0; bottom: 0; width: 36%; margin: 0; padding: 12px 14px 14px; }
+    .region-map__panel-head { margin-bottom: 10px; }
+    .region-map__panel-title { font-size: .92rem; }
+    .region-map__panel .person-card { grid-template-columns: 68px minmax(0, 1fr); gap: 12px; }
+    .region-map__panel .person-card__photo img, .region-map__panel .person-card__placeholder { width: 68px; height: 85px; }
+    .region-map__panel .person-card__name { font-size: .92rem; }
+    .region-map__panel .person-card__position { margin: 3px 0 8px; font-size: .8rem; line-height: 1.4; }
+    .region-map__panel .person-card__contacts { padding-top: 8px; gap: 4px; font-size: .84rem; }
+}
+@container region-map (max-width: 560px) {
+    .region-map__labels { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .region-map__panel:not([hidden]) { animation: region-pop .18s ease-out; }
+}
+@keyframes region-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+
 /* ========== Контакты ========== */
 
 .contact-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 28px; align-content: start; }
@@ -1272,6 +1392,8 @@ a.link-card__link:hover { box-shadow: var(--shadow); border-color: var(--primary
     .hero__art { width: 300px; height: 274px; right: -110px; bottom: -70px; stroke: rgba(255, 255, 255, .18); color: rgba(0, 183, 255, .7); }
     .page-header { padding: 14px 0 20px; margin-bottom: 20px; }
     .page-title { margin-top: .35em; }
+    .region-map { padding: 16px 14px 12px; margin-bottom: 24px; }
+    .region-map__title { font-size: 1.1rem; }
     .page-lead { font-size: 1rem; }
     /* Цепочка на телефоне — одна ссылка «назад» на родительскую страницу */
     .breadcrumbs li { display: none; }
@@ -1384,6 +1506,10 @@ a.link-card__link:hover { box-shadow: var(--shadow); border-color: var(--primary
 @media (forced-colors: active) {
     .stats__value { background: none; -webkit-text-fill-color: currentColor; color: CanvasText; }
     .brand-art, .page-title::after, .section__title::after, .hero__title::after { display: none; }
+    .region path, .region--empty { fill: Canvas; stroke: CanvasText; }
+    .region:hover path, .region:focus-visible path, .region.is-active path { fill: Highlight; }
+    .region-map__label { fill: CanvasText; }
+    .region-map__label.is-active { fill: HighlightText; }
 }
 
 /* Самые узкие телефоны: длинные слова в плитках («компенсация») — без переноса посреди слова */
@@ -1397,7 +1523,7 @@ a.link-card__link:hover { box-shadow: var(--shadow); border-color: var(--primary
 
 @media print {
     .topbar, .main-nav, .search-form, .nav-toggle, .site-footer, .section-menu, .pagination, .skip-link,
-    .quick-links, .anticor, .theme-toggle, .brand-art { display: none !important; }
+    .quick-links, .anticor, .theme-toggle, .brand-art, .region-map { display: none !important; }
     :root { --bg: #fff; --surface: #fff; --text: #000; }
     .hero { background: none; color: #000; }
     .page-header { background: none; border: 0; }

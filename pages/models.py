@@ -22,6 +22,8 @@ from wagtail.search import index
 from core.blocks import INLINE_FEATURES, BodyBlock
 from core.icons import ICON_CHOICES
 
+from .regions import build_region_map, region_choices
+
 # Типы страниц, которые можно добавлять в раздел или в информационную страницу.
 CONTENT_PAGE_TYPES = [
     "pages.StandardPage",
@@ -174,7 +176,10 @@ class PersonListPage(SectionMenuMixin, Page):
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
         # Фото и их уменьшенные копии — одним запросом на весь список, а не по запросу на сотрудника
-        context["people"] = list(self.people.select_related("photo").prefetch_related("photo__renditions"))
+        people = list(self.people.select_related("photo").prefetch_related("photo__renditions"))
+        context["people"] = people
+        # Интерактивная карта — если у сотрудников указаны регионы
+        context["region_map"] = build_region_map(people)
         return context
 
     class Meta:
@@ -192,6 +197,14 @@ class Person(Orderable):
         blank=True,
         help_text="Подразделение или регион, например «Андижанская область». "
         "Сотрудники с одинаковой группой, идущие подряд, выводятся под общим подзаголовком.",
+    )
+    region = models.CharField(
+        "Регион на карте",
+        max_length=20,
+        blank=True,
+        choices=region_choices(),
+        help_text="Если у сотрудников указан регион, над списком появляется интерактивная карта "
+        "Узбекистана: посетитель нажимает на свой регион и сразу видит представителя.",
     )
     full_name = models.CharField("Ф. И. О.", max_length=200)
     position = models.CharField("Должность", max_length=300)
@@ -215,6 +228,7 @@ class Person(Orderable):
 
     panels = [
         FieldPanel("group"),
+        FieldPanel("region"),
         MultiFieldPanel([FieldPanel("full_name"), FieldPanel("position"), FieldPanel("photo")], heading="Сотрудник"),
         MultiFieldPanel([FieldPanel("phone"), FieldPanel("email"), FieldPanel("reception")], heading="Контакты"),
         FieldPanel("biography"),

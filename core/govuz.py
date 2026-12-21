@@ -43,6 +43,7 @@ ONLY_UZ_NOTICE = {
     "en": "This section has been published by the Fund in Uzbek only.",
 }
 LEADERS_PAGE = "fund/leadership"
+REGIONAL_PAGE = "fund/regional-representatives"
 
 
 @dataclass
@@ -185,6 +186,7 @@ def import_pages(homes, report: ImportReport, images: ImageStore, user=None) -> 
 
 def import_people(homes, report: ImportReport, images: ImageStore, user=None) -> None:
     from pages.models import Person
+    from pages.regions import guess_region
 
     for path, entry in load("people.json").items():
         for lang, home in homes.items():
@@ -202,6 +204,8 @@ def import_people(homes, report: ImportReport, images: ImageStore, user=None) ->
                     page=page,
                     sort_order=order,
                     group=row["group"][:200],
+                    # Регион для интерактивной карты — по названию территориального управления
+                    region=guess_region(row["group"], row["position"]) if path == REGIONAL_PAGE else "",
                     full_name=row["full_name"][:200],
                     position=row["position"][:300],
                     photo_id=photo_id,
