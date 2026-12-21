@@ -29,8 +29,12 @@ RUN groupadd --system --gid 10001 app \
 COPY --from=build /opt/venv /opt/venv
 # Код принадлежит root и доступен приложению только на чтение.
 COPY --from=build /app /app
-RUN mkdir -p /app/media \
-    && chown app:app /app/media \
+# Каталог media и временный каталог загрузок принадлежат app. collectstatic при сборке (от root)
+# создаёт .upload-tmp с владельцем root, а в таком каталоге приложение не смогло бы принимать
+# большие файлы (видео). Из образа оба каталога копируются в новый том media.
+RUN rm -rf /app/media \
+    && install -d -o app -g app -m 755 /app/media \
+    && install -d -o app -g app -m 700 /app/media/.upload-tmp \
     && chmod +x /app/docker/entrypoint.sh
 WORKDIR /app
 ENV DJANGO_SETTINGS_MODULE=config.settings.production \

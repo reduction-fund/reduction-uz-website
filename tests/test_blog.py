@@ -162,3 +162,77 @@ def test_admin_cannot_delete_video_used_in_post(site_tree, admin_client):
     response = admin_client.post(f"/admin/snippets/blog/video/delete/{video.pk}/")
     assert response.status_code in (200, 302)
     assert Video.objects.filter(pk=video.pk).exists()
+
+
+def test_video_description_is_used_when_post_has_none(site_tree):
+    video = make_video("С описанием")
+    video.description = "Короткое дополнение\nко второй строке"
+    video.save()
+    add_post("ru", "Без описания", slug="no-intro", video=video)
+    add_post("ru", "Со своим описанием", slug="own-intro", video=video, intro="Описание записи")
+
+    html = Client().get("/ru/press/blog/no-intro/").content.decode()
+    assert '<p class="article__lead">Короткое дополнение<br>ко второй строке</p>' in html
+    assert '<meta name="description" content="Короткое дополнение' in html
+    assert '<meta property="og:description" content="Короткое дополнение' in html
+
+    html = Client().get("/ru/press/blog/own-intro/").content.decode()
+    assert '<p class="article__lead">Описание записи</p>' in html
+    assert "Короткое дополнение" not in html
+
+
+def test_video_admin_upload_large_file(site_tree, admin_client, settings, tmp_path):
+    """Файлы больше FILE_UPLOAD_MAX_MEMORY_SIZE идут через временный каталог (видео 30–50 МБ на сайте)."""
+    from blog.models import Video
+    from core.uploads import prepare_upload_temp_dir
+
+    settings.MEDIA_ROOT = str(tmp_path / "media")
+    settings.FILE_UPLOAD_TEMP_DIR = str(tmp_path / "media" / ".upload-tmp")
+    settings.FILE_UPLOAD_MAX_MEMORY_SIZE = 1024
+    prepare_upload_temp_dir()
+
+    upload = SimpleUploadedFile("Большой ролик.mp4", MP4_HEAD + b"\x00" * 256 * 1024, "video/mp4")
+    response = admin_client.post(
+        "/admin/snippets/blog/video/add/",
+        {"title": "Большой", "orientation": "vertical", "file": upload, "description": "Пара слов о видео"},
+    )
+    assert response.status_code == 302, response.content.decode()[:500]
+    video = Video.objects.get(title="Большой")
+    assert video.description == "Пара слов о видео"
+    assert video.file.size == len(MP4_HEAD) + 256 * 1024
+    assert list((tmp_path / "media" / ".upload-tmp").iterdir()) == []  # временный файл перенесён
+
+
+def test_unwritable_upload_temp_dir_is_recreated(settings, tmp_path, monkeypatch):
+    """Пустой каталог от root (так он попадал в образ) приложение пересоздаёт от своего имени."""
+    from core import uploads
+
+    temp_dir = tmp_path / ".upload-tmp"
+    temp_dir.mkdir()
+    settings.FILE_UPLOAD_TEMP_DIR = str(temp_dir)
+    removed = []
+    real_rmdir = uploads.os.rmdir
+    monkeypatch.setattr(uploads, "writable_dir", lambda path: bool(removed))
+    monkeypatch.setattr(uploads.os, "rmdir", lambda path: (removed.append(path), real_rmdir(path)))
+
+    uploads.prepare_upload_temp_dir()
+    assert removed == [str(temp_dir)]
+    assert temp_dir.is_dir()
+
+    # Каталог не пустой — его не трогаем, запуск не падает
+    removed.clear()
+    (temp_dir / "keep").write_text("x")
+    monkeypatch.setattr(uploads, "writable_dir", lambda path: False)
+    uploads.prepare_upload_temp_dir()
+    assert (temp_dir / "keep").exists()
+
+
+def test_upload_dirs_deploy_check(settings, tmp_path, monkeypatch):
+    from core import uploads
+    from core.checks import upload_dirs_check
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    settings.FILE_UPLOAD_TEMP_DIR = str(tmp_path)
+    assert upload_dirs_check(None) == []
+    monkeypatch.setattr(uploads, "writable_dir", lambda path: False)
+    assert [w.id for w in upload_dirs_check(None)] == ["core.W002", "core.W002"]
