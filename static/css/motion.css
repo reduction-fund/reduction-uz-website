@@ -92,7 +92,7 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
     .main-nav .ti-host .main-nav__item:hover, .main-nav .ti-host .main-nav__item.is-open { background: transparent; }
     .main-nav .ti-host .main-nav__item.is-active > .main-nav__link { border-bottom-color: transparent; }
     .main-nav .ti__hover { background: rgba(255, 255, 255, .09); }
-    .main-nav .ti__active { box-shadow: inset 0 -3px 0 #7cc4ff; }
+    .main-nav .ti__active { box-shadow: inset 0 -3px 0 var(--cyan); }
 }
 @media (max-width: 1080px) {
     .main-nav .ti__hover, .main-nav .ti__active { display: none; }
@@ -191,7 +191,7 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 .hero.is-lit { --lit: 1; }
 .hero::after {
     content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: radial-gradient(560px circle at var(--sx) var(--sy), rgba(124, 196, 255, .22), transparent 60%);
+    background: radial-gradient(560px circle at var(--sx) var(--sy), rgba(0, 183, 255, .22), transparent 60%);
     opacity: var(--lit);
 }
 .hero::before {

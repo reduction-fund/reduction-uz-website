@@ -1,4 +1,5 @@
 import importlib
+from pathlib import Path
 
 import pytest
 from django.conf import settings
@@ -621,3 +622,47 @@ def test_event_calendar_shows_dates_of_multi_day_event(site_tree):
     assert "10:00 – 10:00" not in html
     end = start + datetime.timedelta(days=5)
     assert f"– {end.day} " in html
+
+
+# ---------- Фирменный стиль (брендбук Фонда) ----------
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+
+def test_brand_font_files_are_self_hosted_with_license():
+    """Montserrat хранится на сайте (без внешних CDN) вместе с лицензией SIL OFL."""
+    import re
+
+    css = (STATIC_DIR / "css" / "site.css").read_text(encoding="utf-8")
+    fonts = re.findall(r'url\("\.\./fonts/([^"]+)"\)', css)
+    assert {"montserrat-latin.woff2", "montserrat-cyrillic.woff2", "montserrat-latin-ext.woff2"} <= set(fonts)
+    for name in fonts:
+        data = (STATIC_DIR / "fonts" / name).read_bytes()
+        assert data[:4] == b"wOF2", name
+    assert "SIL OPEN FONT LICENSE" in (STATIC_DIR / "fonts" / "OFL.txt").read_text(encoding="utf-8")
+    # Стили не обращаются к внешним адресам (CSP: font-src 'self')
+    assert not re.search(r"url\(\s*['\"]?(https?:)?//", css)
+
+
+def test_brand_sprite_has_emblem_and_line_art():
+    svg = (STATIC_DIR / "img" / "brand.svg").read_text(encoding="utf-8")
+    assert '<symbol id="emblem"' in svg and '<symbol id="emblem-lines"' in svg
+    assert "<script" not in svg.lower() and "href=" not in svg
+
+
+@pytest.mark.parametrize(("lang", "cyrillic"), [("uz-latn", False), ("uz-cyrl", True), ("ru", True), ("en", False)])
+def test_pages_use_brand_emblem_and_preload_font(site_tree, lang, cyrillic):
+    html = Client().get(lang_url(lang, "fund/")).content.decode()
+    # Векторная эмблема в шапке и подвале, линейный рисунок — в заголовке страницы
+    assert html.count('href="/static/img/brand.svg#emblem"') == 2
+    assert 'class="brand-art page-header__art"' in html
+    assert 'aria-hidden="true"' in html
+    # Шрифт с нужным набором букв загружается заранее
+    assert 'href="/static/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin' in html
+    assert ('montserrat-cyrillic.woff2" as="font"' in html) is cyrillic
+
+
+def test_home_hero_uses_line_art(site_tree):
+    html = Client().get(lang_url("ru")).content.decode()
+    assert 'class="brand-art hero__art"' in html
+    assert "emblem-white.png" not in html and "logo-96.png" not in html

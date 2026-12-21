@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#0a3a6e" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#022f5a" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0a111d" media="(prefers-color-scheme: dark)">
     <script src="{% static 'js/theme-init.js' %}"></script>
     <title>{% block title_full %}{% block title %}{% if page %}{% firstof page.seo_title page.title %}{% else %}{% firstof seo_title "" %}{% endif %}{% endblock %}{% if site.org_name %} — {% firstof site.org_short_name site.org_name %}{% endif %}{% endblock %}</title>
@@ -14,6 +14,9 @@
     {% include "includes/seo_links.html" %}
     <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    {# Фирменный шрифт Montserrat: файл с нужным набором букв загружается вместе со стилями #}
+    {% if html_lang == "ru" or html_lang == "uz-Cyrl" %}<link rel="preload" href="{% static 'fonts/montserrat-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>{% endif %}
+    <link rel="preload" href="{% static 'fonts/montserrat-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     <link rel="stylesheet" href="{% static 'css/motion.css' %}">
     <script src="{% static 'js/site.js' %}" defer></script>

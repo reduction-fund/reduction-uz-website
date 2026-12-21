@@ -3,6 +3,7 @@
 {% block content %}
 <article class="vpost{% if page.is_vertical %} vpost--vertical{% endif %}">
     <div class="page-header">
+        {% brand_art "page-header__art" %}
         <div class="container">
             {% include "includes/breadcrumbs.html" %}
             <h1 class="page-title">{{ page.title }}</h1>
