@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, HelpPanel, MultiFieldPanel
 from wagtail.fields import StreamField
 from wagtail.models import Page
 from wagtail.search import index
@@ -68,13 +68,25 @@ class Video(models.Model):
         help_text="Кадр до запуска видео. Если не выбрать, будет показан первый кадр.",
     )
     orientation = models.CharField("Формат", max_length=12, choices=ORIENTATION_CHOICES, default=VERTICAL)
+    description = models.TextField(
+        "Описание",
+        max_length=1000,
+        blank=True,
+        help_text="Необязательно. Небольшое дополнение текстом: показывается под видео в записях "
+        "видеоблога, где своё описание не заполнено.",
+    )
     created_at = models.DateTimeField("Загружено", auto_now_add=True)
 
     panels = [
+        HelpPanel(
+            content="<p>Видео появится на сайте, когда вы создадите запись в разделе «Видеоблог» "
+            "и выберете в ней это видео.</p>"
+        ),
         FieldPanel("title"),
         FieldPanel("file"),
         FieldPanel("orientation"),
         FieldPanel("poster"),
+        FieldPanel("description"),
     ]
 
     class Meta:
@@ -153,7 +165,8 @@ class BlogPostPage(Page):
         "Описание",
         max_length=1000,
         blank=True,
-        help_text="1–3 предложения: показываются под видео, в ленте и в поисковых системах.",
+        help_text="1–3 предложения: показываются под видео и в поисковых системах. "
+        "Если не заполнено — используется описание видео из библиотеки.",
     )
     body = StreamField(BodyBlock(), blank=True, verbose_name="Текст")
 
@@ -184,6 +197,11 @@ class BlogPostPage(Page):
     @property
     def poster(self):
         return self.cover or (self.video.poster if self.video_id else None)
+
+    @property
+    def lead(self) -> str:
+        """Текст под видео: описание записи, а если его нет — описание видео из библиотеки."""
+        return self.intro or (self.video.description if self.video_id else "")
 
     @property
     def is_vertical(self) -> bool:

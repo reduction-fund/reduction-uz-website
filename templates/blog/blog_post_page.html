@@ -34,7 +34,7 @@
             {% endwith %}
         </div>
         <div class="vpost__text">
-            {% if page.intro %}<p class="article__lead">{{ page.intro|linebreaksbr }}</p>{% endif %}
+            {% with lead=page.lead %}{% if lead %}<p class="article__lead">{{ lead|linebreaksbr }}</p>{% endif %}{% endwith %}
             {% if page.body %}<div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>{% endif %}
             {% if page.video_url %}
             <p class="vpost__social">

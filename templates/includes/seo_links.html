@@ -7,7 +7,7 @@
     <meta property="og:title" content="{% firstof page.seo_title page.title %}">
     <meta property="og:url" content="{{ page.full_url }}">
     <meta property="og:locale" content="{{ current_lang_meta.og_locale }}">
-    {% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}">{% elif page.intro %}<meta property="og:description" content="{{ page.intro|truncatechars:200 }}">{% endif %}
+    {% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}">{% elif page.lead %}<meta property="og:description" content="{{ page.lead|truncatechars:200 }}">{% elif page.intro %}<meta property="og:description" content="{{ page.intro|truncatechars:200 }}">{% endif %}
     {% og_image_source page as og_src %}{% if og_src %}{% image og_src fill-1200x630 format-jpeg as og_img %}<meta property="og:image" content="{% absolute_url og_img.url %}">
     <meta name="twitter:card" content="summary_large_image">{% else %}
     <meta name="twitter:card" content="summary">{% endif %}

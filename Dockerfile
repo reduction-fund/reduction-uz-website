@@ -29,7 +29,10 @@ RUN groupadd --system --gid 10001 app \
 COPY --from=build /opt/venv /opt/venv
 # Код принадлежит root и доступен приложению только на чтение.
 COPY --from=build /app /app
-RUN mkdir -p /app/media \
+# Каталог media — пустой и принадлежит app: collectstatic при сборке (от root) создаёт в нём
+# .upload-tmp, а с владельцем root приложение не смогло бы принимать большие файлы (видео).
+RUN rm -rf /app/media \
+    && mkdir -p /app/media \
     && chown app:app /app/media \
     && chmod +x /app/docker/entrypoint.sh
 WORKDIR /app

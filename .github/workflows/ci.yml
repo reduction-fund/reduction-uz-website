@@ -113,6 +113,11 @@ jobs:
         run: cp .env.example .env && docker compose config --quiet
       - name: Сборка образа
         run: docker build --pull -t reduction-web:ci .
+      - name: Каталог media в образе пустой и принадлежит app
+        # Из образа он копируется в новый том media; каталог от root внутри него ломал загрузку видео.
+        run: |
+          docker run --rm --entrypoint sh reduction-web:ci -c \
+            'ls -la /app/media; [ -z "$(ls -A /app/media)" ] && [ "$(stat -c %U /app/media)" = app ]'
       - name: Проверка конфигурации Nginx
         run: |
           mkdir -p /tmp/le/live/reduction.uz
