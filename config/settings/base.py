@@ -90,6 +90,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "core.middleware.HealthCheckMiddleware",
+    "core.entrance.AdminEntranceMiddleware",  # до остальных: закрытый адрес неотличим от несуществующего
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "core.middleware.SecurityHeadersMiddleware",
@@ -268,6 +269,8 @@ ADMIN_PATH = (env("DJANGO_ADMIN_PATH", "admin") or "admin").strip("/")
 if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", ADMIN_PATH):
     raise ImproperlyConfigured("DJANGO_ADMIN_PATH: только латинские буквы, цифры, «-» и «_» (до 64 символов)")
 ADMIN_URL_PREFIX = f"/{ADMIN_PATH}/"
+# Пускать в админку только через SSH-соединение с сервером (core.entrance, docs/DEPLOYMENT.md).
+ADMIN_TUNNEL_ONLY = env_bool("ADMIN_TUNNEL_ONLY", False)
 WAGTAILADMIN_BASE_URL = env("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 
 WAGTAILSEARCH_BACKENDS = {
