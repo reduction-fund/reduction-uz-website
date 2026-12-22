@@ -1,0 +1,7 @@
+# Обращение по IP или с чужим именем: соединение не устанавливается, сертификат сайта не показывается.
+server {
+    listen 443 ssl default_server;
+    listen 8443 ssl default_server;
+    ssl_reject_handshake on;
+    return 444;
+}

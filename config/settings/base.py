@@ -93,6 +93,7 @@ MIDDLEWARE = [
     "core.entrance.AdminEntranceMiddleware",  # до остальных: закрытый адрес неотличим от несуществующего
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "core.cachecontrol.CacheControlMiddleware",  # после WhiteNoise: сроки для статики задаёт он сам
     "core.middleware.SecurityHeadersMiddleware",
     "core.middleware.NullByteMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
