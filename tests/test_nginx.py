@@ -1,6 +1,5 @@
-"""Nginx: кто считается посетителем за Cloudflare и какие страницы разрешено хранить."""
+"""Nginx: какие страницы разрешено хранить."""
 
-import ipaddress
 import re
 from pathlib import Path
 
@@ -11,17 +10,6 @@ from core.pagecache import NGINX_STALE
 NGINX = Path(__file__).resolve().parent.parent / "deploy/nginx"
 CONF = (NGINX / "reduction.conf").read_text()
 PAGES = CONF[CONF.rindex("    location / {") :]
-
-
-def test_visitor_address_is_trusted_only_from_cloudflare_networks():
-    text = (NGINX / "snippets/cloudflare.conf").read_text()
-    networks = [ipaddress.ip_network(n) for n in re.findall(r"^set_real_ip_from (\S+);$", text, re.M)]
-    assert len(networks) == text.count("set_real_ip_from") > 15
-    assert {n.version for n in networks} == {4, 6}
-    # Внутренние сети Docker и «любой адрес» доверенными быть не должны.
-    assert all(n.is_global and n.prefixlen >= (12 if n.version == 4 else 29) for n in networks)
-    assert "real_ip_header CF-Connecting-IP;" in text
-    assert "include /etc/nginx/snippets/cloudflare.conf;" in CONF
 
 
 def test_only_pages_marked_by_application_are_stored():

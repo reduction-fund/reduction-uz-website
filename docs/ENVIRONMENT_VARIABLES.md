@@ -18,7 +18,7 @@
 | `DJANGO_HSTS_INCLUDE_SUBDOMAINS` | нет | `false` | Включать после проверки, что все поддомены работают по HTTPS |
 | `DJANGO_HSTS_PRELOAD` | нет | `false` | Только вместе с предыдущим и после подачи домена в hstspreload.org |
 | `WAGTAIL_2FA_REQUIRED` | нет | `true` в production | Обязательная двухфакторная аутентификация в CMS |
-| `TRUSTED_PROXY_COUNT` | нет | `1` в production | Сколько обратных прокси перед приложением (для определения IP клиента). С Cloudflare менять не нужно: настоящий адрес посетителя определяет Nginx (`deploy/nginx/snippets/cloudflare.conf`) |
+| `TRUSTED_PROXY_COUNT` | нет | `1` в production | Сколько обратных прокси перед приложением (для определения IP клиента). С Cloudflare менять не нужно: настоящий адрес посетителя определяет Nginx (`deploy/nginx/snippets/visitor.conf`) |
 | `AXES_FAILURE_LIMIT` | нет | `5` | Неудачных входов до блокировки |
 | `AXES_COOLOFF_HOURS` | нет | `1` | Длительность блокировки, часов |
 | `LOG_LEVEL` | нет | `INFO` | Уровень журналирования |

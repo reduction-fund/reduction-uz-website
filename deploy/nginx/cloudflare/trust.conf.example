@@ -1,0 +1,6 @@
+# Доверять адресу посетителя из заголовка Cloudflare — только в соединениях с сертификатом нашей зоны.
+# Действует копия этого файла с именем trust.conf, рядом с которой лежит zone-ca.pem — сертификат
+# центра, выпустившего единственный сертификат: для этой зоны. Общий сертификат Cloudflare
+# (origin-pull.cloudflare.net) сюда класть нельзя: он одинаков у всех клиентов Cloudflare.
+ssl_client_certificate /etc/nginx/cloudflare/zone-ca.pem;
+ssl_verify_client optional;

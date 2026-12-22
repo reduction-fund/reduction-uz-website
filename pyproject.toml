@@ -21,7 +21,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "N"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S106", "S105"]
+"tests/*" = ["S106", "S105", "S603", "S607"]
 "config/settings/*" = ["F405"]
 
 [tool.bandit]
