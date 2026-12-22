@@ -226,6 +226,8 @@ class AppealMessage(models.Model):
     file_id = models.CharField("Файл в Telegram", max_length=255, blank=True)
     text = EncryptedTextField("Текст или подпись", blank=True)
     is_internal = models.BooleanField("Служебная заметка", default=False)
+    # db_default — чтобы прежняя версия бота могла писать в таблицу во время обновления и отката.
+    media_group_id = models.CharField("Альбом в Telegram", max_length=64, blank=True, default="", db_default="")
     applicant_msg_id = models.BigIntegerField("Сообщение в чате заявителя", null=True, blank=True)
     group_msg_id = models.BigIntegerField("Сообщение в группе", null=True, blank=True)
     reply_to = models.ForeignKey(
