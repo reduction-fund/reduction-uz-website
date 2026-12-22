@@ -21,3 +21,5 @@ jobs:
         with:
           persist-credentials: false
       - run: python tests/windows_entrance.py
+        # Windows PowerShell 5.1: из PowerShell 7 ему достались бы чужие пути к модулям
+        shell: powershell

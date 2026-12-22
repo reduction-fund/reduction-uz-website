@@ -33,7 +33,7 @@ def sh(*args, check=True, **kwargs) -> str:
 
 def powershell(command: str, **kwargs) -> str:
     """Windows PowerShell 5.1 — тот, что есть в каждой Windows."""
-    return sh("powershell", "-NoProfile", "-Command", command, **kwargs)
+    return sh("powershell", "-NoProfile", "-Command", f"$ErrorActionPreference = 'Stop'; {command}", **kwargs)
 
 
 class Site(http.server.BaseHTTPRequestHandler):
@@ -69,7 +69,7 @@ def start_ssh_server() -> str:
         "if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) "
         "{ Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0 | Out-Null };"
         "$p = ConvertTo-SecureString ('Aa1!' + [guid]::NewGuid()) -AsPlainText -Force;"
-        "New-LocalUser deploy -Password $p | Out-Null; Add-LocalGroupMember -SID S-1-5-32-545 -Member deploy;"
+        "New-LocalUser deploy -Password $p | Out-Null;"
         "Start-Service sshd; Stop-Service sshd"
     )
     folder = Path(os.environ["PROGRAMDATA"]) / "ssh"
