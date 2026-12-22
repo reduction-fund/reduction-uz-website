@@ -83,6 +83,7 @@ def start_ssh_server() -> str:
     sh("icacls", str(keys), "/setowner", "*S-1-5-32-544")
     (folder / "sshd_config").write_text(
         "ListenAddress 127.0.0.1\nPasswordAuthentication no\nAuthorizedKeysFile __PROGRAMDATA__/ssh/entrance_keys\n"
+        "SyslogFacility LOCAL0\nLogLevel DEBUG1\n"
     )
     powershell("Start-Service sshd")
     return (folder / "ssh_host_ed25519_key.pub").read_text()
@@ -177,4 +178,13 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException:
+        log = Path(os.environ.get("PROGRAMDATA", "")) / "ssh/logs/sshd.log"
+        print(
+            "Журнал SSH-сервера:",
+            *(log.read_text(errors="replace").splitlines()[-40:] if log.exists() else ["нет"]),
+            sep="\n",
+        )
+        raise
