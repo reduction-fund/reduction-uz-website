@@ -412,6 +412,7 @@ sudo docker compose up -d
 | Журналы Nginx | `docker compose logs -f nginx` |
 | Перезапуск | `docker compose restart web` |
 | Консоль Django | `docker compose exec web python manage.py shell` |
+| Проверить, не изменены ли опубликованные файлы в обход CMS | `docker compose exec web python manage.py check_published_files` |
 | Разблокировать вход после неудачных попыток | `docker compose exec web python manage.py axes_reset` |
 | Место на диске | `df -h && docker system df` |
 
