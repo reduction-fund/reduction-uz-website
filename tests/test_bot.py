@@ -1000,6 +1000,170 @@ def test_service_messages_and_general_topic_are_ignored(h):
     assert len(h.api.calls) == calls and not appeal.messages.exists()
 
 
+# ---------------------------------------------------------------- ответы и заметки альбомом
+
+
+def album_part(h, appeal, n, caption=None, album="alb", **extra):
+    content = {"document": {"file_id": f"d{n}"}, "media_group_id": album, **extra}
+    if caption is not None:
+        content["caption"] = caption
+    return h.group_message(appeal, None, **content)
+
+
+def release_albums(h):
+    """Прошло несколько секунд: новых частей альбома нет."""
+    AppealBot.waiting_albums().update(next_attempt_at=timezone.now() - timedelta(seconds=1))
+    h.bot.release_albums()
+
+
+@pytest.mark.parametrize("marked", [0, 1, 2])
+@pytest.mark.parametrize("mark", ["! служебно", "#comment для коллег", " !"])
+def test_internal_mark_on_any_part_keeps_whole_album_in_group(h, marked, mark):
+    appeal = h.submit_appeal()
+    before = len(h.api.to(CITIZEN))
+    for n in range(3):
+        album_part(h, appeal, n, mark if n == marked else None)
+    release_albums(h)
+    h.bot.process_pending()
+    assert len(h.api.to(CITIZEN)) == before  # заявитель не получил ни одного файла
+    assert set(appeal.messages.values_list("is_internal", "delivery_status")) == {(True, "internal")}
+    assert appeal.messages.count() == 3
+    appeal.refresh_from_db()
+    assert appeal.status == Appeal.Status.NEW  # заметка не берёт обращение в работу
+
+
+def test_album_reply_waits_and_reaches_applicant_in_order(h):
+    appeal = h.submit_appeal()
+    before = len(h.api.to(CITIZEN))
+    ids = [album_part(h, appeal, n, "Ответ с приложениями" if n == 0 else None) for n in range(3)]
+    h.bot.release_albums()  # последняя часть пришла только что
+    h.bot.process_pending()
+    assert len(h.api.to(CITIZEN)) == before
+
+    release_albums(h)
+    copies = [c for c in h.api.named("copy") if c[1] == CITIZEN]
+    assert [c[3] for c in copies] == ids
+    assert copies[0][7].endswith("Ответ с приложениями")
+    assert set(appeal.messages.values_list("delivery_status", flat=True)) == {"sent"}
+    appeal.refresh_from_db()
+    assert appeal.status == Appeal.Status.IN_PROGRESS and appeal.assigned_reviewer_id == REVIEWER
+    release_albums(h)
+    h.bot.process_pending()
+    assert len([c for c in h.api.named("copy") if c[1] == CITIZEN]) == 3  # повторно не отправляется
+
+
+def test_new_part_prolongs_waiting_of_the_album(h):
+    appeal = h.submit_appeal()
+    album_part(h, appeal, 0)
+    AppealBot.waiting_albums().update(next_attempt_at=timezone.now() - timedelta(seconds=1))
+    album_part(h, appeal, 1)
+    h.bot.release_albums()
+    assert not [c for c in h.api.named("copy") if c[1] == CITIZEN]
+
+
+def test_albums_and_appeals_do_not_affect_each_other(h):
+    first = h.submit_appeal()
+    second = h.submit_appeal(chat_id=CITIZEN_2)
+    album_part(h, first, 0, "! заметка", album="one")
+    public = album_part(h, first, 1, "Ответ", album="two")
+    other = album_part(h, second, 2, "Ответ", album="one")  # совпавший номер альбома в другой теме
+    single = h.group_message(first, "Обычный ответ")
+    assert "Обычный ответ" in h.api.last_text(CITIZEN)  # отдельные сообщения не ждут
+    release_albums(h)
+    assert [c[3] for c in h.api.named("copy") if c[1] == CITIZEN] == [public]
+    assert [c[3] for c in h.api.named("copy") if c[1] == CITIZEN_2] == [other]
+    assert first.messages.get(group_msg_id=single).delivery_status == "sent"
+
+
+def test_album_of_outsider_is_not_sent(h):
+    appeal = h.submit_appeal()
+    before = len(h.api.to(CITIZEN))
+    for n in range(2):
+        album_part(h, appeal, n, sender=OUTSIDER)
+    release_albums(h)
+    assert len(h.api.to(CITIZEN)) == before and not appeal.messages.exists()
+
+
+def test_late_internal_mark_is_reported(h):
+    appeal = h.submit_appeal()
+    album_part(h, appeal, 0)
+    release_albums(h)
+    late = album_part(h, appeal, 1, "! служебно")
+    notice = h.api.sent(GROUP)[-1]
+    assert notice[2] == texts.REVIEW["album_sent"] and notice[4] == late
+
+
+def test_album_is_retried_after_network_failure(h):
+    appeal = h.submit_appeal()
+    album_part(h, appeal, 0)
+    h.api.fail[CITIZEN] = TelegramNetworkError("timeout")
+    release_albums(h)
+    item = appeal.messages.get()
+    assert item.delivery_status == "pending" and item.attempts == 1
+    del h.api.fail[CITIZEN]
+    AppealMessage.objects.update(next_attempt_at=None)
+    h.bot.process_pending()
+    item.refresh_from_db()
+    assert item.delivery_status == "sent"
+
+
+def test_runner_waits_for_the_rest_of_the_album(db, monkeypatch):
+    """Альбом разделён между двумя ответами Telegram, «!» — во втором: ничего не уходит заявителю."""
+    from antikor import bot as bot_module
+    from antikor.runner import ALBUM_POLL_TIMEOUT, BotRunner
+
+    monkeypatch.setattr(bot_module, "ALBUM_WAIT", timedelta(0))  # срок ожидания истекает сразу
+    h = Harness()
+    appeal = h.submit_appeal()
+    stored = TelegramBotSettings.load()
+    stored.token, stored.group_id, stored.reviewer_ids = VALID_TOKEN, GROUP, str(REVIEWER)
+    stored.save()
+
+    def part(update_id, caption=None):
+        message = {
+            "message_id": update_id,
+            "chat": {"id": GROUP, "type": "supergroup", "is_forum": True},
+            "from": {"id": REVIEWER, "first_name": "Сотрудник"},
+            "message_thread_id": appeal.topic_id,
+            "is_topic_message": True,
+            "media_group_id": "split",
+            "document": {"file_id": str(update_id)},
+        }
+        if caption:
+            message["caption"] = caption
+        return {"update_id": update_id, "message": message}
+
+    batches = [[part(9001)], [part(9002, "! служебно")], []]
+    timeouts = []
+
+    def get_updates(offset=None, timeout=20, limit=50):
+        timeouts.append(timeout)
+        return batches.pop(0) if batches else []
+
+    h.api.get_updates = get_updates
+    before = len(h.api.to(CITIZEN))
+    runner = BotRunner(api_factory=lambda token: h.api, idle_wait=0)
+    runner.run(max_steps=3)
+    assert len(h.api.to(CITIZEN)) == before
+    assert timeouts[:3] == [runner.poll_timeout, ALBUM_POLL_TIMEOUT, runner.poll_timeout]
+    assert set(appeal.messages.values_list("delivery_status", flat=True)) == {"internal"}
+
+
+def test_runner_sends_complete_album(db, monkeypatch):
+    from antikor import bot as bot_module
+    from antikor.runner import BotRunner
+
+    h = Harness()
+    appeal = h.submit_appeal()
+    monkeypatch.setattr(bot_module, "ALBUM_WAIT", timedelta(0))
+    ids = [album_part(h, appeal, n) for n in range(2)]  # бот перезапущен: части уже в базе
+    stored = TelegramBotSettings.load()
+    stored.token, stored.group_id, stored.reviewer_ids = VALID_TOKEN, GROUP, str(REVIEWER)
+    stored.save()
+    BotRunner(api_factory=lambda token: h.api, idle_wait=0).run(max_steps=1)
+    assert [c[3] for c in h.api.named("copy") if c[1] == CITIZEN] == ids
+
+
 # ---------------------------------------------------------------- статусы
 
 

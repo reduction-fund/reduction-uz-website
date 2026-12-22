@@ -44,6 +44,9 @@ ANONYMOUS_ADMIN_ID = 1087968824  # @GroupAnonymousBot: так Telegram пока�
 MAX_ATTEMPTS = 10
 MAX_RETRY_AGE = timedelta(hours=24)
 PENDING_BATCH = 20
+# Части альбома приходят отдельными сообщениями, а подпись — только у одной из них (в разных
+# приложениях это первая или последняя). Ответ альбомом ждёт столько после последней части.
+ALBUM_WAIT = timedelta(seconds=3)
 TOPICS_PER_CYCLE = 5
 PROCESSED_UPDATES_TTL = timedelta(days=7)
 # Выбор обращения (если открыто несколько) действует для следующих сообщений ещё 30 минут.
@@ -969,8 +972,9 @@ class AppealBot:
         if reply.get("message_id") and reply["message_id"] != thread:
             reply_item = AppealMessage.objects.filter(appeal=appeal, group_msg_id=reply["message_id"]).first()
         sender_name = "Анонимный администратор группы" if anonymous else person_name(sender)
+        album = str(message.get("media_group_id") or "")[:64]
 
-        if is_internal(text):
+        if is_internal(text) or self.album_is_internal(appeal, album):
             try:
                 with transaction.atomic():
                     AppealMessage.objects.create(
@@ -982,6 +986,7 @@ class AppealBot:
                         file_id=message_file_id(message, kind),
                         text=text,
                         is_internal=True,
+                        media_group_id=album,
                         group_msg_id=message["message_id"],
                         reply_to=reply_item,
                         update_id=self.update_id,
@@ -989,6 +994,8 @@ class AppealBot:
                     )
             except IntegrityError:
                 return
+            if album:
+                self.keep_album_internal(appeal, album, message["message_id"])
             return
 
         if anonymous:
@@ -1021,25 +1028,79 @@ class AppealBot:
                     kind=kind,
                     file_id=message_file_id(message, kind),
                     text=text,
+                    media_group_id=album,
                     group_msg_id=message["message_id"],
                     reply_to=reply_item,
                     update_id=self.update_id,
                     delivery_status=AppealMessage.Delivery.PENDING,
+                    next_attempt_at=timezone.now() + ALBUM_WAIT if album else None,
                 )
-                # Первый ответ ответственного автоматически берёт новое обращение в работу.
-                took = (
-                    Appeal.objects.filter(pk=appeal.pk, status=Appeal.Status.NEW).update(
-                        status=Appeal.Status.IN_PROGRESS,
-                        assigned_reviewer_id=sender.get("id"),
-                        assigned_reviewer_name=sender_name,
-                        taken_at=timezone.now(),
+                if album:
+                    # Пока приходят новые части, ждёт весь альбом (см. release_albums).
+                    self.waiting_albums(appeal=appeal, media_group_id=album).update(
+                        next_attempt_at=item.next_attempt_at
                     )
-                    > 0
-                )
+                    return
+                took = self.take_by_answer(item)
         except IntegrityError:
             return
         self.deliver(item)
         if took:
+            appeal.refresh_from_db()
+            self.refresh_card(appeal)
+
+    def take_by_answer(self, item: AppealMessage) -> bool:
+        """Первый ответ ответственного автоматически берёт новое обращение в работу."""
+        return (
+            Appeal.objects.filter(pk=item.appeal_id, status=Appeal.Status.NEW).update(
+                status=Appeal.Status.IN_PROGRESS,
+                assigned_reviewer_id=item.sender_tg_id,
+                assigned_reviewer_name=item.sender_name,
+                taken_at=timezone.now(),
+            )
+            > 0
+        )
+
+    # ------------------------------------------------------------ альбомы в теме
+
+    @staticmethod
+    def waiting_albums(**filters):
+        """Части ответов-альбомов, которые ещё ни разу не отправлялись."""
+        return AppealMessage.objects.filter(
+            sender_type=AppealMessage.Sender.REVIEWER,
+            delivery_status=AppealMessage.Delivery.PENDING,
+            attempts=0,
+            **filters,
+        ).exclude(media_group_id="")
+
+    @staticmethod
+    def album_is_internal(appeal: Appeal, album: str) -> bool:
+        return bool(album) and appeal.messages.filter(media_group_id=album, is_internal=True).exists()
+
+    def keep_album_internal(self, appeal: Appeal, album: str, message_id: int) -> None:
+        """Пометка «!» у одного файла делает служебным весь альбом."""
+        parts = appeal.messages.filter(media_group_id=album, is_internal=False)
+        parts.filter(delivery_status=AppealMessage.Delivery.PENDING).update(
+            is_internal=True, delivery_status=AppealMessage.Delivery.INTERNAL, next_attempt_at=None
+        )
+        if parts.filter(delivery_status=AppealMessage.Delivery.SENT).exists():
+            # Возможно, только если пометка пришла намного позже остальных частей.
+            self.notify_topic(appeal, texts.REVIEW["album_sent"], reply_to=message_id)
+
+    def release_albums(self, polled_at=None) -> None:
+        """Отправляет заявителю альбомы, все части которых уже получены.
+
+        polled_at — начало последнего запроса к Telegram: часть, сохранённая позже, ждёт
+        следующего запроса, иначе продолжение альбома могло бы остаться в очереди Telegram.
+        """
+        now = timezone.now()
+        ready = self.waiting_albums(next_attempt_at__lte=now, created_at__lt=polled_at or now)
+        taken = {}
+        for item in ready.select_related("appeal__chat", "reply_to").order_by("created_at", "pk"):
+            if self.take_by_answer(item):
+                taken[item.appeal_id] = item.appeal
+            self.deliver(item)
+        for appeal in taken.values():
             appeal.refresh_from_db()
             self.refresh_card(appeal)
 
@@ -1356,6 +1417,7 @@ class AppealBot:
         pending = (
             AppealMessage.objects.filter(delivery_status=AppealMessage.Delivery.PENDING)
             .filter(due("next_attempt_at", now))
+            .exclude(pk__in=self.waiting_albums().values("pk"))  # их отправляет release_albums
             .select_related("appeal__chat", "reply_to")
             .order_by("created_at", "pk")
         )
