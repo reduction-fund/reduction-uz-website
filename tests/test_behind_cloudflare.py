@@ -131,6 +131,17 @@ def test_cannot_lock_before_cloudflare_works(tmp_path):
         assert server.visitor() != ""
 
 
+def test_wrong_certificate_in_cloudflare(tmp_path):
+    """В Cloudflare включён общий сертификат вместо нашего: сайт открыт, но закрыть обход нельзя."""
+    require_docker()
+    shared = Authority(tmp_path, "origin-pull.cloudflare.net").issue("shared", "origin-pull.cloudflare.net")
+    with Server(tmp_path) as server:
+        server.do("prepare")
+        server.do("trust")
+        assert server.visitor(*shared) not in ("", "198.51.100.7")
+        assert "ни одного посещения" in server.refuse("lock")
+
+
 def test_trust_keeps_site_open(trusted):
     assert trusted.visitor(*trusted.certificate) == "198.51.100.7"
     assert trusted.visitor() not in ("", "198.51.100.7")
