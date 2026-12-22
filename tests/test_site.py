@@ -1,9 +1,11 @@
 import importlib
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 from django.conf import settings
 from django.test import Client, RequestFactory, override_settings
+from django.urls import reverse
 
 LANGS = ["uz-latn", "uz-cyrl", "ru", "en"]
 
@@ -666,3 +668,90 @@ def test_home_hero_uses_line_art(site_tree):
     html = Client().get(lang_url("ru")).content.decode()
     assert 'class="brand-art hero__art"' in html
     assert "emblem-white.png" not in html and "logo-96.png" not in html
+
+
+# ---------------------------------------------------------------- некорректные и подделанные адреса
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/uz-latn//example.org/",
+        "/uz-latn///example.org/",
+        "/uz-latn/%2Fexample.org/login",
+        "/uz-latn/%2F%2Fexample.org",
+        "/uz-latn/%5Cexample.org/",
+        "/uz-latn/%5C%5Cexample.org/",
+        "/UZ-LATN//example.org/?next=//example.org",
+    ],
+)
+def test_language_redirect_stays_on_this_site(site_tree, path):
+    response = Client().get(path)
+    location = response.headers.get("Location", "")
+    assert response.status_code == 301
+    assert location.startswith("/") and not location.startswith(("//", "/\\"))
+    assert urlsplit(urljoin("https://testserver/", location)).hostname == "testserver"
+
+
+@pytest.mark.parametrize(
+    "path", ["//example.org/", "//example.org", "/ru//example.org", "/%2Fexample.org", "/en/%5Cexample.org"]
+)
+def test_other_addresses_never_redirect_outside(site_tree, path):
+    location = Client().get(path).headers.get("Location", "")
+    assert urlsplit(urljoin("https://testserver/", location)).hostname == "testserver"
+
+
+def test_language_redirect_keeps_special_characters(site_tree):
+    response = Client().get("/uz-latn/fund/a%3Fb%23c/?q=%D1%84%D0%BE%D0%BD%D0%B4&page=2")
+    assert response.headers["Location"] == "/fund/a%3Fb%23c/?q=%D1%84%D0%BE%D0%BD%D0%B4&page=2"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/search/?q=%00",
+        "/search/?q=fond%00",
+        "/ru/search/?q=a&x=%00",
+        "/ru/news/?category=%00",
+        "/ru/documents/legislation/?category=a%00b",
+        "/ru/%00/",
+        "/%00",
+        "/documents/1/%00.pdf",
+    ],
+)
+def test_null_byte_in_address_is_a_bad_request(site_tree, path):
+    response = Client(raise_request_exception=False).get(path)
+    assert response.status_code == 400
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_encoded_percent_sign_is_still_allowed(site_tree):
+    """%2500 — это текст «%00», а не нулевой байт: такой поиск допустим."""
+    assert Client().get("/search/?q=%2500").status_code == 200
+
+
+def test_null_byte_in_login_form_is_rejected(site_tree):
+    response = Client(raise_request_exception=False).post(
+        reverse("wagtailadmin_login"), {"username": "a\x00b", "password": "x\x00y"}
+    )
+    assert response.status_code == 200 and not response.wsgi_request.user.is_authenticated
+
+
+@pytest.mark.parametrize("year", ["0000", "²²²²", "٢٠٢٤", "20 4", "-202", "99999", "abcd", ""])
+def test_wrong_year_in_documents_is_ignored(site_tree, year):
+    from documents.models import DocumentIndexPage
+
+    index = DocumentIndexPage.objects.live().filter(locale__language_code="ru").first()
+    response = Client(raise_request_exception=False).get(index.url, {"year": year})
+    assert response.status_code == 200 and response.context["active_year"] == ""
+
+
+def test_year_filter_still_works(site_tree):
+    from documents.models import DocumentIndexPage, DocumentPage
+
+    index = DocumentIndexPage.objects.live().filter(locale__language_code="ru").first()
+    for year in (2024, 2025):
+        index.add_child(instance=DocumentPage(title=f"Документ {year}", slug=f"doc-{year}", doc_date=f"{year}-05-01"))
+    response = Client().get(index.url, {"year": "2024"})
+    assert [d.title for d in response.context["documents_page"]] == ["Документ 2024"]
+    assert response.context["active_year"] == "2024"

@@ -2,9 +2,10 @@
 
 from django.conf import settings
 from django.db import DatabaseError, connection
-from django.http import HttpResponse, HttpResponsePermanentRedirect
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponsePermanentRedirect
 from django.middleware.locale import LocaleMiddleware
 from django.utils import translation
+from django.utils.encoding import escape_uri_path
 
 HEALTHCHECK_PATH = "/healthz/"
 
@@ -31,6 +32,22 @@ class HealthCheckMiddleware:
             response = HttpResponse("ok", content_type="text/plain")
         response["Cache-Control"] = "no-store"
         return response
+
+
+class NullByteMiddleware:
+    """Отвечает 400 на адреса с нулевым байтом (``%00``).
+
+    PostgreSQL не хранит такой символ, и любой фильтр, поиск или путь страницы с ним
+    завершался бы ошибкой 500. В настоящих ссылках сайта его не бывает.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if "\x00" in request.path_info or "%00" in request.META.get("QUERY_STRING", ""):
+            return HttpResponseBadRequest("Bad request", content_type="text/plain")
+        return self.get_response(request)
 
 
 class SecurityHeadersMiddleware:
@@ -90,7 +107,8 @@ class SiteLocaleMiddleware(LocaleMiddleware):
         default_prefix = f"/{settings.LANGUAGE_CODE}"
         path = request.path_info
         if path.lower() == default_prefix or path.lower().startswith(default_prefix + "/"):
-            target = path[len(default_prefix) :] or "/"
+            # Ровно одна косая черта в начале: адрес «//…» браузер понял бы как другой сайт.
+            target = escape_uri_path("/" + path[len(default_prefix) :].lstrip("/\\"))
             query = request.META.get("QUERY_STRING", "")
             return HttpResponsePermanentRedirect(f"{target}?{query}" if query else target)
         if path.startswith(self.staff_prefixes()):
