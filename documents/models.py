@@ -1,5 +1,7 @@
 """Документы: нормативные акты, постановления, отчёты и прочие официальные материалы."""
 
+import re
+
 from django.db import models
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.fields import StreamField
@@ -70,7 +72,8 @@ class DocumentIndexPage(SectionMenuMixin, Page):
             if category is not None:
                 items = items.filter(category=category)
         year = request.GET.get("year", "")
-        if year.isdigit() and len(year) == 4:
+        # Только обычные цифры: isdigit() пропускает и «²²²²», а года 0000 в календаре нет.
+        if re.fullmatch(r"[0-9]{4}", year) and year != "0000":
             items = items.filter(doc_date__year=int(year))
         else:
             year = ""
