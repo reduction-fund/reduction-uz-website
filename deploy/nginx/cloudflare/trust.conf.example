@@ -3,4 +3,7 @@
 # центра, выпустившего единственный сертификат: для этой зоны. Общий сертификат Cloudflare
 # (origin-pull.cloudflare.net) сюда класть нельзя: он одинаков у всех клиентов Cloudflare.
 ssl_client_certificate /etc/nginx/cloudflare/zone-ca.pem;
-ssl_verify_client optional;
+# optional_no_ca: с чужим сертификатом сайт открывается как без сертификата, то есть без доверия к
+# заголовку ($ssl_client_verify не равен SUCCESS). С optional ошибка в настройке Cloudflare закрыла бы
+# сайт для всех, не добавив защиты: сертификат ведь можно и вовсе не предъявлять.
+ssl_verify_client optional_no_ca;

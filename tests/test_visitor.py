@@ -9,6 +9,7 @@ import re
 import shutil
 import socket
 import ssl
+import uuid
 
 import pytest
 
@@ -113,19 +114,31 @@ def test_headers_without_certificate_are_ignored(zone, protocol):
         assert_not_forged(zone, protocol, *headers(*forged))
 
 
-def test_login_limit_holds_without_certificate(zone):
-    assert allowed(zone, [from_visitor(f"9.9.9.{i}") for i in range(12)]) == 6
+def test_login_limit_holds_without_our_certificate(zone, certificates):
+    """Запас один: ни новый адрес в заголовке, ни чужой сертификат его не пополняют."""
+    options = ([], certificates["общий сертификат Cloudflare"])
+    assert allowed(zone, [[*options[i % 2], *from_visitor(f"9.9.9.{i}")] for i in range(12)]) == 6
 
 
 @pytest.mark.parametrize(
     "name",
     ["общий сертификат Cloudflare", "свой центр с теми же именами", "самоподписанный", "наш, но просроченный"],
 )
-def test_other_certificates_do_not_reach_application(zone, certificates, name):
-    """Принимается наша зона, а не «кто-то из Cloudflare» и не совпадение имён в сертификате."""
+def test_other_certificates_give_no_trust(zone, certificates, name):
+    """Доверие получает наша зона, а не «кто-то из Cloudflare» и не совпадение имён в сертификате."""
     for protocol in ("--http1.1", "--http2"):
-        reply = zone.get(SITE, protocol, *certificates[name], *from_visitor("8.8.8.8"))
-        assert reply.status == 400 and not reply.seen
+        mark = uuid.uuid4().hex
+        reply = zone.get(f"{SITE}/{mark}", protocol, *certificates[name], *from_visitor("8.8.8.8"))
+        if reply.status == 400:
+            assert not reply.seen
+            continue
+        assert ipaddress.ip_address(reply.seen["x_forwarded_for"]).is_private and not reply.seen["cf_connecting_ip"]
+        assert re.search(rf"/{mark} .+ direct$", zone.logs(), re.M)
+
+
+def test_wrong_certificate_in_cloudflare_does_not_close_site(zone, certificates):
+    """Если в Cloudflare по ошибке включён общий сертификат, посетители этого не заметят."""
+    assert zone.get(SITE, *certificates["общий сертификат Cloudflare"], *from_visitor("8.8.8.8")).status == 200
 
 
 @pytest.mark.parametrize("address", ["198.51.100.7", "2001:db8:1:2:3:4:5:6", "2001:db8::7", "2a06:98c0:3600::103"])
@@ -181,7 +194,7 @@ def test_other_server_name_gives_nothing(zone, certificates):
         reply = zone.get(f"https://{name}/", *forged, *headers(f"Host: {host}"), "--http1.1")
         assert reply.status in (301, 421) or reply.seen["x_forwarded_for"] != "8.8.8.8", (name, host)
         reply = zone.get(f"https://{name}/", *certificates["общий сертификат Cloudflare"], *forged)
-        assert reply.status in (400, 421)
+        assert reply.status in (301, 421) or reply.seen["x_forwarded_for"] != "8.8.8.8", (name, host)
 
 
 def test_resumed_tls_session_does_not_gain_trust(zone):
