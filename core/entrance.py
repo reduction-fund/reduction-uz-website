@@ -5,7 +5,8 @@ Nginx слушает второй порт (8443), опубликованный 
 ``X-Admin-Entrance``, для всех остальных — убирает его, поэтому подделать заголовок нельзя.
 
 При ``ADMIN_TUNNEL_ONLY`` адреса входа для запросов из интернета ведут себя как любая
-несуществующая страница: те же код 404, заголовки, язык и содержимое.
+несуществующая страница: код, заголовки, перенаправления и содержимое те же. Для этого слово
+в адресе на время обработки меняется на другое той же длины, а в готовом ответе возвращается.
 """
 
 import re
@@ -16,14 +17,15 @@ from django.core.exceptions import MiddlewareNotUsed
 ENTRANCE_HEADER = "HTTP_X_ADMIN_ENTRANCE"
 
 # Вторая форма входа, которую добавляет Wagtail (для закрытых страниц): /_util/login/, /ru/_util/login/.
-FRONTEND_LOGIN_RE = re.compile(r"^/(?:[\w-]+/)?_util/login/")
-
-# Адрес, которого на сайте нет: дальше запрос обрабатывается как обычная ошибка 404.
-MISSING_PATH = "/_closed/"
+FRONTEND_LOGIN_RE = re.compile(r"^/(?:[\w-]+/)?_util/(login)/")
 
 
-def is_staff_path(path: str) -> bool:
-    return path.startswith(settings.ADMIN_URL_PREFIX) or bool(FRONTEND_LOGIN_RE.match(path))
+def staff_word(path: str) -> str | None:
+    """Слово, которое делает адрес служебным, или None для обычного адреса."""
+    if path.startswith(settings.ADMIN_URL_PREFIX):
+        return settings.ADMIN_URL_PREFIX.strip("/")
+    match = FRONTEND_LOGIN_RE.match(path)
+    return match[1] if match else None
 
 
 class AdminEntranceMiddleware:
@@ -33,6 +35,14 @@ class AdminEntranceMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.META.get(ENTRANCE_HEADER) != "1" and is_staff_path(request.path_info):
-            request.path = request.path_info = MISSING_PATH
-        return self.get_response(request)
+        word = staff_word(request.path_info)
+        if word is None or request.META.get(ENTRANCE_HEADER) == "1":
+            return self.get_response(request)
+        other = "x" * len(word)
+        request.path = request.path_info = request.path_info.replace(word, other, 1)
+        response = self.get_response(request)
+        if response.has_header("Location"):
+            response["Location"] = response["Location"].replace(other, word)
+        if not response.streaming:
+            response.content = response.content.replace(other.encode(), word.encode())
+        return response

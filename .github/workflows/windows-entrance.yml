@@ -1,0 +1,23 @@
+# Проверка входа в админку на настоящей Windows. Отдельно от CI: на развёртывание не влияет
+# и запускается, только когда меняются файлы входа.
+name: Вход в админку с Windows
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+    paths: ["deploy/windows/**", "tests/windows_entrance.py", ".github/workflows/windows-entrance.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: admin.cmd, PowerShell, SSH и Edge
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python tests/windows_entrance.py
