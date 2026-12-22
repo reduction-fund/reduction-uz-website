@@ -40,7 +40,10 @@ jobs:
       - name: ShellCheck
         run: shellcheck deploy/scripts/*.sh docker/entrypoint.sh
       - name: Уязвимости зависимостей (pip-audit)
-        run: pip-audit -r requirements/lock.txt --strict
+        # CVE-2026-137940 (Pillow, модуль ImageMath): исправленной версии на PyPI пока нет. Сайт, Wagtail
+        # и Willow этот модуль не используют — это проверяет tests/test_dependencies.py.
+        # Убрать исключение, как только выйдет исправленная версия Pillow.
+        run: pip-audit -r requirements/lock.txt --strict --ignore-vuln CVE-2026-137940
 
   test:
     name: Тесты (PostgreSQL 18)
