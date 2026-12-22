@@ -1,5 +1,6 @@
 """Опубликованный файл нельзя подменить или незаметно убрать (core/published_files.py)."""
 
+import json
 from datetime import timedelta
 from io import StringIO
 from pathlib import Path
@@ -242,6 +243,63 @@ def test_new_version_is_a_new_file_and_old_page_version_can_be_restored(admin):
     assert page.file == old
 
 
+def test_file_stays_locked_when_page_expires_and_returns(admin):
+    document = make_document()
+    page = publish_document(document)
+    DocumentPage.objects.filter(pk=page.pk).update(expire_at=timezone.now() - timedelta(minutes=1))
+    call_command("publish_scheduled", verbosity=0)
+    page.refresh_from_db()
+    assert not page.live
+    admin.post(reverse("wagtaildocs:edit", args=[document.pk]), document_post())
+    page.expire_at = None
+    page.save_revision().publish()  # повторная публикация: тот же файл, вторая запись не нужна
+    page.refresh_from_db()
+    assert page.live and page.file == document and read(document) == PDF_1
+    assert PublishedFile.objects.count() == 1
+
+
+@pytest.mark.parametrize("place", ["link", "block"])
+def test_document_inside_page_text_is_protected(admin, place):
+    """Документ стоит не в поле «Файл», а в тексте: ссылкой или блоком «Документы»."""
+    document = make_document()
+    index = DocumentIndexPage.objects.live().filter(locale__language_code="ru").first()
+    page = DocumentPage(title="Текст", slug="tekst", live=False)
+    if place == "link":
+        block = {"type": "paragraph", "value": f'<p><a linktype="document" id="{document.pk}">Акт</a></p>'}
+    else:
+        block = {"type": "documents", "value": {"documents": [{"document": document.pk}]}}
+    page.body = json.dumps([block])
+    index.add_child(instance=page)
+    page.save_revision().publish()
+    assert PublishedFile.objects.get().object_id == document.pk
+    admin.post(reverse("wagtaildocs:edit", args=[document.pk]), document_post())
+    assert read(document) == PDF_1
+
+
+def test_author_cannot_rename_or_move_own_published_file(admin):
+    """Название и коллекция видны посетителям, поэтому и окно загрузки, и действия списком закрыты."""
+    author = staff("Авторы")
+    document = make_document(author.user)
+    publish_document(document)
+    root = Collection.get_first_root_node()
+    other = root.add_child(name="Другая")
+    prefix = f"doc-{document.pk}"
+    author.post(
+        reverse("wagtaildocs:edit_multiple", args=[document.pk]),
+        {f"{prefix}-title": "Подмена", f"{prefix}-tags": "", f"{prefix}-collection": other.pk},
+        headers={"x-requested-with": "XMLHttpRequest"},
+    )
+    url = reverse("wagtail_bulk_action", args=["wagtaildocs", "document", "add_to_collection"])
+    back = reverse("wagtaildocs:index")
+    response = author.post(f"{url}?id={document.pk}&next={back}", {"collection": other.pk}, follow=True)
+    assert "Ничего не изменено" in response.content.decode()
+    document.refresh_from_db()
+    assert (document.title, document.collection) == ("Акт", root)
+    admin.post(f"{url}?id={document.pk}&next={back}", {"collection": other.pk})
+    document.refresh_from_db()
+    assert document.collection == other
+
+
 def test_form_explains_how_to_publish_a_new_version(admin):
     document = make_document()
     publish_document(document)
@@ -251,12 +309,14 @@ def test_form_explains_how_to_publish_a_new_version(admin):
     assert "Загрузите новую редакцию как новый файл" in html
 
 
-@pytest.mark.parametrize("change", ["upload", "path"])
+@pytest.mark.parametrize("change", ["upload", "path", "same-number"])
 def test_model_refuses_replacement_in_code(admin, change):
     document = make_document()
     publish_document(document)
     other = make_document(content=PDF_2)
-    document.file = ContentFile(PDF_2, name="x.pdf") if change == "upload" else other.file.name
+    if change == "same-number":
+        document = Document(pk=document.pk, title="Акт", collection=document.collection)
+    document.file = other.file.name if change == "path" else ContentFile(PDF_2, name="x.pdf")
     with pytest.raises(PublishedFileError):
         document.save()
     assert read(Document.objects.get(pk=document.pk)) == PDF_1
@@ -367,6 +427,35 @@ def test_check_finds_changes_made_outside_the_cms(admin, damage):
         Document.objects.filter(pk=document.pk).update(file=make_document(content=PDF_2).file.name)
     with pytest.raises(CommandError, match="1 из 1"):
         check()
+
+
+def test_check_registers_files_of_pages_unpublished_earlier(admin):
+    document = make_document()
+    publish_document(document).unpublish()
+    PublishedFile.objects.all().delete()  # страница снята с публикации до появления реестра
+    assert not is_locked(document)
+    check("--register-only")
+    assert is_locked(document)
+
+
+def test_check_reports_published_file_that_is_missing(admin):
+    document = make_document()
+    publish_document(document)
+    PublishedFile.objects.all().delete()
+    document.file.storage.delete(document.file.name)
+    check("--register-only")  # запуску сайта не мешает
+    with pytest.raises(CommandError, match="1 из 1"):
+        check()
+
+
+def test_repeated_import_leaves_published_files_unchanged(admin):
+    call_command("import_govuz", verbosity=0, stdout=StringIO())
+    before = {(i.pk, i.file.name): file_digest(i) for i in Image.objects.all()}
+    assert before and PublishedFile.objects.exists()
+    call_command("import_govuz", verbosity=0, stdout=StringIO())
+    after = {(i.pk, i.file.name): file_digest(i) for i in Image.objects.all()}
+    assert before.items() <= after.items()
+    assert "без изменений" in check()
 
 
 def test_unreadable_file_does_not_block_publishing(admin):

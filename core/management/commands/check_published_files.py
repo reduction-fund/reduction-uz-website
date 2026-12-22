@@ -3,10 +3,11 @@
     python manage.py check_published_files                  # дополнить реестр и сверить все файлы
     python manage.py check_published_files --register-only  # только дополнить (при запуске сайта)
 
-При расхождении команда завершается с ошибкой и перечисляет файлы. Сами файлы она не изменяет.
+При расхождении команда завершается с ошибкой (код 1) и перечисляет файлы. Сами файлы она не изменяет.
 """
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Q
 from wagtail.models import Page, ReferenceIndex
 
 from core.models import PublishedFile
@@ -21,14 +22,17 @@ class Command(BaseCommand):
 
     def handle(self, *args, register_only, **options):
         if not register_only:
-            for page in Page.objects.live().specific().iterator(chunk_size=200):
+            published = Q(live=True) | Q(first_published_at__isnull=False)
+            for page in Page.objects.filter(published).specific().iterator(chunk_size=200):
                 ReferenceIndex.create_or_update_for_object(page)
-        created = register_all()
+        created, unreadable = register_all()
         self.stdout.write(f"Добавлено в реестр опубликованных файлов: {created}.")
+        problems = [f"{obj._meta.verbose_name} №{obj.pk}, «{obj}»: файл не читается" for obj in unreadable]
         if register_only:
+            for line in problems:
+                self.stderr.write(self.style.WARNING(line))
             return
 
-        problems = []
         records = PublishedFile.objects.filter(deleted_at=None).select_related("content_type").order_by("pk")
         for record in records:
             if problem := self.compare(record):
@@ -36,7 +40,9 @@ class Command(BaseCommand):
         for line in problems:
             self.stderr.write(self.style.ERROR(line))
         if problems:
-            raise CommandError(f"Не совпадают с опубликованными: {len(problems)} из {len(records)}.")
+            raise CommandError(
+                f"Проблемы с опубликованными файлами: {len(problems)} из {len(records) + len(unreadable)}."
+            )
         self.stdout.write(self.style.SUCCESS(f"Все опубликованные файлы без изменений: {len(records)}."))
 
     @staticmethod

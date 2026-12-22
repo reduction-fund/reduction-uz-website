@@ -40,6 +40,7 @@ DELETE_BLOCKED = (
     "«{title}» нельзя удалить: файл стоит на сайте или ждёт публикации ({places}). Сначала уберите его оттуда."
 )
 DELETE_FORBIDDEN = "«{title}» был опубликован: удалить его может только сотрудник с правом публикации."
+MOVE_FORBIDDEN = "«{title}» опубликован: сменить его коллекцию может только сотрудник с правом публикации."
 # Поля файла, которые видят посетители (название документа, подпись изображения, доступ к коллекции)
 PUBLIC_FIELDS = ("title", "description", "collection")
 
@@ -60,9 +61,12 @@ def _load(content_type_id: int, object_id):
     return model._base_manager.filter(pk=object_id).first() if model else None
 
 
-def published_places(obj, _seen: set | None = None) -> list:
+def published_places(obj, ever: bool = False, _seen: set | None = None) -> list:
     """Опубликованные страницы и настройки сайта, где виден объект, — прямо или через другой объект
-    (например, обложка видео, которое стоит на странице)."""
+    (например, обложка видео, которое стоит на странице).
+
+    ever=True — также страницы, которые были опубликованы раньше, а сейчас сняты с публикации.
+    """
     seen = _seen if _seen is not None else set()
     places = []
     sources = ReferenceIndex.get_references_to(obj).values_list("base_content_type_id", "object_id").distinct()
@@ -72,12 +76,12 @@ def published_places(obj, _seen: set | None = None) -> list:
         seen.add(key)
         source = _load(*key)
         if isinstance(source, Page):
-            if source.live:
+            if source.live or (ever and source.first_published_at):
                 places.append(source)
         elif isinstance(source, (BaseGenericSetting, BaseSiteSetting)):
             places.append(source)
         elif source is not None:
-            places.extend(published_places(source, seen))
+            places.extend(published_places(source, ever, seen))
     return places
 
 
@@ -172,16 +176,23 @@ def register_page(page) -> int:
     return sum(register(obj) for obj in files_of(page))
 
 
-def register_all() -> int:
-    """Заносит в реестр файлы, которые уже стоят на сайте (быстро: по индексу ссылок Wagtail)."""
-    created = 0
+def register_all() -> tuple[int, list]:
+    """Заносит в реестр файлы опубликованных страниц (быстро: по индексу ссылок Wagtail).
+
+    Возвращает число добавленных и список файлов, которые должны быть на сайте, но не читаются.
+    """
+    created, unreadable = 0, []
     for model in protected_models():
         content_type = ContentType.objects.get_for_model(model)
         ids = ReferenceIndex.objects.filter(to_content_type=content_type).values_list("to_object_id", flat=True)
         for obj in model._base_manager.filter(pk__in={int(pk) for pk in ids}):
-            if not registered(obj).exists() and published_places(obj):
-                created += register(obj)
-    return created
+            if registered(obj).exists() or not published_places(obj, ever=True):
+                continue
+            if register(obj):
+                created += 1
+            else:
+                unreadable.append(obj)
+    return created, unreadable
 
 
 def is_locked(obj) -> bool:
@@ -215,11 +226,11 @@ class PublishedFileFormMixin:
     def __init__(self, *args, **kwargs):
         user = kwargs.get("user") or kwargs.get("for_user")
         super().__init__(*args, **kwargs)
-        field = self.fields.get("file")
-        if field is None or not is_locked(self.instance):
+        if not is_locked(self.instance):
             return
-        field.disabled = True
-        field.help_text = REPLACE_BLOCKED
+        if "file" in self.fields:  # в окне загрузки нескольких файлов этого поля нет
+            self.fields["file"].disabled = True
+            self.fields["file"].help_text = REPLACE_BLOCKED
         if user is not None and not can_publish(user):
             for name in PUBLIC_FIELDS:
                 if name in self.fields:
@@ -235,7 +246,8 @@ class VideoForm(PublishedFileFormMixin, WagtailAdminModelForm):
 
 
 def _forbid_replacement(sender, instance, raw=False, update_fields=None, **kwargs) -> None:
-    if raw or instance._state.adding or (update_fields is not None and "file" not in update_fields):
+    # Не instance._state.adding: объект, созданный в коде с номером существующей записи, перезаписал бы её.
+    if raw or not instance.pk or (update_fields is not None and "file" not in update_fields):
         return
     old = sender._base_manager.filter(pk=instance.pk).values_list("file", flat=True).first()
     unchanged = instance.file.name == old and getattr(instance.file, "_committed", True)

@@ -7,7 +7,7 @@ from wagtail.admin import messages
 from wagtail.documents.views.documents import DeleteView as DocumentDeleteView
 from wagtail.images.views.images import DeleteView as ImageDeleteView
 
-from .published_files import PROTECTED_MODELS, delete_problem
+from .published_files import MOVE_FORBIDDEN, PROTECTED_MODELS, can_publish, delete_problem, is_locked
 
 
 class KeepPublishedMixin:
@@ -48,12 +48,16 @@ def published_file_urls():
 
 @hooks.register("before_bulk_action")
 def keep_published_files(request, action_type, objects, action):
-    if action_type != "delete" or not objects or objects[0]._meta.label not in PROTECTED_MODELS:
+    if not objects or objects[0]._meta.label not in PROTECTED_MODELS:
         return None
-    problems = [problem for obj in objects if (problem := delete_problem(obj))]
+    problems = []
+    if action_type == "delete":
+        problems = [problem for obj in objects if (problem := delete_problem(obj))]
+    elif action_type == "add_to_collection" and not can_publish(request.user):
+        problems = [MOVE_FORBIDDEN.format(title=obj) for obj in objects if is_locked(obj)]
     if not problems:
         return None
     for problem in problems[:5]:
         messages.error(request, problem)
-    messages.error(request, "Ни один файл не удалён.")
+    messages.error(request, "Ни один файл не удалён." if action_type == "delete" else "Ничего не изменено.")
     return redirect(action.next_url)
