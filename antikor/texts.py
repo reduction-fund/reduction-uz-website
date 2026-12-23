@@ -156,7 +156,7 @@ TEXTS = {
     "ru": {
         "welcome": "Здравствуйте! Это официальный бот Фонда для сообщений о фактах коррупции.",
         "privacy": "🔒 Все ваши данные конфиденциальны и не передаются третьим лицам.\n"
-        "⚠️ Без указания точных данных мы не сможем найти вас и оказать помощь.",
+        "🤝 Пожалуйста, укажите точные данные, чтобы мы могли связаться с вами и помочь.",
         "ask_name": "<b>Шаг 1 из 5.</b> Введите вашу фамилию, имя и отчество:",
         "bad_name": "Пожалуйста, введите Ф. И. О. текстом (от 3 до 150 символов).",
         "ask_phone": "<b>Шаг 2 из 5.</b> Укажите номер телефона для связи: нажмите кнопку "
@@ -207,7 +207,7 @@ TEXTS = {
     "uz-latn": {
         "welcome": "Assalomu alaykum! Bu Jamğarmaning korrupsiya holatlari haqida xabar beriş uçun rasmiy boti.",
         "privacy": "🔒 Barça maʼlumotlaringiz maxfiy saqlanadi va uçinçi şaxslarga berilmaydi.\n"
-        "⚠️ Aniq maʼlumotlar körsatilmasa, biz sizni topa olmaymiz va yordam bera olmaymiz.",
+        "🤝 Iltimos, aniq maʼlumotlarni körsating, şunda biz siz bilan boğlanib, yordam bera olamiz.",
         "ask_name": "<b>1/5-qadam.</b> Familiya, ism va otangizning ismini kiriting:",
         "bad_name": "Iltimos, F. I. Ş.ni matn körinişida kiriting (3 tadan 150 tagaça belgi).",
         "ask_phone": "<b>2/5-qadam.</b> Boğlaniş uçun telefon raqamingizni körsating: pastdagi "
@@ -258,7 +258,7 @@ TEXTS = {
     "uz-cyrl": {
         "welcome": "Ассалому алайкум! Бу Жамғарманинг коррупция ҳолатлари ҳақида хабар бериш учун расмий боти.",
         "privacy": "🔒 Барча маълумотларингиз махфий сақланади ва учинчи шахсларга берилмайди.\n"
-        "⚠️ Аниқ маълумотлар кўрсатилмаса, биз сизни топа олмаймиз ва ёрдам бера олмаймиз.",
+        "🤝 Илтимос, аниқ маълумотларни кўрсатинг, шунда биз сиз билан боғланиб, ёрдам бера оламиз.",
         "ask_name": "<b>1/5-қадам.</b> Фамилия, исм ва отангизнинг исмини киритинг:",
         "bad_name": "Илтимос, Ф. И. Ш.ни матн кўринишида киритинг (3 тадан 150 тагача белги).",
         "ask_phone": "<b>2/5-қадам.</b> Боғланиш учун телефон рақамингизни кўрсатинг: пастдаги "
@@ -309,7 +309,7 @@ TEXTS = {
     "en": {
         "welcome": "Hello! This is the Fund's official bot for reporting corruption.",
         "privacy": "🔒 All your data is confidential and is not shared with third parties.\n"
-        "⚠️ Without accurate details we will not be able to find you and help.",
+        "🤝 Please provide accurate details so that we can contact you and help.",
         "ask_name": "<b>Step 1 of 5.</b> Enter your full name (surname, first name, patronymic):",
         "bad_name": "Please enter your full name as text (3 to 150 characters).",
         "ask_phone": "<b>Step 2 of 5.</b> Provide a contact phone number: tap «📱 Share my number» below "

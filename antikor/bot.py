@@ -48,6 +48,7 @@ PENDING_BATCH = 20
 # приложениях это первая или последняя). Ответ альбомом ждёт столько после последней части.
 ALBUM_WAIT = timedelta(seconds=3)
 TOPICS_PER_CYCLE = 5
+CARDS_PER_UPDATE = 5  # сколько карточек одного заявителя обновлять за раз при смене @имени
 PROCESSED_UPDATES_TTL = timedelta(days=7)
 # Выбор обращения (если открыто несколько) действует для следующих сообщений ещё 30 минут.
 CHOICE_TTL = timedelta(minutes=30)
@@ -262,7 +263,17 @@ class AppealBot:
         if (chat.username, chat.telegram_name) != (username, name):
             chat.username, chat.telegram_name = username, name
             chat.save(update_fields=["username", "telegram_name", "updated_at"])
+        self.update_usernames(chat)
         return chat
+
+    def update_usernames(self, chat: Chat) -> None:
+        """Заявитель задал, сменил или убрал @имя после отправки обращения — обновляет его в обращениях."""
+        stale = chat.appeals.exclude(telegram_username=chat.username)
+        cards = list(stale.filter(status__in=Appeal.OPEN_STATUSES).order_by("-created_at")[:CARDS_PER_UPDATE])
+        stale.update(telegram_username=chat.username)
+        for appeal in cards:
+            appeal.telegram_username = chat.username
+            self.update_card(appeal)
 
     def on_message(self, message: dict) -> None:
         chat_info = message.get("chat") or {}
@@ -679,8 +690,13 @@ class AppealBot:
         )
 
     def card_text(self, appeal: Appeal) -> str:
-        username = f"@{appeal.telegram_username}" if appeal.telegram_username else "без имени пользователя"
-        telegram = f"{esc(username)} · ID <code>{appeal.telegram_user_id}</code>"
+        if appeal.telegram_username:
+            contact = esc(f"@{appeal.telegram_username}")
+        else:
+            # @имя в Telegram необязательно: без него профиль открывается по ссылке с ID.
+            name = esc(appeal.chat.telegram_name[:64] or "профиль")
+            contact = f'<a href="tg://user?id={appeal.telegram_user_id}">{name}</a> (без @имени)'
+        telegram = f"{contact} · ID <code>{appeal.telegram_user_id}</code>"
         details = ""
         if appeal.status == Appeal.Status.IN_PROGRESS and appeal.taken_at:
             details = texts.REVIEW["card_taken"].format(
@@ -741,7 +757,11 @@ class AppealBot:
         """Обновляет статус в карточке и в названии темы (ошибки Telegram не мешают работе)."""
         if not appeal.topic_id or appeal.topic_group_id != self.group_id:
             return
-        if appeal.card_message_id:
+        self.update_card(appeal)
+        self.later(self.api.edit_forum_topic, self.group_id, appeal.topic_id, self.topic_title(appeal))
+
+    def update_card(self, appeal: Appeal) -> None:
+        if appeal.card_message_id and appeal.topic_group_id == self.group_id:
             self.quietly(
                 self.api.edit_message_text,
                 self.group_id,
@@ -749,7 +769,6 @@ class AppealBot:
                 self.card_text(appeal),
                 self.card_markup(appeal),
             )
-        self.later(self.api.edit_forum_topic, self.group_id, appeal.topic_id, self.topic_title(appeal))
 
     def forget_topic(self, appeal: Appeal) -> None:
         """Тему удалили вручную: при следующей отправке бот создаст новую."""

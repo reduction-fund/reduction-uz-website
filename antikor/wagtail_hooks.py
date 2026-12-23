@@ -96,7 +96,7 @@ class AppealViewSet(ModelViewSet):
         "phone",
         "region_label",
         "district_label",
-        "telegram_username",
+        Column("telegram_username", label="Telegram", accessor="telegram_label", sort_key="telegram_username"),
         "assigned_reviewer_name",
     ]
     list_filter = ["status", "created_at", "region", "language"]
@@ -107,7 +107,7 @@ class AppealViewSet(ModelViewSet):
         "status",
         "full_name",
         "phone",
-        "telegram_username",
+        "telegram_label",
         "telegram_user_id",
         "region_label",
         "district_label",

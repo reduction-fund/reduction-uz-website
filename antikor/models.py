@@ -178,6 +178,12 @@ class Appeal(models.Model):
         return f"{parts[0]} {initials}".strip()
 
     @property
+    def telegram_label(self) -> str:
+        return f"@{self.telegram_username}" if self.telegram_username else "@имя не задано"
+
+    telegram_label.fget.short_description = "Telegram"
+
+    @property
     def region_label(self) -> str:
         return region_name(self.region, "ru")
 

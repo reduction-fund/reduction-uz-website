@@ -150,13 +150,14 @@ class Harness:
         self.msg_id = 0
         self.update_id = 0
         self.callback_id = 0
+        self.username = "citizen"  # @имя собеседника; None — не задано в Telegram
 
-    def message(self, chat_id, text=None, reply_to=None, chat_type="private", username="citizen", **extra):
+    def message(self, chat_id, text=None, reply_to=None, chat_type="private", **extra):
         self.msg_id += 1
         message = {
             "message_id": self.msg_id,
             "chat": {"id": chat_id, "type": chat_type},
-            "from": {"id": chat_id, "first_name": "Тест", "username": username},
+            "from": self.user(chat_id, "Тест"),
             **extra,
         }
         if text is not None:
@@ -166,6 +167,11 @@ class Harness:
         self.update_id += 1
         self.bot.handle_update({"update_id": self.update_id, "message": message})
         return self.msg_id
+
+    def user(self, user_id, first_name):
+        """Telegram не присылает поле username, если @имя не задано."""
+        user = {"id": user_id, "first_name": first_name}
+        return user | {"username": self.username} if self.username else user
 
     def group_message(self, appeal, text=None, sender=REVIEWER, reply_to=None, **extra):
         """Сообщение в теме обращения от участника группы."""
@@ -198,7 +204,7 @@ class Harness:
                 "callback_query": {
                     "id": str(self.callback_id),
                     "data": data,
-                    "from": {"id": user_id or chat_id, "username": "citizen", "first_name": "Сотрудник"},
+                    "from": self.user(user_id or chat_id, "Сотрудник"),
                     "message": {"message_id": message_id, "chat": {"id": chat_id, "type": chat_type}},
                 },
             }
@@ -257,7 +263,7 @@ def test_full_flow_creates_appeal_and_topic(h):
     h.press(CITIZEN, "lang:ru", h.draft_message(CITIZEN, "lang_msg"))
     greeting = h.api.last_text(CITIZEN)
     assert "Все ваши данные конфиденциальны и не передаются третьим лицам" in greeting
-    assert "Без указания точных данных мы не сможем найти вас и оказать помощь" in greeting
+    assert "укажите точные данные, чтобы мы могли связаться с вами и помочь" in greeting
     assert "Шаг 1 из 5" in greeting
     assert "Заполните, пожалуйста, 4 шага" not in greeting
     assert greeting.count("\n\n") == 2  # приветствие, конфиденциальность, шаг 1
@@ -308,12 +314,79 @@ def test_full_flow_creates_appeal_and_topic(h):
     card = h.card(appeal)
     assert f"Обращение №{appeal.pk}" in card[2] and "Иванов Иван Иванович" in card[2]
     assert "Республика Каракалпакстан, Чимбайский район" in card[2]
+    assert telegram_line(card[2]) == f"💬 <b>Telegram:</b> @citizen · ID <code>{CITIZEN}</code>"
     assert appeal.card_message_id == card[5] and card[6] == appeal.topic_id
 
     done = h.api.last_text(CITIZEN)
     assert done.startswith(f"✅ Ваша заявка №{appeal.pk} принята и обрабатывается.")
     assert h.api.last_markup(CITIZEN)["keyboard"][0][0]["text"] == "📝 Новое обращение"
     assert Chat.objects.get(chat_id=CITIZEN).state == "sent"
+
+
+def telegram_line(card_text):
+    return next(line for line in card_text.splitlines() if "Telegram:" in line)
+
+
+def test_applicant_without_username_gets_profile_link_in_card(h):
+    h.username = None
+    appeal = h.submit_appeal()
+    assert (appeal.telegram_username, appeal.telegram_user_id) == ("", CITIZEN)
+    link = f'<a href="tg://user?id={CITIZEN}">Сотрудник</a>'
+    assert telegram_line(h.card(appeal)[2]) == f"💬 <b>Telegram:</b> {link} (без @имени) · ID <code>{CITIZEN}</code>"
+
+    for name, label in (("Азиз <b>&", "Азиз &lt;b&gt;&amp;"), ("", "профиль"), ("Я" * 200, "Я" * 64)):
+        Chat.objects.filter(chat_id=CITIZEN).update(telegram_name=name)
+        card = h.bot.card_text(Appeal.objects.get(pk=appeal.pk))
+        assert f'<a href="tg://user?id={CITIZEN}">{label}</a>' in card
+
+
+def test_username_is_updated_in_appeals_when_applicant_changes_it(h):
+    closed = h.submit_appeal()
+    h.press_card(closed, "closeok")
+    other = h.submit_appeal(chat_id=CITIZEN_2)
+    appeal = h.submit_appeal()
+
+    def edits():
+        return [call for call in h.api.named("edit") if call[1] == GROUP]
+
+    for username, contact in (
+        (None, f'<a href="tg://user?id={CITIZEN}">Тест</a> (без @имени)'),  # убрал @имя
+        ("new_name", "@new_name"),  # задал другое
+    ):
+        h.api.calls.clear()
+        h.username = username
+        h.message(CITIZEN, "Уточнение")
+        assert [call[2] for call in edits()] == [appeal.card_message_id]  # закрытое и чужое не трогает
+        assert contact in telegram_line(edits()[0][3])
+        assert not h.api.named("rename")
+        names = dict(Appeal.objects.values_list("pk", "telegram_username"))
+        assert names == {closed.pk: username or "", appeal.pk: username or "", other.pk: "citizen"}
+
+    h.api.calls.clear()
+    h.message(CITIZEN, "Ещё уточнение")
+    assert not edits()  # имя прежнее — лишних запросов к Telegram нет
+
+
+def test_username_change_survives_telegram_failure(h, monkeypatch):
+    appeal = h.submit_appeal()
+
+    def fail(*args):
+        raise TelegramNetworkError("timed out")
+
+    monkeypatch.setattr(h.api, "edit_message_text", fail)
+    h.username = "new_name"
+    h.message(CITIZEN, "Уточнение")
+    appeal.refresh_from_db()
+    assert appeal.telegram_username == "new_name"
+    assert appeal.messages.get(sender_type="applicant").text == "Уточнение"
+
+
+def test_greeting_asks_for_details_without_threatening_words(h):
+    for lang in texts.LANGUAGE_CODES:
+        privacy = texts.t(lang, "privacy")
+        assert "🔒" in privacy and "⚠️" not in privacy
+        for word in ("найти", "topa", "топа", "find"):
+            assert word not in privacy.lower()
 
 
 @pytest.mark.parametrize("lang", texts.LANGUAGE_CODES)
@@ -1720,6 +1793,12 @@ def test_admin_search_by_number_and_username(h, django_user_model):
     assert found(f"№{first.pk}") == {first.pk}
     assert found(str(second.pk)) == {second.pk}
     assert found("@other") == {second.pk}
+    Appeal.objects.filter(pk=first.pk).update(telegram_username="")
+    page = client.get(url).content.decode()
+    assert "@other_user" in page and "@имя не задано" in page
+    assert "ordering=telegram_username" in page  # сортировка по столбцу осталась
+    inspect = client.get(reverse("antikor_appeals:inspect", args=[first.pk])).content.decode()
+    assert "@имя не задано" in inspect and str(CITIZEN) in inspect
     filtered = client.get(url, {"status": "closed"}).content.decode()
     assert f"/inspect/{first.pk}/" not in filtered
 
