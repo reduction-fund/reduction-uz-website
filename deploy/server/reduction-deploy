@@ -32,15 +32,23 @@
 #      Любая ошибка на этом этапе возвращает рабочую копию и образ к прежней версии —
 #      работающие контейнеры не затрагиваются.
 #   4. docker compose up -d (миграции применяет web при старте), ожидание готовности,
-#      manage.py check --deploy в работающем контейнере.
+#      manage.py check --deploy в работающем контейнере. Любая ошибка на этом этапе возвращает
+#      рабочую копию, образ и контейнеры прежней версии и проверяет, что она заработала.
+#      База данных не возвращается никогда: в ней могли появиться новые обращения и правки.
+#      Поэтому миграции должны быть совместимы с прежней версией (см. docs/DEPLOYMENT.md).
+#
+# Журнал шагов 3 и 4 пишется и в вывод, и в $DEPLOY_LOG на сервере: обрыв связи с GitHub
+# не прерывает развёртывание на полпути. Журналы контейнеров неудачной версии — только на сервере.
 #
 # Коды завершения:
 #   0  — развёрнуто;
 #   64 — неверный аргумент;
 #   65 — переданный коммит уже не вершина main (в main пришёл новый коммит) — ничего не изменено;
 #   66 — для коммита нет успешного CI — ничего не изменено;
+#   70 — новая версия не запустилась, прежняя возвращена и работает;
+#   71 — новая версия не запустилась, вернуть прежнюю автоматически не удалось: нужен человек;
 #   75 — уже идёт другое развёртывание — ничего не изменено;
-#   1  — прочие ошибки (до шага 4 — с возвратом к прежней версии).
+#   1  — прочие ошибки до запуска новой версии: сайт продолжает работать на прежней.
 set -Eeuo pipefail
 umask 022
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -58,10 +66,12 @@ GITHUB_API=https://api.github.com
 BACKUP_SCRIPT=/usr/local/sbin/reduction-backup
 BACKUP_ENV_FILE=/etc/reduction-backup.env
 BACKUP_LOG=/var/log/reduction-backup.log
+DEPLOY_LOG=/var/log/reduction-deploy.log
 LOCK_FILE=/run/reduction-deploy.lock
 APP_IMAGE=reduction-web:latest
 ROLLBACK_IMAGE=reduction-web:previous
 HEALTH_TIMEOUT=300
+MAX_RESTARTS=3  # столько перезапусков web подряд означают, что версия не запускается
 
 if [ -z "${SUDO_USER:-}" ]; then
     APP_DIR="${REDUCTION_DEPLOY_APP_DIR:-$APP_DIR}"
@@ -70,6 +80,7 @@ if [ -z "${SUDO_USER:-}" ]; then
     BACKUP_SCRIPT="${REDUCTION_DEPLOY_BACKUP_SCRIPT:-$BACKUP_SCRIPT}"
     BACKUP_ENV_FILE="${REDUCTION_DEPLOY_BACKUP_ENV_FILE:-$BACKUP_ENV_FILE}"
     BACKUP_LOG="${REDUCTION_DEPLOY_BACKUP_LOG:-$BACKUP_LOG}"
+    DEPLOY_LOG="${REDUCTION_DEPLOY_LOG:-$DEPLOY_LOG}"
     LOCK_FILE="${REDUCTION_DEPLOY_LOCK_FILE:-$LOCK_FILE}"
     HEALTH_TIMEOUT="${REDUCTION_DEPLOY_HEALTH_TIMEOUT:-$HEALTH_TIMEOUT}"
 fi
@@ -308,8 +319,20 @@ env -i PATH="$PATH" LC_ALL=C.UTF-8 HOME=/root ${BACKUP_ENV[@]+"${BACKUP_ENV[@]}"
 log "Резервная копия создана"
 
 # ------------------------------------------------------------------ 3. подготовка новой версии
+# С этого места вывод дублируется в журнал на сервере. tee -p продолжает писать в файл, когда
+# читатель вывода (SSH) отключился, а сигналы от терминала до него не доходят.
+[ -L "$DEPLOY_LOG" ] && die 1 "журнал $DEPLOY_LOG — символическая ссылка — ничего не изменено"
+(umask 077 && printf '\n=== %s развёртывание %s (сейчас %s)\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$TARGET_SHA" "$PREV_SHA" >>"$DEPLOY_LOG") \
+    || die 1 "нет доступа к журналу $DEPLOY_LOG — ничего не изменено"
+exec > >(trap '' HUP INT TERM && exec tee -p -a -- "$DEPLOY_LOG" 9>&-) 2>&1
+LOG_PID=$!
+
 PHASE=prepare
+UP_PID=""
+RESTARTS_BEFORE=""
 image_saved=0
+nginx_running=0
 restore_previous() {
     log "Возврат рабочей копии к ${PREV_SHA:0:12}; работающие контейнеры не менялись"
     git_app reset --quiet --keep "$PREV_SHA" || log "не удалось вернуть рабочую копию: git reset --keep $PREV_SHA"
@@ -317,18 +340,166 @@ restore_previous() {
         docker image tag "$ROLLBACK_IMAGE" "$APP_IMAGE" || log "не удалось вернуть тег образа $APP_IMAGE"
     fi
 }
+
+# Остаток вывода дописывается в журнал до завершения сценария (но не дольше 5 секунд).
+close_log() {
+    exec >/dev/null 2>&1
+    for _ in {1..10}; do
+        kill -0 "$LOG_PID" || return 0
+        sleep 0.5
+    done
+}
+
 on_exit() {
     local rc=$?
-    [ "$rc" -eq 0 ] && return
-    case "${PHASE:-}" in
+    trap - EXIT
+    trap '' HUP INT TERM
+    set +e
+    case "$PHASE" in
         prepare) restore_previous ;;
         switch)
-            log "Сбой после запуска новой версии ${TARGET_SHA:0:12} (была ${PREV_SHA:0:12})."
-            log "Журналы: docker compose logs --tail=200 web. Откат: см. docs/DEPLOYMENT.md, «Откат»."
+            if roll_back; then rc=70; else rc=71; fi
             ;;
     esac
+    close_log
+    exit "$rc"
+}
+
+# ------------------------------------------------------------------ запуск и возврат версии
+# bring_up и roll_back вызываются в условии, где set -e не действует: каждый шаг проверяется явно.
+
+# Сколько раз Docker перезапускал контейнер web («id число», по строке на контейнер).
+web_restarts() {
+    local id
+    for id in $(compose ps -aq web 2>/dev/null); do
+        docker inspect -f '{{.Id}} {{.RestartCount}}' "$id" 2>/dev/null
+    done
+}
+
+# web перезапускается снова и снова (например, ошибка миграции): ждать весь срок нет смысла.
+# RESTARTS_BEFORE — счётчики до запуска: контейнер мог остаться прежним.
+web_crashing() {
+    local id count before
+    while read -r id count; do
+        [ -n "$id" ] || continue
+        before="$(awk -v id="$id" '$1 == id { print $2 }' <<<"$RESTARTS_BEFORE")"
+        [ $((count - ${before:-0})) -lt "$MAX_RESTARTS" ] || return 0
+    done <<<"$(web_restarts)"
+    return 1
+}
+
+stop_up() {
+    [ -n "$UP_PID" ] || return 0
+    kill "$UP_PID" 2>/dev/null
+    for _ in {1..15}; do
+        kill -0 "$UP_PID" 2>/dev/null || break
+        sleep 1
+    done
+    kill -9 "$UP_PID" 2>/dev/null
+    wait "$UP_PID" 2>/dev/null
+    UP_PID=""
+}
+
+# Запускает версию из рабочей копии и образа $APP_IMAGE и ждёт, пока она заработает.
+bring_up() {
+    local deadline status services service
+    RESTARTS_BEFORE="$(web_restarts)"
+
+    # В фоне, потому что сам compose ждёт готовности web без ограничения по времени.
+    (exec docker compose --project-directory "$APP_DIR" up -d "$@") &
+    UP_PID=$!
+    deadline=$((SECONDS + HEALTH_TIMEOUT))
+    while kill -0 "$UP_PID" 2>/dev/null; do
+        if web_crashing; then
+            log "ОШИБКА: web не запускается: перезапусков — не меньше $MAX_RESTARTS"
+            stop_up
+            return 1
+        fi
+        if [ "$SECONDS" -ge "$deadline" ]; then
+            log "ОШИБКА: запуск не завершился за ${HEALTH_TIMEOUT} с"
+            stop_up
+            return 1
+        fi
+        sleep 1
+    done
+    if ! wait "$UP_PID"; then
+        UP_PID=""
+        log "ОШИБКА: docker compose up завершился с ошибкой"
+        return 1
+    fi
+    UP_PID=""
+
+    log "Ожидание готовности web (до ${HEALTH_TIMEOUT} с)"
+    deadline=$((SECONDS + HEALTH_TIMEOUT))
+    while :; do
+        status="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+            "$(compose ps -q web)" 2>/dev/null || echo unknown)"
+        [ "$status" = healthy ] && break
+        if [ "$status" = unhealthy ] || web_crashing || [ "$SECONDS" -ge "$deadline" ]; then
+            log "ОШИБКА: web не готов к работе (состояние: $status)"
+            return 1
+        fi
+        sleep 2
+    done
+
+    if [ "$nginx_running" = 1 ] && ! git_app diff --quiet "$PREV_SHA" "$TARGET_SHA" -- deploy/nginx; then
+        # Перезапуск, а не reload: смонтированный файл подхватывается только при старте контейнера.
+        log "Конфигурация Nginx изменилась — перезапуск nginx"
+        compose restart nginx || { log "ОШИБКА: nginx не перезапустился"; return 1; }
+    fi
+    services="$(compose config --services)" || return 1
+    for service in $services; do
+        service_running "$service" || { log "ОШИБКА: сервис $service не запущен"; return 1; }
+    done
+}
+
+# Две попытки: после прерванного запуска Docker ещё несколько секунд останавливает контейнеры,
+# и первая попытка может посчитать такой контейнер работающим.
+# --remove-orphans останавливает сервисы, которых в прежней версии не было.
+bring_up_previous() {
+    bring_up --remove-orphans && return 0
+    log "Повторная попытка запустить прежнюю версию"
+    bring_up --remove-orphans
+}
+
+# Возвращает прежнюю версию. 0 — она запущена и готова к работе.
+roll_back() {
+    local migrations
+    stop_up
+    log "Новая версия ${TARGET_SHA:0:12} не заработала — возврат к ${PREV_SHA:0:12}"
+    # Контейнеры будут пересозданы вместе со своими журналами. Журналы не выводятся: в них
+    # бывают адреса посетителей, а вывод сценария виден в GitHub Actions.
+    {
+        printf '\n--- состояние и журналы версии %s\n' "$TARGET_SHA"
+        timeout 60 docker compose --project-directory "$APP_DIR" ps -a
+        timeout 60 docker compose --project-directory "$APP_DIR" logs --no-color --timestamps --tail=200
+        printf -- '--- конец журналов\n'
+    } >>"$DEPLOY_LOG" 2>&1
+    log "Журналы неудачной версии сохранены на сервере: $DEPLOY_LOG"
+
+    migrations="$(git_app diff --name-only --diff-filter=A "$PREV_SHA" "$TARGET_SHA" -- ':(glob)**/migrations/[0-9]*.py')"
+    [ -z "$migrations" ] || log "Новая версия меняла структуру базы. База не возвращается, данные на месте: ${migrations//$'\n'/, }"
+
+    if [ "$image_saved" != 1 ]; then
+        log "ОШИБКА: образа прежней версии нет — автоматический возврат невозможен"
+    elif ! git_app reset --quiet --keep "$PREV_SHA"; then
+        log "ОШИБКА: не удалось вернуть рабочую копию"
+    elif ! docker image tag "$ROLLBACK_IMAGE" "$APP_IMAGE"; then
+        log "ОШИБКА: не удалось вернуть образ"
+    elif bring_up_previous; then
+        logger -t reduction-deploy "не запустился ${TARGET_SHA}, возвращён ${PREV_SHA}" 2>/dev/null
+        log "ПРЕЖНЯЯ ВЕРСИЯ ВОЗВРАЩЕНА: сайт работает на ${PREV_SHA:0:12}. Новую версию нужно исправить в main."
+        return 0
+    fi
+    logger -t reduction-deploy "не запустился ${TARGET_SHA}, вернуть ${PREV_SHA} не удалось" 2>/dev/null
+    log "ВНИМАНИЕ: вернуть прежнюю версию автоматически не удалось, сайт может не работать."
+    log "Состояние: cd $APP_DIR && sudo docker compose ps -a. Дальше — docs/DEPLOYMENT.md, «Откат»."
+    return 1
 }
 trap on_exit EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if docker image inspect "$APP_IMAGE" >/dev/null 2>&1; then
     docker image tag "$APP_IMAGE" "$ROLLBACK_IMAGE"
@@ -349,7 +520,6 @@ compose run --rm --no-deps -T -e DJANGO_MIGRATE=0 web python manage.py check --d
 
 # Конфигурация Nginx смонтирована файлом: работающий контейнер видит прежний файл,
 # поэтому новая проверяется во временном контейнере с теми же томами.
-nginx_running=0
 if service_running nginx; then
     nginx_running=1
     log "Проверка новой конфигурации Nginx"
@@ -359,25 +529,7 @@ fi
 # ------------------------------------------------------------------ 4. запуск новой версии
 PHASE=switch
 log "Запуск новой версии"
-compose up -d
-
-log "Ожидание готовности web (до ${HEALTH_TIMEOUT} с)"
-deadline=$((SECONDS + HEALTH_TIMEOUT))
-while :; do
-    web_id="$(compose ps -q web)"
-    status="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$web_id" 2>/dev/null || echo unknown)"
-    [ "$status" = healthy ] && break
-    [ "$SECONDS" -ge "$deadline" ] && die 1 "web не стал healthy за ${HEALTH_TIMEOUT} с (состояние: $status)"
-    sleep 5
-done
-if [ "$nginx_running" = 1 ] && ! git_app diff --quiet "$PREV_SHA" "$TARGET_SHA" -- deploy/nginx; then
-    # Перезапуск, а не reload: смонтированный файл подхватывается только при старте контейнера.
-    log "Конфигурация Nginx изменилась — перезапуск nginx"
-    compose restart nginx
-fi
-for service in $(compose config --services); do
-    service_running "$service" || die 1 "сервис $service не запущен"
-done
+bring_up || exit 1
 
 log "manage.py check --deploy в работающем контейнере"
 compose exec -T web python manage.py check --deploy
