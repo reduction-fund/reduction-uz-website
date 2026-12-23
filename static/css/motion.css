@@ -181,6 +181,10 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 /* «Наверх» — над помощником, чтобы кнопки не накладывались */
 .has-assistant .back-to-top { bottom: 86px; }
 .assistant-open .assistant-launcher, .assistant-open .back-to-top { visibility: hidden; opacity: 0; }
+/* Открытое мобильное меню: кнопки не закрывают стрелки разделов */
+@media (max-width: 1080px) {
+    .nav-open .assistant-launcher, .nav-open .back-to-top { visibility: hidden; opacity: 0; }
+}
 @media (max-width: 640px) {
     .assistant-launcher { width: 56px; height: 56px; padding: 0; right: 16px; bottom: 16px; justify-content: center; }
     .assistant-launcher > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -31,12 +31,14 @@
                 item.style.setProperty("--i", String(Math.min(index, 10)));
             });
         }
+        var setNavOpen = function (open) {
+            if (!toggle || !nav) { return; }
+            nav.classList.toggle("is-open", open);
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            document.body.classList.toggle("nav-open", open);
+        };
         if (toggle && nav) {
-            toggle.addEventListener("click", function () {
-                var open = nav.classList.toggle("is-open");
-                toggle.setAttribute("aria-expanded", open ? "true" : "false");
-                document.body.classList.toggle("nav-open", open);
-            });
+            toggle.addEventListener("click", function () { setNavOpen(!nav.classList.contains("is-open")); });
         }
 
         Array.prototype.forEach.call(document.querySelectorAll(".submenu-toggle"), function (btn) {
@@ -98,7 +100,20 @@
                 closeSubmenus(null);
                 var btn = open.querySelector(".submenu-toggle");
                 if (btn) { btn.focus(); }
+                return;
             }
+            if (nav && nav.classList.contains("is-open")) {
+                setNavOpen(false);
+                toggle.focus();
+            }
+        });
+
+        // Safari и Firefox по кнопке «Назад» показывают страницу такой, какой её оставили.
+        // Уходя, закрываем меню и список языков, чтобы посетитель не вернулся к открытым.
+        window.addEventListener("pagehide", function () {
+            setNavOpen(false);
+            closeSubmenus(null);
+            setLangOpen(false, false);
         });
 
         var themeButton = document.querySelector(".theme-toggle");
@@ -144,6 +159,16 @@
                 var media = window.matchMedia("(prefers-color-scheme: dark)");
                 if (media.addEventListener) { media.addEventListener("change", sync); }
             }
+            // Тему могли сменить на другой странице или в другой вкладке
+            var adopt = function () {
+                try {
+                    var saved = window.localStorage.getItem("theme");
+                    if (saved === "dark" || saved === "light") { document.documentElement.setAttribute("data-theme", saved); }
+                } catch (e) { /* localStorage недоступен */ }
+                sync();
+            };
+            window.addEventListener("pageshow", function (event) { if (event.persisted) { adopt(); } });
+            window.addEventListener("storage", function (event) { if (event.key === "theme") { adopt(); } });
         }
     });
     // ---------- Таблицы шире экрана: подсказка, что их можно прокрутить ----------
