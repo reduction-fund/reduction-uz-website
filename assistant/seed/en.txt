@@ -544,7 +544,7 @@ loan or grant
 [nonreturn]
 label: Do I have to return a subsidy?
 text:
-No, subsidies and grants are not repaid. There is one exception: the money was not used as intended and you did not correct this after a warning. A loan must always be repaid.
+No, subsidies and grants are not repaid. But if the money was not used as intended and you did not correct this after a notice, you will have to return the support. A loan must always be repaid.
 questions:
 do i have to return the subsidy
 do i repay a grant

@@ -233,6 +233,12 @@ CORRECTED = {
         "напрямую арендодателю",
         "pays the landlord directly",
     ),
+    "nonreturn": (
+        "xabarnomadan keyin ham kamçilik tuzatilmagan bölsa, yordamni qaytariş kerak",
+        "хабарномадан кейин ҳам камчилик тузатилмаган бўлса, ёрдамни қайтариш керак",
+        "не исправили это после уведомления, помощь придётся вернуть",
+        "did not correct this after a notice, you will have to return the support",
+    ),
 }
 
 

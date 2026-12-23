@@ -562,7 +562,7 @@ qaysi biri yaxşi ssudami subsidiyami
 [nonreturn]
 label: Subsidiyani qaytariş kerakmi
 text:
-Yöq, subsidiya va grant qaytarilmaydi. Faqat bitta istisno bor: pul maqsadli işlatilmagan va ogohlantirişdan keyin ham kamçilik tuzatilmagan bölsa. Ssuda esa albatta qaytariladi.
+Yöq, subsidiya va grant qaytarilmaydi. Lekin pul maqsadli işlatilmagan va xabarnomadan keyin ham kamçilik tuzatilmagan bölsa, yordamni qaytariş kerak böladi. Ssuda esa albatta qaytariladi.
 questions:
 subsidiyani qaytariş kerakmi
 grantni qaytaramizmi

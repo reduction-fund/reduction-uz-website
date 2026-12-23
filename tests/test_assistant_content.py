@@ -141,6 +141,7 @@ def test_unclear_clauses_are_left_to_the_fund(key):
                 "zarur bölsa joyiga",
                 "reyestrsiz ham",
                 "istalgan vaqt",
+                "bitta istisno",
             ),
         ),
         (
@@ -153,6 +154,7 @@ def test_unclear_clauses_are_left_to_the_fund(key):
                 "зарур бўлса жойига",
                 "реестрсиз ҳам",
                 "исталган вақт",
+                "битта истисно",
             ),
         ),
         (
@@ -165,6 +167,7 @@ def test_unclear_clauses_are_left_to_the_fund(key):
                 "при необходимости приходит",
                 "и без Социального",
                 "в любое время",
+                "Исключение одно",
             ),
         ),
         (
@@ -177,6 +180,7 @@ def test_unclear_clauses_are_left_to_the_fund(key):
                 "visits the site if needed",
                 "does not require the Social",
                 "at any time",
+                "one exception",
             ),
         ),
     ],
