@@ -1,0 +1,160 @@
+# Вопросы для проверки помощника: язык страницы | ожидаемый ответ | вопрос.
+# Допустимых ответов может быть несколько (через «/»). «-» — помощник не должен отвечать:
+# в базе этого нет. Вопросы написаны иначе, чем подсказки в базе: с опечатками, старой
+# латиницей, кириллицей без особых букв, русские — латиницей.
+ru | loan-howto | Подскажите пожалуйста, как можно получить у вас ссуду?
+ru | loan-howto | что надо сделать чтобы оформить судду
+ru | loan-howto | kak poluchit ssudu
+ru | loan-howto | Хочу взять кредит в фонде, с чего начинать
+ru | loan-amount | до какой суммы вы даёте ссуды
+ru | loan-amount | на какой максимальный срок выдаётся ссуда
+ru | loan-equipment | можно ли взять ссуду на покупку швейной машинки
+ru | loan-equipment | нужен станок для работы, дадите ссуду?
+ru | loan-farm | ссуда чтобы пробурить скважину на участке
+ru | loan-farm | хочу купить насос для полива, есть ссуда для дехкан?
+ru | loan-working | я предприниматель, взял 12 надомников, какую ссуду дадите
+ru | loan-silk | ссуда на оборудование для выращивания шелкопряда
+ru | loan-interest | какой процент по вашим ссудам
+ru | loan-cash | ссуду дают наличными или на карту
+ru | repay | как оплатить ссуду
+ru | repay | где погасить задолженность по ссуде через paynet
+ru | repay | как оплатитть кредит фонда
+ru | repay-late | что будет если я просрочу платёж по ссуде
+ru | repay-late | сейчас нечем платить за ссуду, что делать
+ru | repay-defer | можете дать отсрочку по платежам
+ru | repay-early | можно погасить ссуду досрочно?
+ru | debt-check | сколько мне ещё осталось выплатить по ссуде
+ru | subsidy-greenhouse | хочу поставить теплицу, вы поможете?
+ru | subsidy-greenhouse | субсидия на семена и рассаду сколько
+ru | subsidy-solar | дают ли субсидию на солнечные батареи
+ru | subsidy-coop | как внести долю в кооператив за счёт фонда
+ru | subsidy-apprentice | субсидия усто-шогирд сколько на одного ученика
+ru | subsidy-website | мне нужен сайт для продажи моих изделий, есть субсидия?
+ru | subsidy-rent | поможете оплатить аренду помещения для бизнеса
+ru | subsidy-exprisoner | мой брат вышел из тюрьмы, какая помощь ему положена
+ru | subsidy-silk | сколько доплачивают за сданные коконы
+ru | grant | какой размер гранта
+ru | grant | условия получения гранта для предпринимателей
+ru | difference | в чём разница между грантом и субсидией
+ru | nonreturn | субсидию потом надо возвращать?
+ru | who | кто имеет право на помощь фонда
+ru | not-in-registry | я не состою в социальном реестре, мне что-нибудь положено?
+ru | registry | как мне попасть в соцреестр
+ru | apply | куда подавать заявление на помощь
+ru | documents | какие документы надо собрать для субсидии
+ru | review-time | за сколько дней рассматривают заявление
+ru | status | подал заявку неделю назад, где посмотреть статус
+ru | refusal | мне пришёл отказ, почему
+ru | mahalla7 | кто входит в махаллинскую семёрку
+ru | scoring | что значит скоринг
+ru | misuse | что если я потрачу субсидию на другое
+ru | bhm | сколько сейчас БРВ в сумах
+ru | other-purpose | дадите денег на операцию маме
+ru | other-purpose | нужна ипотека
+ru | contacts | ваш номер телефона
+ru | contacts | во сколько вы работаете, график
+ru | regions | кто представляет фонд в Фергане
+ru | scam | человек обещает субсидию и просит за это деньги
+ru | operator | соедините с оператором
+ru | bot | ты робот или человек
+ru | laws | по какому закону вы работаете
+uz-latn | loan-howto | Assalomu alaykum, ssudani qanday olsam bo'ladi?
+uz-latn | loan-howto | ssuda olish uchun nima qilishim kerak
+uz-latn | loan-howto | jamg'armadan kredit olmoqchi edim
+uz-latn | loan-amount | eng ko'pi bilan qancha ssuda berasizlar
+uz-latn | loan-equipment | tikuv mashinasi sotib olish uchun ssuda bormi
+uz-latn | loan-farm | quduq qazdirishga ssuda berasizmi
+uz-latn | loan-farm | dehqon xo'jaligim bor, nasos olishim kerak
+uz-latn | loan-interest | ssuda foizsizmi yoki foizi bormi
+uz-latn | loan-cash | ssudani naqd pulda berasizlarmi
+uz-latn | repay | ssudani qanday qilib to'layman
+uz-latn | repay | ssuda to'lovini paynetdan qilsa bo'ladimi
+uz-latn | repay-late | ssudani vaqtida to'lay olmasam nima bo'ladi
+uz-latn | repay-defer | to'lovni keyinga surish mumkinmi
+uz-latn | debt-check | ssudadan qancha qarzim qolganini bilmoqchiman
+uz-latn | subsidy-greenhouse | issiqxona qurmoqchiman, subsidiya bormi
+uz-latn | subsidy-greenhouse | uruglik va kochat uchun qancha beriladi
+uz-latn | subsidy-solar | Quyosh panel o'rnatishga subsidiya
+uz-latn | subsidy-apprentice | usta shogird boyicha subsidiya qancha
+uz-latn | subsidy-rent | do'kon ijarasi uchun subsidiya bormi
+uz-latn | subsidy-exprisoner | qamoqdan chiqqan odamga yordam bormi
+uz-latn | subsidy-silk | pilla topshirdim, qo'shimcha pul beriladimi
+uz-latn | grant | tadbirkorlarga grant qancha
+uz-latn | difference | ssuda va subsidiyaning farqi nimada
+uz-latn | nonreturn | subsidiyani qaytarib berish kerakmi
+uz-latn | who | jamg'armadan kimlar yordam oladi
+uz-latn | not-in-registry | ijtimoiy reyestrda turmayman, yordam berasizlarmi
+uz-latn | registry | ijtimoiy reyestrga qanday kirsa bo'ladi
+uz-latn | apply | arizani qayerga topshiraman
+uz-latn | documents | subsidiya olishga qanaqa hujjat kerak
+uz-latn | review-time | ariza necha kunda ko'rib chiqiladi
+uz-latn | status | arizam qaysi bosqichda ekanini bilmoqchiman
+uz-latn | refusal | arizamni rad etishibdi, sababi nima
+uz-latn | bhm | BHM hozir necha pul
+uz-latn | other-purpose | uy olish uchun yordam berasizmi
+uz-latn | contacts | jamg'arma telefon raqami qanaqa
+uz-latn | regions | Farg'ona viloyatida vakilingiz kim
+uz-latn | scam | bir odam subsidiya uchun pora so'rayapti
+uz-latn | operator | operator bilan gaplashsam bo'ladimi
+uz-cyrl | loan-howto | Ссудани қандай олса бўлади?
+uz-cyrl | loan-howto | ссуда олмокчиман нима килиш керак
+uz-cyrl | loan-amount | ссуда миқдори энг кўпи қанча
+uz-cyrl | loan-equipment | тикув машинаси олишга ссуда берасизларми
+uz-cyrl | loan-farm | томчилатиб суғоришга ссуда борми
+uz-cyrl | loan-interest | ссуданинг фоизи қанча
+uz-cyrl | repay | ссудани қаерда тўласам бўлади
+uz-cyrl | repay | ссуда тулови кандай килинади
+uz-cyrl | repay-late | тўловни вақтида қилолмадим нима бўлади
+uz-cyrl | subsidy-greenhouse | иссиқхона учун қанча субсидия берилади
+uz-cyrl | subsidy-solar | қуёш панелига ёрдам борми
+uz-cyrl | subsidy-apprentice | уста-шогирд бўйича субсидия олмоқчиман
+uz-cyrl | subsidy-website | сайт яратишга субсидия борми
+uz-cyrl | grant | грант олиш шарти қандай
+uz-cyrl | who | кимларга ёрдам берасизлар
+uz-cyrl | apply | аризани каерга топшираман
+uz-cyrl | documents | қанақа ҳужжатлар керак бўлади
+uz-cyrl | review-time | аризамга қачон жавоб берилади
+uz-cyrl | refusal | нега аризамни рад қилишди
+uz-cyrl | mahalla7 | маҳалла еттилигига кимлар киради
+uz-cyrl | hokim-assistant | ҳоким ёрдамчисини қаердан топсам бўлади
+uz-cyrl | contacts | жамғарма манзили қаерда
+uz-cyrl | operator | оператор билан боғланмоқчиман
+en | loan-howto | How can I get a loan from your fund?
+en | loan-amount | what is the maximum amount of a loan
+en | loan-equipment | can i get a loan to buy a sewing machine
+en | loan-farm | I need money for drip irrigation and a pump on my farm
+en | loan-interest | do your loans have interest
+en | repay | how do I pay back my loan with Click
+en | repay-late | what happens if I am late with a payment
+en | debt-check | I want to know my remaining debt
+en | subsidy-greenhouse | is there a subsidy to build a greenhouse
+en | subsidy-solar | do you subsidise solar pannels
+en | subsidy-apprentice | subsidy for teaching apprentices
+en | subsidy-rent | can you help me pay rent for my shop
+en | grant | how big is the grant
+en | difference | what is the difference between a subsidy and a loan
+en | who | who is eligible for support
+en | apply | where can I submit an application
+en | documents | which documents do I need for a subsidy
+en | review-time | how long will my application take
+en | refusal | my application was refused, why
+en | contacts | what is your phone number
+en | operator | can I talk to a real person
+en | other-purpose | can you pay for my university
+ru | - | какая завтра погода в Ташкенте
+ru | - | курс доллара на сегодня
+ru | - | напиши мне стихотворение про весну
+ru | - | как поменять паспорт
+ru | - | кто выиграл чемпионат мира по футболу
+ru | - | расписание поездов до Самарканда
+ru | - | асдфг йцукен
+ru | - | как приготовить плов
+uz-latn | - | ertaga ob-havo qanday bo'ladi
+uz-latn | - | dollar kursi qancha
+uz-latn | - | menga she'r yozib ber
+uz-latn | - | poyezd chiptasi qancha turadi
+uz-cyrl | - | футбол ким ютди
+uz-cyrl | - | паспортни қандай алмаштираман
+en | - | what is the weather tomorrow
+en | - | write me a poem
+en | - | best restaurants in Tashkent

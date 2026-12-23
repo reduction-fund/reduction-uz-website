@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 16:17+0500\n"
+"POT-Creation-Date: 2026-12-23 12:51+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: en\n"
 "Language: en\n"
@@ -11,6 +11,136 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "These amounts may change if the legislation changes."
+msgstr ""
+
+#, python-format
+msgid "1 BCV = %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "1 minimum wage = %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "In force since %(date)s"
+msgstr ""
+
+msgid "Website sections"
+msgstr ""
+
+msgid "Message an operator"
+msgstr ""
+
+msgid "Anti-corruption Telegram bot"
+msgstr ""
+
+msgid "BCV"
+msgstr ""
+
+msgid "Minimum wage"
+msgstr ""
+
+msgid "In force since"
+msgstr ""
+
+msgid "Source document"
+msgstr ""
+
+msgid "Hotline"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Working hours"
+msgstr ""
+
+#, python-format
+msgid "Clauses: %(points)s"
+msgstr ""
+
+#, python-format
+msgid "Version of %(date)s"
+msgstr ""
+
+#, python-format
+msgid "checked on %(date)s"
+msgstr ""
+
+msgid "unofficial translation"
+msgstr ""
+
+#, python-format
+msgid "More on the page “%(title)s”"
+msgstr ""
+
+msgid ""
+"The official text on lex.uz is published in Uzbek. Below is the original "
+"wording."
+msgstr ""
+
+msgid "All clauses on lex.uz"
+msgstr ""
+
+msgid "Open on lex.uz"
+msgstr ""
+
+msgid "Text of the law"
+msgstr ""
+
+msgid "Choose a section of the website."
+msgstr ""
+
+msgid "Reception days"
+msgstr ""
+
+msgid "Choose your region."
+msgstr ""
+
+msgid "Choose a topic."
+msgstr ""
+
+msgid "There is no information in this section yet."
+msgstr ""
+
+msgid "Read in full on the website"
+msgstr ""
+
+msgid "Open the page on the website"
+msgstr ""
+
+#, python-format
+msgid "Questions about “%(title)s”"
+msgstr ""
+
+msgid "Perhaps you were asking about"
+msgstr ""
+
+msgid "Choose the topic closest to your question:"
+msgstr ""
+
+msgid ""
+"I could not find confirmed information on your question in the Fund’s "
+"official documents. To avoid giving you wrong information, I suggest asking "
+"an operator of the Fund."
+msgstr ""
+
+msgid "Choose a topic"
+msgstr ""
+
+msgid ""
+"It looks like your message contains personal data. Please do not send "
+"passport details, PINFL, card or phone numbers here. Ask the question "
+"without them."
+msgstr ""
 
 msgid "Search"
 msgstr ""
@@ -22,6 +152,81 @@ msgid "The page may have been moved or deleted. Use the menu or search."
 msgstr ""
 
 msgid "Search the site"
+msgstr ""
+
+msgid "Ask the assistant"
+msgstr ""
+
+msgid "Prepared answers from documents and this website"
+msgstr ""
+
+msgid "Clear the conversation"
+msgstr ""
+
+msgid "Close the assistant"
+msgstr ""
+
+msgid "Conversation"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Operator"
+msgstr ""
+
+msgid "Your question"
+msgstr ""
+
+msgid "Type your question"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "For reference only. Do not enter personal data."
+msgstr ""
+
+msgid "Legal basis"
+msgstr ""
+
+msgid "Show the text"
+msgstr ""
+
+msgid "Clause on lex.uz"
+msgstr ""
+
+msgid "Did this answer help?"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Thank you for your feedback!"
+msgstr ""
+
+msgid "Sorry about that. An operator will help you."
+msgstr ""
+
+msgid "Could not get an answer. Check your connection and try again."
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Too many questions in a row. Please wait a minute."
+msgstr ""
+
+msgid "Looking for an answer…"
+msgstr ""
+
+msgid "opens in a new tab"
 msgstr ""
 
 msgid "Skip to main content"
@@ -57,9 +262,6 @@ msgid ""
 msgstr ""
 
 msgid "Write to the bot"
-msgstr ""
-
-msgid "opens in a new tab"
 msgstr ""
 
 msgid "Download video"
@@ -161,15 +363,6 @@ msgstr ""
 msgid "Information will be published soon."
 msgstr ""
 
-msgid "Phone"
-msgstr ""
-
-msgid "Hotline"
-msgstr ""
-
-msgid "Anti-corruption Telegram bot"
-msgstr ""
-
 msgid "Official social media"
 msgstr ""
 
@@ -189,9 +382,6 @@ msgid "Not yet translated"
 msgstr ""
 
 msgid "Menu"
-msgstr ""
-
-msgid "Main menu"
 msgstr ""
 
 #, python-format
@@ -267,16 +457,7 @@ msgstr ""
 msgid "Contact details"
 msgstr ""
 
-msgid "Address"
-msgstr ""
-
 msgid "Fax"
-msgstr ""
-
-msgid "Email"
-msgstr ""
-
-msgid "Working hours"
 msgstr ""
 
 msgid "How to get here"
@@ -289,9 +470,6 @@ msgid "Map"
 msgstr ""
 
 msgid "Open in maps"
-msgstr ""
-
-msgid "Reception days"
 msgstr ""
 
 msgid "Biography"

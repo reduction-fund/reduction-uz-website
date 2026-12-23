@@ -1,0 +1,628 @@
+{
+ "act": {
+  "key": "act158",
+  "file": "act158.txt",
+  "url": "https://lex.uz/docs/-7428395",
+  "edition": "2026-05-06",
+  "checked": "2026-12-23",
+  "title": {
+   "uz-latn": "Vazirlar Mahkamasining 2025-yil 11-martdagi 158-son qarori, subsidiya, grant va ssudalar ajratiş Nizomi",
+   "uz-cyrl": "Вазирлар Маҳкамасининг 2025 йил 11 мартдаги 158-сон қарори, субсидия, грант ва ссудалар ажратиш Низоми",
+   "ru": "Постановление Кабинета Министров № 158 от 11 марта 2025 года, Положение о субсидиях, грантах и ссудах",
+   "en": "Cabinet of Ministers Resolution No. 158 of 11 March 2025, Regulation on subsidies, grants and loans"
+  }
+ },
+ "amounts": {
+  "base_amount": 440000,
+  "min_wage": 1360000,
+  "since": "2026-09-01",
+  "url": "https://lex.uz/docs/8283680"
+ },
+ "answers": [
+  {
+   "key": "helper",
+   "icon": "sliders",
+   "home": true,
+   "next": [
+    "helper-start",
+    "helper-farm",
+    "helper-craft",
+    "helper-business",
+    "helper-silk",
+    "subsidy-solar",
+    "subsidy-exprisoner",
+    "other-purpose"
+   ]
+  },
+  {
+   "key": "loan",
+   "icon": "coins",
+   "home": true,
+   "points": "2, 83–118",
+   "page": "services/loan",
+   "next": [
+    "loan-howto",
+    "loan-amount",
+    "loan-equipment",
+    "loan-farm",
+    "loan-working",
+    "loan-silk",
+    "loan-interest",
+    "repay"
+   ]
+  },
+  {
+   "key": "subsidy",
+   "icon": "percent",
+   "home": true,
+   "points": "2, 4–82¹¹",
+   "page": "services/subsidy",
+   "next": [
+    "subsidy-greenhouse",
+    "subsidy-solar",
+    "subsidy-coop",
+    "subsidy-apprentice",
+    "subsidy-website",
+    "subsidy-rent",
+    "subsidy-homeworkers",
+    "subsidy-silk",
+    "subsidy-exprisoner"
+   ]
+  },
+  {
+   "key": "grant",
+   "icon": "gift",
+   "home": true,
+   "points": "119–130",
+   "page": "services/grant",
+   "next": [
+    "apply",
+    "documents",
+    "review-time",
+    "compensation-silk",
+    "operator"
+   ]
+  },
+  {
+   "key": "apply",
+   "icon": "laptop",
+   "home": true,
+   "points": "5, 84, 96, 108, 121",
+   "page": "services/public-services",
+   "next": [
+    "documents",
+    "review-time",
+    "who",
+    "refusal"
+   ]
+  },
+  {
+   "key": "repay",
+   "icon": "clock",
+   "home": true,
+   "points": "92, 104, 106¹⁰, 116",
+   "page": "services/public-services",
+   "next": [
+    "repay-late",
+    "repay-defer",
+    "repay-early",
+    "debt-check"
+   ]
+  },
+  {
+   "key": "helper-start",
+   "icon": "briefcase",
+   "next": [
+    "loan-equipment",
+    "subsidy-rent",
+    "subsidy-coop"
+   ]
+  },
+  {
+   "key": "helper-farm",
+   "icon": "hand",
+   "next": [
+    "subsidy-greenhouse",
+    "loan-farm",
+    "subsidy-coop"
+   ]
+  },
+  {
+   "key": "helper-craft",
+   "icon": "users",
+   "next": [
+    "subsidy-apprentice",
+    "subsidy-website"
+   ]
+  },
+  {
+   "key": "helper-business",
+   "icon": "building",
+   "next": [
+    "loan-working",
+    "subsidy-homeworkers",
+    "grant",
+    "compensation-silk"
+   ]
+  },
+  {
+   "key": "helper-silk",
+   "icon": "hand",
+   "next": [
+    "subsidy-silk",
+    "loan-silk",
+    "subsidy-coop",
+    "compensation-silk"
+   ]
+  },
+  {
+   "key": "loan-howto",
+   "icon": "coins",
+   "points": "95–106, 92",
+   "page": "services/loan",
+   "next": [
+    "documents",
+    "loan-amount",
+    "review-time",
+    "repay"
+   ]
+  },
+  {
+   "key": "loan-amount",
+   "icon": "coins",
+   "points": "83, 95, 106¹, 107",
+   "page": "services/loan",
+   "next": [
+    "bhm",
+    "loan-howto",
+    "repay"
+   ]
+  },
+  {
+   "key": "loan-equipment",
+   "icon": "laptop",
+   "points": "95–106",
+   "page": "services/loan",
+   "next": [
+    "loan-howto",
+    "documents",
+    "repay"
+   ]
+  },
+  {
+   "key": "loan-farm",
+   "icon": "hand",
+   "points": "107–118",
+   "page": "services/loan",
+   "next": [
+    "loan-howto",
+    "documents",
+    "repay"
+   ]
+  },
+  {
+   "key": "loan-working",
+   "icon": "building",
+   "points": "83–94",
+   "page": "services/loan",
+   "next": [
+    "apply",
+    "review-time",
+    "repay",
+    "subsidy-homeworkers"
+   ]
+  },
+  {
+   "key": "loan-silk",
+   "icon": "hand",
+   "points": "106¹–106¹³",
+   "page": "services/loan",
+   "next": [
+    "apply",
+    "repay",
+    "subsidy-silk"
+   ]
+  },
+  {
+   "key": "loan-interest",
+   "icon": "percent",
+   "points": "83, 95, 106¹, 107",
+   "page": "services/loan",
+   "next": [
+    "loan-amount",
+    "repay-late"
+   ]
+  },
+  {
+   "key": "loan-cash",
+   "icon": "coins",
+   "points": "92, 104, 106¹⁰, 116",
+   "page": "services/loan",
+   "next": [
+    "loan-howto",
+    "repay"
+   ]
+  },
+  {
+   "key": "repay-late",
+   "icon": "clock",
+   "points": "94, 106, 106¹², 118, 132",
+   "next": [
+    "repay-defer",
+    "debt-check",
+    "operator"
+   ]
+  },
+  {
+   "key": "repay-defer",
+   "icon": "calendar",
+   "points": "107, 116",
+   "next": [
+    "repay-late",
+    "operator"
+   ]
+  },
+  {
+   "key": "repay-early",
+   "icon": "calendar",
+   "next": [
+    "repay",
+    "operator"
+   ]
+  },
+  {
+   "key": "debt-check",
+   "icon": "coins",
+   "points": "92, 104, 106¹⁰, 116",
+   "next": [
+    "repay",
+    "operator"
+   ]
+  },
+  {
+   "key": "subsidy-greenhouse",
+   "icon": "hand",
+   "points": "4–15",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "documents",
+    "review-time",
+    "once"
+   ]
+  },
+  {
+   "key": "subsidy-solar",
+   "icon": "laptop",
+   "points": "15¹–15⁹",
+   "page": "services/subsidy",
+   "next": [
+    "registry",
+    "apply",
+    "review-time"
+   ]
+  },
+  {
+   "key": "subsidy-coop",
+   "icon": "users",
+   "points": "16–27",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "review-time",
+    "operator"
+   ]
+  },
+  {
+   "key": "subsidy-homeworkers",
+   "icon": "users",
+   "points": "28–37",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "loan-working",
+    "operator"
+   ]
+  },
+  {
+   "key": "subsidy-apprentice",
+   "icon": "users",
+   "points": "38–48",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "documents",
+    "subsidy-website"
+   ]
+  },
+  {
+   "key": "subsidy-website",
+   "icon": "globe",
+   "points": "49–59",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "documents",
+    "subsidy-apprentice"
+   ]
+  },
+  {
+   "key": "subsidy-rent",
+   "icon": "building",
+   "points": "60–72",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "documents",
+    "review-time"
+   ]
+  },
+  {
+   "key": "subsidy-exprisoner",
+   "icon": "hand",
+   "points": "73–82",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "documents",
+    "review-time"
+   ]
+  },
+  {
+   "key": "subsidy-silk",
+   "icon": "percent",
+   "points": "82¹–82¹¹",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "loan-silk",
+    "operator"
+   ]
+  },
+  {
+   "key": "compensation-silk",
+   "icon": "coins",
+   "points": "130¹–130¹¹",
+   "page": "services/subsidy",
+   "next": [
+    "apply",
+    "documents"
+   ]
+  },
+  {
+   "key": "difference",
+   "icon": "info",
+   "points": "2, 133–138",
+   "next": [
+    "loan",
+    "subsidy",
+    "grant"
+   ]
+  },
+  {
+   "key": "nonreturn",
+   "icon": "undo",
+   "points": "2, 133–138",
+   "next": [
+    "misuse",
+    "repay"
+   ]
+  },
+  {
+   "key": "who",
+   "icon": "users",
+   "points": "4, 15¹, 17, 28, 38, 49, 60, 73, 82¹, 83, 95, 106¹, 107, 119, 130¹",
+   "next": [
+    "helper",
+    "not-in-registry",
+    "apply"
+   ]
+  },
+  {
+   "key": "not-in-registry",
+   "icon": "users",
+   "points": "4, 15¹, 17, 28, 38, 49, 60, 73, 82¹, 83, 95, 106¹, 107, 119, 130¹",
+   "next": [
+    "registry",
+    "helper"
+   ]
+  },
+  {
+   "key": "registry",
+   "icon": "document",
+   "points": "2",
+   "next": [
+    "not-in-registry",
+    "hokim-assistant"
+   ]
+  },
+  {
+   "key": "documents",
+   "icon": "document",
+   "points": "6, 29, 40, 51, 62, 85, 97",
+   "page": "services/public-services",
+   "next": [
+    "apply",
+    "refusal"
+   ]
+  },
+  {
+   "key": "review-time",
+   "icon": "clock",
+   "points": "7, 10, 13, 15⁶, 15⁷, 15⁸, 26, 37, 48, 59, 71, 81, 82⁷, 82¹¹, 92, 104, 106¹⁰, 110, 116, 130, 130¹¹",
+   "next": [
+    "status",
+    "refusal",
+    "operator"
+   ]
+  },
+  {
+   "key": "status",
+   "icon": "search",
+   "points": "9, 11, 90, 102",
+   "next": [
+    "review-time",
+    "hokim-assistant",
+    "operator"
+   ]
+  },
+  {
+   "key": "refusal",
+   "icon": "info",
+   "points": "9, 12, 35, 91, 103, 140",
+   "next": [
+    "documents",
+    "hokim-assistant",
+    "operator"
+   ]
+  },
+  {
+   "key": "mahalla7",
+   "icon": "users",
+   "points": "2, 10, 11",
+   "next": [
+    "scoring",
+    "refusal"
+   ]
+  },
+  {
+   "key": "scoring",
+   "icon": "laptop",
+   "points": "7–9",
+   "next": [
+    "mahalla7",
+    "refusal"
+   ]
+  },
+  {
+   "key": "hokim-assistant",
+   "icon": "users",
+   "points": "2, 5, 96, 121",
+   "next": [
+    "apply",
+    "operator"
+   ]
+  },
+  {
+   "key": "once",
+   "icon": "info",
+   "points": "7, 15, 18, 27, 44, 72, 82",
+   "next": [
+    "nonreturn",
+    "apply"
+   ]
+  },
+  {
+   "key": "misuse",
+   "icon": "shield",
+   "points": "131–139",
+   "next": [
+    "nonreturn",
+    "repay-late"
+   ]
+  },
+  {
+   "key": "bhm",
+   "icon": "coins",
+   "next": [
+    "loan-amount",
+    "subsidy",
+    "grant",
+    "operator"
+   ]
+  },
+  {
+   "key": "other-purpose",
+   "icon": "info",
+   "points": "2, 4–130",
+   "next": [
+    "helper",
+    "who",
+    "operator"
+   ]
+  },
+  {
+   "key": "about",
+   "icon": "building",
+   "page": "fund/about",
+   "act": true,
+   "next": [
+    "laws",
+    "contacts",
+    "regions"
+   ]
+  },
+  {
+   "key": "laws",
+   "icon": "document",
+   "page": "documents/legislation",
+   "act": true,
+   "next": [
+    "about",
+    "difference"
+   ]
+  },
+  {
+   "key": "contacts",
+   "icon": "phone",
+   "home": true,
+   "page": "contact/contacts",
+   "next": [
+    "regions"
+   ]
+  },
+  {
+   "key": "regions",
+   "icon": "map-pin",
+   "page": "fund/regional-representatives",
+   "next": [
+    "contacts"
+   ]
+  },
+  {
+   "key": "bank",
+   "icon": "coins",
+   "page": "contact/bank-details",
+   "next": [
+    "repay"
+   ]
+  },
+  {
+   "key": "scam",
+   "icon": "shield",
+   "home": true,
+   "points": "11",
+   "page": "contact/anti-corruption-appeal",
+   "next": [
+    "apply",
+    "operator"
+   ]
+  },
+  {
+   "key": "operator",
+   "icon": "telegram"
+  },
+  {
+   "key": "bot",
+   "icon": "info",
+   "next": [
+    "helper",
+    "operator"
+   ]
+  },
+  {
+   "key": "hello",
+   "icon": "info",
+   "next": [
+    "helper",
+    "loan",
+    "subsidy",
+    "repay"
+   ]
+  },
+  {
+   "key": "thanks",
+   "icon": "info"
+  }
+ ]
+}

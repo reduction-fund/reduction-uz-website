@@ -4,13 +4,15 @@ from django.core.management import call_command
 
 @pytest.fixture(scope="session")
 def django_db_setup(django_db_setup, django_db_blocker):
-    """Структура сайта (языки, главные страницы, 7 разделов с подразделами) создаётся один раз.
+    """Структура сайта (языки, главные страницы, 7 разделов с подразделами)
+    и ответы помощника создаются один раз.
 
     Каждый тест работает в транзакции, которая откатывается, поэтому изменения
     одного теста не видны другим.
     """
     with django_db_blocker.unblock():
         call_command("bootstrap_site", hostname="testserver", port=80, verbosity=0)
+        call_command("load_assistant", verbosity=0)
 
 
 @pytest.fixture

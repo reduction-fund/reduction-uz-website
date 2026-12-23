@@ -77,7 +77,7 @@ def test_import_fills_pages_people_and_settings(imported):
         assert [block.block_type for block in reports.body] == ["data_table", "data_table"]
     ru = imported["ru"]
     assert _page(ru, "fund/leadership").people.first().full_name == "Давлатов Алишер Сапарович"
-    assert ContentImport.objects.count() == 1
+    assert ContentImport.objects.filter(name="govuz-mj-permanent-sections").count() == 1
     site = SiteSettings.load()
     assert site.email and site.address_ru
 

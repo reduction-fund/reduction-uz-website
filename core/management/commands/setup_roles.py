@@ -56,6 +56,17 @@ VIDEO_ADD = "blog.add_video"
 VIDEO_CHANGE = "blog.change_video"
 VIDEO_DELETE = "blog.delete_video"
 
+# Помощник на сайте: ответы, нормативные акты, настройки и статистика
+ASSISTANT_PERMS = [
+    "assistant.add_answer",
+    "assistant.change_answer",
+    "assistant.delete_answer",
+    "assistant.add_legalsource",
+    "assistant.change_legalsource",
+    "assistant.change_assistantsettings",
+    "assistant.view_assistantcounter",
+]
+
 MODEL_PERMS = {
     "Авторы": [VIDEO_VIEW, VIDEO_ADD],
     "Переводчики": [TRANSLATE, VIDEO_VIEW],
@@ -82,6 +93,7 @@ MODEL_PERMS = {
         "site_documents.change_documentcategory",
         "site_documents.delete_documentcategory",
         "core.change_sitesettings",
+        *ASSISTANT_PERMS,
     ],
 }
 

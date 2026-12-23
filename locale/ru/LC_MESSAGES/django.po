@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 16:17+0500\n"
+"POT-Creation-Date: 2026-12-23 12:51+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: ru\n"
 "Language: ru\n"
@@ -12,6 +12,143 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "These amounts may change if the legislation changes."
+msgstr "При изменении законодательства эти суммы могут измениться."
+
+#, python-format
+msgid "1 BCV = %(amount)s"
+msgstr "1 БРВ = %(amount)s"
+
+#, python-format
+msgid "1 minimum wage = %(amount)s"
+msgstr "1 МРОТ = %(amount)s"
+
+#, python-format
+msgid "In force since %(date)s"
+msgstr "Действует с %(date)s"
+
+msgid "Website sections"
+msgstr "Разделы сайта"
+
+msgid "Message an operator"
+msgstr "Написать оператору"
+
+msgid "Anti-corruption Telegram bot"
+msgstr "Антикоррупционный Telegram-бот"
+
+msgid "BCV"
+msgstr "БРВ"
+
+msgid "Minimum wage"
+msgstr "МРОТ"
+
+msgid "In force since"
+msgstr "Действует с"
+
+msgid "Source document"
+msgstr "Документ"
+
+msgid "Hotline"
+msgstr "Телефон доверия"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Email"
+msgstr "Эл. почта"
+
+msgid "Address"
+msgstr "Адрес"
+
+msgid "Working hours"
+msgstr "График работы"
+
+#, python-format
+msgid "Clauses: %(points)s"
+msgstr "Пункты: %(points)s"
+
+#, python-format
+msgid "Version of %(date)s"
+msgstr "Редакция от %(date)s"
+
+#, python-format
+msgid "checked on %(date)s"
+msgstr "сверено %(date)s"
+
+msgid "unofficial translation"
+msgstr "перевод неофициальный"
+
+#, python-format
+msgid "More on the page “%(title)s”"
+msgstr "Подробнее на странице «%(title)s»"
+
+msgid ""
+"The official text on lex.uz is published in Uzbek. Below is the original "
+"wording."
+msgstr ""
+"Официальный текст на lex.uz опубликован на узбекском языке. Ниже — точная "
+"цитата."
+
+msgid "All clauses on lex.uz"
+msgstr "Все пункты на lex.uz"
+
+msgid "Open on lex.uz"
+msgstr "Открыть на lex.uz"
+
+msgid "Text of the law"
+msgstr "Текст документа"
+
+msgid "Choose a section of the website."
+msgstr "Выберите раздел сайта."
+
+msgid "Reception days"
+msgstr "Приёмные дни"
+
+msgid "Choose your region."
+msgstr "Выберите свой регион."
+
+msgid "Choose a topic."
+msgstr "Выберите тему."
+
+msgid "There is no information in this section yet."
+msgstr "В этом разделе пока нет информации."
+
+msgid "Read in full on the website"
+msgstr "Читать полностью на сайте"
+
+msgid "Open the page on the website"
+msgstr "Открыть страницу на сайте"
+
+#, python-format
+msgid "Questions about “%(title)s”"
+msgstr "Вопросы по теме «%(title)s»"
+
+msgid "Perhaps you were asking about"
+msgstr "Возможно, вы спрашивали об этом"
+
+msgid "Choose the topic closest to your question:"
+msgstr "Выберите тему, которая ближе к вашему вопросу:"
+
+msgid ""
+"I could not find confirmed information on your question in the Fund’s "
+"official documents. To avoid giving you wrong information, I suggest asking "
+"an operator of the Fund."
+msgstr ""
+"В официальных документах Фонда не удалось найти подтверждённую информацию по "
+"вашему вопросу. Чтобы не дать вам неверных сведений, советую обратиться к "
+"оператору Фонда."
+
+msgid "Choose a topic"
+msgstr "Выбрать тему"
+
+msgid ""
+"It looks like your message contains personal data. Please do not send "
+"passport details, PINFL, card or phone numbers here. Ask the question "
+"without them."
+msgstr ""
+"Похоже, в сообщении есть личные данные. Не отправляйте сюда паспортные "
+"данные, ПИНФЛ, номера карт и телефонов. Задайте вопрос без них."
 
 msgid "Search"
 msgstr "Поиск"
@@ -26,6 +163,81 @@ msgstr ""
 
 msgid "Search the site"
 msgstr "Поиск по сайту"
+
+msgid "Ask the assistant"
+msgstr "Помощник"
+
+msgid "Prepared answers from documents and this website"
+msgstr "Готовые ответы по документам и сайту"
+
+msgid "Clear the conversation"
+msgstr "Очистить диалог"
+
+msgid "Close the assistant"
+msgstr "Закрыть помощника"
+
+msgid "Conversation"
+msgstr "Диалог"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Main menu"
+msgstr "Главное меню"
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Your question"
+msgstr "Ваш вопрос"
+
+msgid "Type your question"
+msgstr "Напишите вопрос"
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "For reference only. Do not enter personal data."
+msgstr "Справочная информация. Не вводите личные данные."
+
+msgid "Legal basis"
+msgstr "Правовое основание"
+
+msgid "Show the text"
+msgstr "Показать текст"
+
+msgid "Clause on lex.uz"
+msgstr "Пункт на lex.uz"
+
+msgid "Did this answer help?"
+msgstr "Ответ помог?"
+
+msgid "Yes"
+msgstr "Да"
+
+msgid "No"
+msgstr "Нет"
+
+msgid "Thank you for your feedback!"
+msgstr "Спасибо за оценку!"
+
+msgid "Sorry about that. An operator will help you."
+msgstr "Жаль, что ответ не помог. Напишите оператору."
+
+msgid "Could not get an answer. Check your connection and try again."
+msgstr "Не удалось получить ответ. Проверьте интернет и повторите."
+
+msgid "Try again"
+msgstr "Повторить"
+
+msgid "Too many questions in a row. Please wait a minute."
+msgstr "Слишком много вопросов подряд. Подождите минуту."
+
+msgid "Looking for an answer…"
+msgstr "Ищу ответ…"
+
+msgid "opens in a new tab"
+msgstr "откроется в новой вкладке"
 
 msgid "Skip to main content"
 msgstr "Перейти к основному содержанию"
@@ -64,9 +276,6 @@ msgstr ""
 
 msgid "Write to the bot"
 msgstr "Написать в бот"
-
-msgid "opens in a new tab"
-msgstr "откроется в новой вкладке"
 
 msgid "Download video"
 msgstr "Скачать видео"
@@ -169,15 +378,6 @@ msgstr "Раздел готовится"
 msgid "Information will be published soon."
 msgstr "Информация будет опубликована в ближайшее время."
 
-msgid "Phone"
-msgstr "Телефон"
-
-msgid "Hotline"
-msgstr "Телефон доверия"
-
-msgid "Anti-corruption Telegram bot"
-msgstr "Антикоррупционный Telegram-бот"
-
 msgid "Official social media"
 msgstr "Официальные социальные сети"
 
@@ -198,9 +398,6 @@ msgstr "Перевод пока не готов"
 
 msgid "Menu"
 msgstr "Меню"
-
-msgid "Main menu"
-msgstr "Главное меню"
 
 #, python-format
 msgid "Open submenu: %(title)s"
@@ -275,17 +472,8 @@ msgstr "Другие новости"
 msgid "Contact details"
 msgstr "Контактные данные"
 
-msgid "Address"
-msgstr "Адрес"
-
 msgid "Fax"
 msgstr "Факс"
-
-msgid "Email"
-msgstr "Эл. почта"
-
-msgid "Working hours"
-msgstr "График работы"
 
 msgid "How to get here"
 msgstr "Как добраться"
@@ -298,9 +486,6 @@ msgstr "Карта"
 
 msgid "Open in maps"
 msgstr "Открыть на карте"
-
-msgid "Reception days"
-msgstr "Приёмные дни"
 
 msgid "Biography"
 msgstr "Биография"

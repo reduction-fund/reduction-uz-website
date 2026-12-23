@@ -1,0 +1,7 @@
+<table class="as-stats__bars"><tbody>
+    {% for item in items %}<tr>
+        <th scope="row">{{ item.label }}</th>
+        <td><svg viewBox="0 0 {{ stats.bar_width }} 14" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><title>{{ item.label }}: {{ item.count }}</title><rect class="as-stats__bar" width="{{ item.width|stringformat:'.1f' }}" height="14" rx="3"/></svg></td>
+        <td class="as-stats__num">{{ item.count }}</td>
+    </tr>{% empty %}<tr><td>Данных пока нет.</td></tr>{% endfor %}
+</tbody></table>

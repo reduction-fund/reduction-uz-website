@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: reduction.uz\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 16:17+0500\n"
+"POT-Creation-Date: 2026-12-23 12:51+0500\n"
 "Last-Translator: reduction.uz\n"
 "Language-Team: uz-Latn\n"
 "Language: uz-Latn\n"
@@ -11,6 +11,142 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "These amounts may change if the legislation changes."
+msgstr "Qonunçilik özgarsa, bu summalar ham özgarişi mumkin."
+
+#, python-format
+msgid "1 BCV = %(amount)s"
+msgstr "1 BHM = %(amount)s"
+
+#, python-format
+msgid "1 minimum wage = %(amount)s"
+msgstr "1 MHTEKM = %(amount)s"
+
+#, python-format
+msgid "In force since %(date)s"
+msgstr "Amal qiliş sanasi: %(date)s"
+
+msgid "Website sections"
+msgstr "Sayt bölimlari"
+
+msgid "Message an operator"
+msgstr "Operatorga yoziş"
+
+msgid "Anti-corruption Telegram bot"
+msgstr "Korrupsiyaga qarşi Telegram-bot"
+
+msgid "BCV"
+msgstr "Bazaviy hisoblaş miqdori"
+
+msgid "Minimum wage"
+msgstr "Mehnatga haq tölaşning eng kam miqdori"
+
+msgid "In force since"
+msgstr "Amal qiladi"
+
+msgid "Source document"
+msgstr "Asos hujjat"
+
+msgid "Hotline"
+msgstr "Işonç telefoni"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid "Email"
+msgstr "Elektron poçta"
+
+msgid "Address"
+msgstr "Manzil"
+
+msgid "Working hours"
+msgstr "Iş tartibi"
+
+#, python-format
+msgid "Clauses: %(points)s"
+msgstr "Bandlar: %(points)s"
+
+#, python-format
+msgid "Version of %(date)s"
+msgstr "Tahriri: %(date)s"
+
+#, python-format
+msgid "checked on %(date)s"
+msgstr "tekşirilgan sana: %(date)s"
+
+msgid "unofficial translation"
+msgstr "norasmiy tarjima"
+
+#, python-format
+msgid "More on the page “%(title)s”"
+msgstr "Batafsil: “%(title)s” sahifasi"
+
+msgid ""
+"The official text on lex.uz is published in Uzbek. Below is the original "
+"wording."
+msgstr "Quyida hujjatning lex.uz saytidagi rasmiy matni."
+
+msgid "All clauses on lex.uz"
+msgstr "Barça bandlar lex.uz saytida"
+
+msgid "Open on lex.uz"
+msgstr "lex.uz saytida oçiş"
+
+msgid "Text of the law"
+msgstr "Hujjat matni"
+
+msgid "Choose a section of the website."
+msgstr "Sayt bölimini tanlang."
+
+msgid "Reception days"
+msgstr "Qabul kunlari"
+
+msgid "Choose your region."
+msgstr "Hududingizni tanlang."
+
+msgid "Choose a topic."
+msgstr "Mavzuni tanlang."
+
+msgid "There is no information in this section yet."
+msgstr "Bu bölimda hozirça maʼlumot yöq."
+
+msgid "Read in full on the website"
+msgstr "Saytda töliq öqiş"
+
+msgid "Open the page on the website"
+msgstr "Saytdagi sahifani oçiş"
+
+#, python-format
+msgid "Questions about “%(title)s”"
+msgstr "“%(title)s” böyiça savollar"
+
+msgid "Perhaps you were asking about"
+msgstr "Balki bular haqida söragandirsiz"
+
+msgid "Choose the topic closest to your question:"
+msgstr "Savolingizga eng yaqin mavzuni tanlang:"
+
+msgid ""
+"I could not find confirmed information on your question in the Fund’s "
+"official documents. To avoid giving you wrong information, I suggest asking "
+"an operator of the Fund."
+msgstr ""
+"Jamğarmaning rasmiy hujjatlarida savolingiz böyiça tasdiqlangan maʼlumot "
+"topilmadi. Notöğri maʼlumot bermaslik uçun Jamğarma operatoriga murojaat "
+"qilişingizni tavsiya qilaman."
+
+msgid "Choose a topic"
+msgstr "Mavzuni tanlaş"
+
+msgid ""
+"It looks like your message contains personal data. Please do not send "
+"passport details, PINFL, card or phone numbers here. Ask the question "
+"without them."
+msgstr ""
+"Xabaringizda şaxsiy maʼlumotlar borga öxşaydi. Bu yerga pasport "
+"maʼlumotlari, JŞŞIR, karta yoki telefon raqamini yozmang. Savolni ularsiz "
+"bering."
 
 msgid "Search"
 msgstr "Qidiruv"
@@ -25,6 +161,81 @@ msgstr ""
 
 msgid "Search the site"
 msgstr "Saytdan qidiriş"
+
+msgid "Ask the assistant"
+msgstr "Yordamçi"
+
+msgid "Prepared answers from documents and this website"
+msgstr "Hujjatlar va sayt asosidagi tayyor javoblar"
+
+msgid "Clear the conversation"
+msgstr "Suhbatni tozalaş"
+
+msgid "Close the assistant"
+msgstr "Yordamçini yopiş"
+
+msgid "Conversation"
+msgstr "Suhbat"
+
+msgid "Back"
+msgstr "Orqaga"
+
+msgid "Main menu"
+msgstr "Asosiy menyu"
+
+msgid "Operator"
+msgstr "Operator"
+
+msgid "Your question"
+msgstr "Savolingiz"
+
+msgid "Type your question"
+msgstr "Savolingizni yozing"
+
+msgid "Send"
+msgstr "Yuboriş"
+
+msgid "For reference only. Do not enter personal data."
+msgstr "Maʼlumot uçun. Şaxsiy maʼlumotlarni yozmang."
+
+msgid "Legal basis"
+msgstr "Huquqiy asos"
+
+msgid "Show the text"
+msgstr "Matnini körsatiş"
+
+msgid "Clause on lex.uz"
+msgstr "Band lex.uz saytida"
+
+msgid "Did this answer help?"
+msgstr "Javob foydali böldimi?"
+
+msgid "Yes"
+msgstr "Ha"
+
+msgid "No"
+msgstr "Yöq"
+
+msgid "Thank you for your feedback!"
+msgstr "Fikringiz uçun rahmat!"
+
+msgid "Sorry about that. An operator will help you."
+msgstr "Uzr. Operator sizga yordam beradi."
+
+msgid "Could not get an answer. Check your connection and try again."
+msgstr "Javob olinmadi. Internetni tekşirib, qayta urinib köring."
+
+msgid "Try again"
+msgstr "Qayta uriniş"
+
+msgid "Too many questions in a row. Please wait a minute."
+msgstr "Ketma-ket köp savol yuborildi. Bir daqiqa kuting."
+
+msgid "Looking for an answer…"
+msgstr "Javob qidirilmoqda…"
+
+msgid "opens in a new tab"
+msgstr "yangi oynada oçiladi"
 
 msgid "Skip to main content"
 msgstr "Asosiy mazmunga ötiş"
@@ -62,9 +273,6 @@ msgstr ""
 
 msgid "Write to the bot"
 msgstr "Botga yoziş"
-
-msgid "opens in a new tab"
-msgstr "yangi oynada oçiladi"
 
 msgid "Download video"
 msgstr "Videoni yuklab oliş"
@@ -167,15 +375,6 @@ msgstr "Bölim tayyorlanmoqda"
 msgid "Information will be published soon."
 msgstr "Maʼlumot tez orada eʼlon qilinadi."
 
-msgid "Phone"
-msgstr "Telefon"
-
-msgid "Hotline"
-msgstr "Işonç telefoni"
-
-msgid "Anti-corruption Telegram bot"
-msgstr "Korrupsiyaga qarşi Telegram-bot"
-
 msgid "Official social media"
 msgstr "Rasmiy ijtimoiy tarmoqlar"
 
@@ -196,9 +395,6 @@ msgstr "Hali tarjima qilinmagan"
 
 msgid "Menu"
 msgstr "Menyu"
-
-msgid "Main menu"
-msgstr "Asosiy menyu"
 
 #, python-format
 msgid "Open submenu: %(title)s"
@@ -273,17 +469,8 @@ msgstr "Boşqa yangiliklar"
 msgid "Contact details"
 msgstr "Aloqa maʼlumotlari"
 
-msgid "Address"
-msgstr "Manzil"
-
 msgid "Fax"
 msgstr "Faks"
-
-msgid "Email"
-msgstr "Elektron poçta"
-
-msgid "Working hours"
-msgstr "Iş tartibi"
 
 msgid "How to get here"
 msgstr "Qanday yetib boriş mumkin"
@@ -296,9 +483,6 @@ msgstr "Xarita"
 
 msgid "Open in maps"
 msgstr "Xaritada oçiş"
-
-msgid "Reception days"
-msgstr "Qabul kunlari"
 
 msgid "Biography"
 msgstr "Tarjimai hol"

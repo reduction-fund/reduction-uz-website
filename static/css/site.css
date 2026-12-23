@@ -66,6 +66,8 @@
     --cobalt: #035ba5;
     --cyan: #00b7ff;
     --brand-gradient: linear-gradient(100deg, #c5f3ff 0%, #00b7ff 37%, #035ba5 100%);
+    /* Для кнопок с белым текстом: только тёмная часть градиента, контраст не ниже 4,5:1 */
+    --brand-gradient-strong: linear-gradient(100deg, #0a72bd 0%, #035ba5 45%, #02467f 100%);
     /* Тот же градиент для крупных цифр и слов: начало темнее, чтобы текст читался на белом */
     --type-gradient: linear-gradient(100deg, #0a8fd6 0%, #035ba5 70%);
     --art-stroke: rgba(3, 91, 165, .16);

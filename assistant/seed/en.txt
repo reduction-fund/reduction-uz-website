@@ -1,0 +1,961 @@
+# Assistant answers in English. The file format is described in assistant/seeding.py.
+# Amounts, terms and conditions come from the Regulation approved by Resolution No. 158 of the Cabinet of Ministers.
+
+[helper]
+label: Find the right support
+text:
+Choose what fits you best and I will show the support available.
+**What do you need help with?**
+questions:
+find the right support
+what help is right for me
+what support can i get
+where do i start
+help me choose
+which programme suits me
+
+[helper-start]
+label: Start my own business
+text:
+These types of support are for families in the Social Register who are starting a business. Choose one to see the terms.
+questions:
+i want to start a business
+how to open a business
+start my own business
+become an entrepreneur
+i am unemployed and want to work for myself
+
+[helper-farm]
+label: Garden, greenhouse, irrigation
+text:
+These types of support cover land, greenhouses and irrigation.
+questions:
+help for my garden
+help for farmers
+support for agriculture
+support for my household plot
+
+[helper-craft]
+label: Crafts and apprentices
+text:
+There are two subsidies for artisans who are members of the “Hunarmand” association.
+questions:
+support for artisans
+i am a craftsman
+help for craftspeople
+hunarmand
+
+[helper-business]
+label: I run a business and hire people
+text:
+These types of support are for entrepreneurs who hire or train families from the Social Register.
+questions:
+support for entrepreneurs
+business support
+i hire workers
+i have a company
+help for a legal entity
+
+[helper-silk]
+label: Silkworms and cocoons
+text:
+These types of support are for people who raise cocoons.
+questions:
+sericulture
+i raise cocoons
+silkworm
+silk farming
+
+[loan]
+label: Loan
+facts:
+Interest: none, the loan is interest-free
+Repayment: required, on the schedule in the agreement
+Types of loan: 4
+text:
+A loan (ssuda) is interest-free financial support from the Fund that has to be repaid. Choose a type of loan or a question.
+questions:
+loan
+ssuda
+what is a loan
+types of loans
+interest free loan
+soft loan
+
+[loan-howto]
+label: How to get a loan
+facts:
+Application: through the assistant khokim, my.gov.uz or Online Mahalla
+Review: up to 3 working days for scoring, then 3 working days for the Mahalla Yettiligi
+Fund: agreement and payment within 5–15 working days
+text:
+1. Apply through the assistant khokim in your mahalla, on my.gov.uz or on the Online Mahalla platform.
+2. Give your full name, address and passport details, and say what you need to buy and how much it costs.
+3. The assistant khokim sends the application to the scoring system for a check.
+4. The Mahalla Yettiligi reviews the application and votes to approve or refuse it.
+5. If it is approved, the Fund signs an agreement with you. The repayment schedule is attached to it.
+6. For an equipment loan, the Fund pays the supplier and the equipment is delivered to you.
+Give your passport details only in the application itself. Do not write them in this chat.
+questions:
+how to get a loan
+how can i get a loan
+how do i apply for a loan
+i want a loan
+what do i need to get a loan
+where can i get a loan
+how to take a credit
+loan application procedure
+credit from the fund
+does the fund give loans
+
+[loan-amount]
+label: How much and for how long
+facts:
+Equipment: up to 50 BCV, 6 months to 3 years
+Dehkan farm: up to 200 BCV, up to 5 years
+Entrepreneur hiring home-based workers: up to 10 BCV per worker, up to 200 BCV in total, up to 3 years
+Silkworm raising: up to 50 BCV, up to 3 years
+text:
+These are the maximum amounts. The Mahalla Yettiligi sets the exact amount and term in its decision.
+questions:
+how much is the loan
+maximum loan amount
+loan term
+how long is the loan for
+how many years
+loan amount and term
+how much money can i get
+
+[loan-equipment]
+label: Loan for equipment
+facts:
+For: members of families in the Social Register
+Amount: up to 50 BCV
+Term: 6 months to 3 years
+Interest: none
+Condition: registered as an entrepreneur or self-employed
+text:
+The loan is for the equipment and tools you need to start your own work.
+You do not receive cash. The Fund, you and the supplier sign a three-party agreement. The Fund pays the supplier, and the equipment is delivered to you.
+questions:
+loan for equipment
+loan for tools
+buy a sewing machine
+money for a machine
+loan to start a business
+loan for a family in the social register
+loan for self employed
+
+[loan-farm]
+label: Loan for a dehkan farm
+facts:
+For: dehkan farms of families in the Social Register
+Amount: up to 200 BCV
+Term: up to 5 years
+Interest: none
+Grace period: 6 months
+text:
+The loan can be used for:
+- drilling a well;
+- buying a pump;
+- drip irrigation;
+- connecting a power line.
+As a rule, repayment starts 6 months after the month the loan is issued. You need a registered dehkan farm and leased land.
+questions:
+loan for a farm
+loan for a dehkan farm
+loan for a well
+loan for a pump
+loan for drip irrigation
+drill a well
+agricultural loan
+electricity for my land
+
+[loan-working]
+label: Loan for hiring home-based workers
+facts:
+For: entrepreneurs who have hired home-based workers
+Amount: up to 10 BCV per worker, no more than 200 BCV in total
+Term: up to 3 years
+Interest: none
+Condition: at least 10 home-based workers
+text:
+The loan tops up working capital. The workers must be unemployed people or members of families in the Social Register.
+Attach to the application:
+- a list of the home-based workers;
+- the contracts with them;
+- the loan amount, the term and the guaranteed sources of repayment;
+- your bank account details;
+- certificates showing no tax debt and no overdue loans.
+questions:
+loan for an entrepreneur
+working capital loan
+loan for home based workers
+business loan
+loan for a company
+documents for a business loan
+
+[loan-silk]
+label: Loan for silkworm raising
+facts:
+For: home-based workers with a silkworm-raising contract
+Amount: up to 50 BCV
+Term: up to 3 years
+Interest: none
+Obligation: raise cocoons for 3 years from the day you receive the loan
+text:
+The loan is for silkworm-raising equipment. The Fund pays the supplier, and the equipment is delivered to you.
+questions:
+loan for silkworm equipment
+loan for raising cocoons
+silk loan
+
+[loan-interest]
+label: Is there interest on the loan?
+text:
+No. All loans from the Fund are interest-free.
+questions:
+is there interest on the loan
+interest rate
+how many percent
+what percentage do i pay
+interest free
+
+[loan-cash]
+label: Is the loan paid in cash?
+text:
+It depends on the type of loan.
+- Equipment loans, silkworm-raising loans and dehkan farm loans: the Fund pays the supplier and the equipment is delivered to you. You do not receive cash.
+- Loans for hiring home-based workers: the money is transferred under the agreement. At the entrepreneur’s request, it can go to the workers’ bank cards.
+questions:
+will i get cash
+is the loan paid in cash
+money to my card
+can i receive money
+
+[repay]
+label: How to repay a loan
+facts:
+When: on the schedule in your agreement
+Pay to: the account stated in your agreement
+Pay with: Click, Paynet, RealPay
+text:
+1. Open your agreement. The repayment schedule with amounts and dates is attached to it.
+2. Pay through Click, Paynet or RealPay.
+3. Keep the receipt.
+The payment methods are listed on the [Fund’s page on gov.uz](https://gov.uz/en/mj/pages/davlat-xizmatlarini-ko-rsatish).
+For dehkan farm loans, payments usually start 6 months after the month the loan is issued.
+If you cannot find your agreement or the payment does not go through, message an operator.
+questions:
+how to repay the loan
+how to pay the loan
+how do i pay back
+where can i pay
+pay with click
+pay with paynet
+when do i have to pay
+loan repayment
+make a payment
+
+[repay-late]
+label: If I cannot pay on time
+text:
+Message the Fund’s operator in advance. Do not wait for the payment date.
+What the Regulation says about late payment:
+- the Fund informs the Mahalla Yettiligi, which makes an unscheduled visit;
+- the debt is collected in the manner set by law.
+The Regulation does not state any late-payment penalty rate. Check the terms of your agreement.
+questions:
+i cannot pay
+late payment
+overdue loan
+what happens if i do not repay
+penalty for late payment
+fine for being late
+missed a payment
+debt collection
+i have no money to pay
+
+[repay-defer]
+label: Can I postpone payments?
+text:
+The Regulation provides a grace period for one type only: for dehkan farm loans it is 6 months.
+It does not describe how to postpone payments on other loans. Check your agreement and message the Fund’s operator.
+questions:
+postpone payment
+can i delay payments
+change the schedule
+restructure the loan
+extend the loan term
+grace period
+
+[repay-early]
+label: Can I repay early?
+text:
+The Regulation has no separate rule on early repayment. Check your agreement or ask the Fund’s operator.
+questions:
+early repayment
+repay the loan early
+pay off ahead of schedule
+
+[debt-check]
+label: Check how much I owe
+text:
+I cannot see personal data, so I cannot check your debt.
+- The amounts and dates are in the schedule attached to your agreement.
+- Ask the Fund’s operator about the remaining balance.
+Do not write your passport number, PINFL or card number in this chat.
+questions:
+how much do i owe
+check my debt
+remaining balance
+my loan balance
+how much is left to pay
+remaining debt
+how much do i still owe
+
+[subsidy]
+label: Subsidy
+facts:
+Repayment: not required if the money is used as intended
+Types of subsidy: 9
+text:
+A subsidy is support that you do not repay. Choose what you need it for.
+questions:
+subsidy
+what is a subsidy
+types of subsidies
+how to get a subsidy
+i want a subsidy
+what are subsidies for
+how much is the subsidy
+apply for a subsidy
+
+[subsidy-greenhouse]
+label: Greenhouse, irrigation, seeds
+facts:
+Greenhouse: up to 30 BCV
+Irrigation equipment: up to 10 BCV
+Seeds and seedlings: up to 3 BCV
+How many times: once per family
+text:
+The subsidy is for families in the Social Register who have a household plot. You can get all three types at the same time.
+The Fund, the supplier and you sign a three-party agreement within 10 working days. The agreement may provide for a 30% advance payment. The rest is paid after the agreement is fulfilled.
+questions:
+subsidy for a greenhouse
+build a greenhouse
+subsidy for seeds
+subsidy for seedlings
+subsidy for irrigation
+buy seeds
+irrigation equipment
+i want a greenhouse
+
+[subsidy-solar]
+label: Solar panels
+facts:
+For: families in the “state-supported family” category of the Social Register
+Amount: up to 100 BCV
+Capacity: 7–10 kW
+text:
+The subsidy covers buying and installing solar panels at home.
+The home must belong to you or a family member. A home where you are the registered user and pay property tax also qualifies.
+The power grid company decides within 3 working days whether panels can be installed. The agreement may provide for a 30% advance payment.
+questions:
+solar panels
+subsidy for solar panels
+install solar panels at home
+solar power
+free solar panels
+
+[subsidy-coop]
+label: Share in a cooperative
+facts:
+Agricultural cooperative: up to 10 BCV
+Medicinal plants cooperative: 1 BCV
+Cocoon cooperative on forestry agency land: 4 million soums each for poor families
+How many times: once, for one family member
+text:
+The subsidy is paid in as your share of the cooperative’s charter fund. You can apply if your family is in the Social Register or if you lease land and have no official income.
+After you set up or join a cooperative, send the Fund its bank details. The money is transferred within 3 working days.
+The Regulation does not clearly say how applications are assessed for people who lease land but are not in the Social Register: check this with the Fund.
+questions:
+subsidy for a cooperative
+join a cooperative
+create a cooperative
+share in a cooperative
+medicinal plants
+
+[subsidy-homeworkers]
+label: Paying home-based workers
+facts:
+For: entrepreneurs who have organised home-based work
+Amount: the worker’s average income for one month
+Covers: the first 3 months of each worker’s work
+Transfer: within 5 working days
+text:
+Attach the contracts with the workers and a certificate of their income for the first 3 months.
+The contracts must be registered on the Tax Committee’s electronic contracts portal. At least 3 months must have passed since they were signed.
+The Regulation does not clearly say whether this amount is paid once or for each of the three months: check this with the Fund.
+questions:
+subsidy for home based workers
+subsidy for wages
+subsidy for employers
+organise home based work
+subsidy for hiring workers
+
+[subsidy-apprentice]
+label: Usta-shogird: training apprentices
+facts:
+For: artisans who are members of “Hunarmand” and registered as entrepreneurs
+Districts of category 1–3: up to 2 BCV a month per apprentice
+Districts of category 4: up to 4 BCV a month per apprentice
+Districts of category 5: up to 5 BCV a month per apprentice
+Period: 6 months, no more than 5 apprentices
+text:
+The subsidy covers training, raw materials and the apprentices’ wages. Attach a list of apprentices to the application.
+You can apply directly on [my.gov.uz](https://my.gov.uz/uz/service/911).
+questions:
+usta shogird
+subsidy for apprentices
+training apprentices
+master and apprentice
+teach a craft
+wages for apprentices
+raw materials for artisans
+
+[subsidy-website]
+label: Website and advertising for artisans
+facts:
+Districts of category 1–3: 50% of costs, up to 25 BCV
+Districts of category 4–5: 75% of costs, up to 30 BCV
+For: artisans who are members of “Hunarmand” and registered as entrepreneurs
+text:
+The subsidy covers the cost of a website, access to global online marketplaces and advertising. Attach a copy of the contract with the developer.
+You can apply directly on [my.gov.uz](https://my.gov.uz/uz/service/908).
+questions:
+subsidy for a website
+create a website
+subsidy for advertising
+sell products online
+sell on amazon or etsy
+online marketplace
+i need a website to sell
+website for my business
+
+[subsidy-rent]
+label: Renting premises
+facts:
+For: unemployed members of families in the Social Register who have started a business
+Amount: up to 10 BCV
+Period: the first 3 months after business registration
+How many times: once
+text:
+The Fund pays the landlord directly, in equal parts over 3 months.
+Attach a copy of the lease and the bank details. Within 10 working days the Mahalla Yettiligi, you and the landlord sign a three-party lease agreement.
+questions:
+subsidy for rent
+help with rent
+rent a building for business
+lease premises
+subsidy for the unemployed
+
+[subsidy-exprisoner]
+label: After serving a sentence
+facts:
+For: citizens who have served a prison sentence
+Amount: 10 minimum wages
+How many times: once
+text:
+The subsidy is for a specific project in areas such as business, architecture or crafts. Describe the project in the application and include information about the served sentence. The Fund transfers the money within 3 working days of the decision.
+questions:
+help after prison
+subsidy for former prisoners
+released from prison
+served a sentence
+help for ex prisoners
+
+[subsidy-silk]
+label: Subsidy for cocoons
+facts:
+For: people who raise cocoons, including home-based workers
+Amount: 35% of what the cluster paid for the cocoons
+Paid to: your bank card within 5 working days
+text:
+You need a contract registered in the Unified National Labour System and a certificate of your income from cocoons. The Mahalla Yettiligi reviews these applications in 2 working days.
+Under Resolution No. 158, support given to the public in cash is gradually being issued through the social card. Check with the Fund which card the money will go to.
+questions:
+subsidy for cocoons
+subsidy for silk growers
+35 percent for cocoons
+extra payment for cocoons
+
+[compensation-silk]
+label: Seasonal workers: wage compensation
+facts:
+For: enterprises that produce silkworm eggs
+Amount: 50% of the monthly wage, but no more than 2 minimum wages
+Per: each seasonal worker
+Transfer: within 5 working days
+text:
+Pay the wages first, then apply. Attach the contracts with the workers and a certificate of their income. The contracts must be registered in the Unified National Labour System.
+questions:
+wage compensation for seasonal workers
+seasonal workers
+silkworm eggs
+compensation for workers
+
+[grant]
+label: Grant
+facts:
+For: entrepreneurs who train families from the Social Register
+Amount: 3 BCV for each family, up to 30 BCV in total
+Number of families: 5 to 10
+Payment: 40% in advance, the rest when the families have an income and are registered
+text:
+A grant is support that you do not repay. You teach families your trade, from getting started to selling their products. You support them for up to 6 months.
+In the application, state that you are registered as an entrepreneur or self-employed.
+The Regulation does not clearly say whether self-employed people can receive the grant: check this with the Fund.
+questions:
+grant
+how to get a grant
+what is a grant
+how much is the grant
+grant for entrepreneurs
+teach families a business
+grant conditions
+how big is the grant
+size of the grant
+
+[difference]
+label: Loan, subsidy or grant: the difference
+facts:
+Loan: no interest, must be repaid
+Subsidy: no repayment
+Grant: no repayment, for entrepreneurs who train families
+text:
+You must return a subsidy or grant if the money was not used as intended and you did not correct this.
+questions:
+difference between a loan and a subsidy
+difference between a grant and a subsidy
+which is better loan or subsidy
+loan or grant
+
+[nonreturn]
+label: Do I have to return a subsidy?
+text:
+No, subsidies and grants are not repaid. But if the money was not used as intended and you did not correct this after a notice, you will have to return the support. A loan must always be repaid.
+questions:
+do i have to return the subsidy
+do i repay a grant
+is the subsidy repayable
+give the subsidy back
+is it repayable
+
+[who]
+label: Who can get support
+text:
+Support from the Fund is available to:
+- members of families in the Social Register;
+- unemployed members of these families who start a business;
+- people who lease land and have no official income: for a share in a cooperative (check the conditions with the Fund);
+- artisans who are members of the “Hunarmand” association;
+- entrepreneurs who hire home-based workers or train families;
+- silkworm raisers and enterprises that produce silkworm eggs;
+- citizens who have served a prison sentence.
+The conditions depend on the type of support. Press “Find the right support” and I will ask you one question.
+questions:
+who can get support
+who is eligible
+who can get a loan
+who can get a subsidy
+am i eligible
+eligibility conditions
+can i get help
+help for the unemployed
+i am unemployed
+help for low-income families
+
+[not-in-registry]
+label: I am not in the Social Register
+text:
+For these types of support, the Regulation does not say that the applicant must be in the Social Register:
+- artisans: subsidies for apprentices and for a website;
+- entrepreneurs who hire home-based workers: a loan and a subsidy;
+- entrepreneurs who train families: a grant;
+- people who raise cocoons: a subsidy and a loan;
+- citizens who have served a sentence: a subsidy;
+- enterprises that produce silkworm eggs: compensation for part of seasonal workers’ wages.
+Check with the Fund whether this support is right for you.
+The equipment loan, the dehkan farm loan, and the subsidies for a greenhouse, irrigation, seeds, rent and solar panels are only for families in the register.
+Check with the Fund whether you can get a cooperative share if you are not in the register.
+questions:
+i am not in the social register
+we are not registered in the social register
+support without the social register
+not in the registry
+i am not registered
+
+[registry]
+label: What is the Social Register
+text:
+The Social Register lists families with a low average monthly income per person. It has three categories:
+- state-supported family and poor family: income below the minimum consumer expenditure;
+- family on the poverty line: income below one and a half times that amount.
+The Regulation does not describe how to join the register. Ask in your mahalla: the Mahalla Yettiligi includes a social worker.
+questions:
+what is the social register
+how to join the social register
+how to get into the register
+check the social register
+low income family
+how to get into the registry
+how to join the registry
+
+[apply]
+label: How to apply
+facts:
+Where: through the assistant khokim, on my.gov.uz or on the Online Mahalla platform
+When: at the applicant’s choice
+text:
+1. Choose the type of support.
+2. Apply in the way that suits you: through the assistant khokim where you live, on [my.gov.uz](https://my.gov.uz) or on [Online Mahalla](https://online-mahalla.uz/).
+3. Wait for the decision of the Mahalla Yettiligi.
+Applications are not accepted in this chat.
+questions:
+how to apply
+where do i apply
+submit an application
+apply online
+where to go for help
+application for support
+online mahalla
+my gov uz
+where to submit an application
+where do i go for help
+
+[documents]
+label: What documents are needed
+text:
+An application usually includes:
+- your full name and address;
+- the series and number of your passport or ID card;
+- the type of support and the amount.
+Some types of support need more:
+- equipment loan: what you will buy and your registration as an entrepreneur or self-employed person;
+- rent: a copy of the lease and bank details;
+- apprentices: a list of apprentices and “Hunarmand” membership;
+- website and advertising: a copy of the contract with the developer;
+- home-based workers: their contracts and an income certificate.
+This is not a full list: for other types of support, see their clauses in the Regulation.
+If documents are missing, support is refused.
+questions:
+what documents are needed
+list of documents
+documents for a loan
+documents for a subsidy
+what do i need to bring
+required papers
+what papers do i need
+
+[review-time]
+label: How long the review takes
+facts:
+Scoring: up to 3 working days, 1 day for dehkan farms
+Mahalla Yettiligi: 3 working days, 2 days for the cocoon subsidy
+Fund: 3 to 15 working days
+text:
+After the mahalla’s decision, the Fund has:
+- 3 working days: cooperative, apprentices, website, rent, after serving a sentence, grant;
+- 5 working days: home-based workers, cocoon subsidy, wage compensation;
+- 10 working days: agreement for a greenhouse, irrigation, seeds, solar panels;
+- 15 working days: loans for equipment, silkworm raising and dehkan farms.
+For solar panels, the power grid company has another 3 working days to give its conclusion.
+Clause 15⁷ gives no time limit for the Mahalla Yettiligi’s decision on solar panels, while the [general scheme annexed to the Regulation](https://lex.uz/docs/-7428395#-7432712) gives it 3 working days. Check with the Fund which time limit applies.
+questions:
+how long does the review take
+review time
+when will i get an answer
+when will i get the money
+how many days
+how long do i have to wait
+how long will my application take
+when will i get a decision
+
+[status]
+label: Check my application
+text:
+I cannot see personal applications, so I cannot check yours.
+- If it is refused, you will get a notice with the reason. If it is approved, the Fund signs an agreement or transfers the money.
+- Ask the assistant khokim who took your application how it is going.
+- If the application is already with the Fund, ask an operator.
+Do not write your passport number or PINFL in this chat.
+questions:
+where is my application
+application status
+check my application
+what is happening with my application
+i applied and i am waiting
+why is there no answer
+what happened to my application
+
+[refusal]
+label: Why applications are refused and what to do
+text:
+Main reasons for refusal:
+- the documents are incomplete;
+- the information was not confirmed;
+- you have already used this support and it is given only once;
+- a condition is not met, for example a required registration is missing.
+What to do:
+1. Read the notice: it gives the reason.
+2. Ask the assistant khokim what to correct.
+3. Disputes are resolved in the manner set by law.
+questions:
+why was i refused
+my application was rejected
+reasons for refusal
+appeal a refusal
+i do not agree with the decision
+negative scoring
+
+[mahalla7]
+label: What is the Mahalla Yettiligi
+text:
+The Mahalla Yettiligi (“Mahalla Seven”) is the group that reviews applications: the mahalla chair, the assistant khokim, the youth leader, the women’s activist, the prevention inspector, the social worker and the tax inspector.
+It studies the application, visits the site for most types of support and decides by a majority vote.
+questions:
+what is mahalla yettiligi
+mahalla seven
+who makes the decision
+who reviews the application
+who decides
+who is in the seven
+members of the seven
+
+[scoring]
+label: What is scoring
+text:
+Scoring is the first check of the application through the Online Mahalla platform. It shows whether the information is correct: for example, whether the family is in the Social Register and whether it has already received this support.
+If the result is positive, the application goes to the Mahalla Yettiligi. If it is negative, you get a refusal with the reason.
+questions:
+what is scoring
+scoring system
+how is the application checked
+automatic check
+i did not pass scoring
+
+[hokim-assistant]
+label: How to find the assistant khokim
+text:
+The assistant khokim is a member of the Mahalla Yettiligi. You apply to the assistant khokim where you live: ask about them in your mahalla.
+If it is hard to go in person, apply yourself on my.gov.uz or Online Mahalla.
+questions:
+who is the assistant khokim
+where is the assistant khokim
+how to contact the assistant khokim
+hokim yordamchisi
+
+[once]
+label: How many times support is given
+text:
+These are given once:
+- greenhouse, irrigation and seeds: per family;
+- a share in a cooperative: for one family member;
+- rent of premises;
+- the subsidy after serving a sentence.
+For greenhouse, cooperative, solar panel and Usta-shogird applications, it is checked whether you have received this support before.
+questions:
+how many times can i get a subsidy
+can i get it again
+second loan
+i already received support
+can i get two subsidies
+
+[misuse]
+label: Checks and misuse of funds
+text:
+The Mahalla Yettiligi checks how the support is used: once a month for the first 3 months, once every 3 months for the next 9 months, then once every 6 months for 3 years.
+If the money was not used as intended:
+1. You get a notice and 10 days to correct it.
+2. If it is not corrected, you must return the support in full within 5 working days of the Fund’s notice.
+3. If you do not return it, the Fund goes to court within 3 working days.
+questions:
+checks after receiving support
+misuse of funds
+what if i spend the money on something else
+monitoring
+can the support be taken back
+sell the equipment
+i spent the support on something else
+use the money for another purpose
+
+[bhm]
+label: What are the BCV and the minimum wage
+attach: amounts
+text:
+The BCV is the base calculation value. The state sets both the BCV and the minimum wage, and support is calculated from them. For example, “up to 50 BCV” means 50 times one BCV.
+The Regulation does not say which day’s values are used: the day of the application, the decision or the agreement. Check this with the Fund.
+questions:
+what is bcv
+how much is the bcv
+base calculation value
+minimum wage
+how much is 50 bcv
+200 bcv in soums
+
+[other-purpose]
+label: Help with treatment, housing or studies
+text:
+The Regulation provides support for these purposes: starting a business, crafts, agriculture, silkworm raising, solar panels and training families.
+The Regulation has no support for medical treatment, buying or repairing a home, weddings or paying off other loans, and no benefits or pensions. Studies are named in the definition of a grant, but the Regulation sets no procedure for such help: check this with the Fund.
+If you need something else, ask your mahalla which service may help.
+questions:
+help with medical treatment
+money for surgery
+build a house
+repair my house
+buy a flat
+mortgage
+money for a wedding
+pay for university
+buy a car
+pay off a bank loan
+child benefit
+pension
+consumer loan
+
+[about]
+label: About the Fund
+facts:
+Full name: State Trust Fund for Poverty Reduction
+Legal form: state institution
+text:
+The Fund helps families in the Social Register find work and start a business. It provides loans, subsidies and grants.
+It was established under Presidential Resolution No. PQ-330 of 23 September 2024. The Regulation on the Fund was approved by Cabinet of Ministers Resolution No. 158 of 11 March 2025.
+questions:
+what is the fund
+about the fund
+what does the fund do
+tell me about the fund
+when was the fund created
+goals of the fund
+poverty reduction fund
+
+[laws]
+label: Laws and documents
+text:
+The main document is Cabinet of Ministers Resolution No. 158 of 11 March 2025. It approved the Regulation on the Fund and the Regulation on subsidies, grants and loans. My answers are based on it.
+Other documents are in the “Legislation” section.
+questions:
+what laws apply
+resolution 158
+legal documents
+which law regulates the fund
+where can i read the law
+legal basis
+
+[contacts]
+label: Contacts
+attach: contacts
+text:
+You can contact the Fund here:
+questions:
+contacts
+phone number
+address of the fund
+where is the fund
+working hours
+hotline
+email
+how to call
+
+[regions]
+label: Regional representatives
+text:
+The Fund has representatives in the regions. Open the list to find yours.
+questions:
+representative in my region
+regional representatives
+branch of the fund
+office in my region
+representative in samarkand
+who represents the fund in the region
+
+[bank]
+label: Bank details
+text:
+The Fund’s bank details are on a separate page of this site. Repay a loan only with the details and in the way stated in your agreement.
+questions:
+bank details
+account number
+tax number of the fund
+tin of the fund
+
+[scam]
+label: Someone asks me for money
+attach: anticorruption
+text:
+Do not pay middlemen and do not give them your passport details or SMS codes. The Mahalla Yettiligi decides on applications, not a middleman.
+If someone asks for money or a gift for a decision, report it. A separate bot accepts corruption reports.
+questions:
+someone asks me for money
+they ask for a bribe
+report corruption
+bribe
+fraud
+middleman wants money
+scam
+
+[operator]
+label: Message an operator
+attach: operator
+text:
+The Fund’s operator replies on Telegram. Press the button and write your question in the chat that opens. The answer will come in Telegram, not in this window.
+questions:
+operator
+talk to a human
+real person
+message an operator
+contact staff
+telegram bot
+support agent
+i need a specialist
+talk to a real person
+speak to staff
+
+[bot]
+label: Who are you and what can you do
+text:
+I am the help assistant on the Fund’s website. I explain what support exists, how to apply and how to repay a loan.
+I am not artificial intelligence: I use the words in your question to find a matching topic and show an answer prepared in advance. I will not understand every question. If there is no answer, I say so and suggest messaging an operator.
+I cannot see personal data, I do not accept applications and I do not decide who gets support.
+questions:
+who are you
+are you a robot
+what can you do
+are you human
+are you artificial intelligence
+what is your name
+
+[hello]
+label: Hello!
+text:
+Hello! Write your question in your own words or choose a topic.
+questions:
+hello
+hi
+good morning
+good afternoon
+good evening
+
+[thanks]
+label: You are welcome!
+text:
+You are welcome! If you have more questions, I am here.
+questions:
+thank you
+thanks
+thanks a lot
+bye
+goodbye

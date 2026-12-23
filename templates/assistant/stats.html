@@ -1,0 +1,50 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/assistant-admin.css' %}">{% endblock %}
+
+{% block main_content %}
+<div class="as-stats">
+    <nav class="as-stats__periods" aria-label="Период">
+        {% for period in periods %}<a class="button button-small{% if period != stats.days %} button-secondary{% endif %}" href="?days={{ period }}"{% if period == stats.days %} aria-current="true"{% endif %}>{{ period }} дней</a>{% endfor %}
+        <span class="as-stats__range">{{ stats.start|date:"d.m.Y" }} – {{ stats.end|date:"d.m.Y" }}</span>
+    </nav>
+
+    <dl class="as-stats__tiles">
+        <div><dt>Открыли помощника</dt><dd>{{ stats.opened|floatformat:"0g" }}</dd></div>
+        <div><dt>Задали вопросов</dt><dd>{{ stats.questions|floatformat:"0g" }}</dd></div>
+        <div><dt>Нашли ответ сразу</dt><dd>{% if stats.questions %}{{ stats.found_share }}&nbsp;%{% else %}—{% endif %}</dd></div>
+        <div><dt>Перешли к оператору</dt><dd>{{ stats.operator|floatformat:"0g" }}</dd></div>
+        <div><dt>Отметили «ответ помог»</dt><dd>{% if stats.helpful or stats.unhelpful %}{{ stats.helpful_share }}&nbsp;%{% else %}—{% endif %}</dd><dd class="as-stats__sub">да: {{ stats.helpful }}, нет: {{ stats.unhelpful }}</dd></div>
+    </dl>
+
+    {% if stats.is_empty %}
+    <p class="as-stats__empty">За этот период помощником ещё не пользовались.</p>
+    {% else %}
+    <section class="as-stats__card as-stats__card--wide">
+        <h2>Вопросы по {% if stats.daily.weekly %}неделям{% else %}дням{% endif %}</h2>
+        <svg class="as-stats__columns" viewBox="0 0 {{ stats.daily.width }} {{ stats.daily.height }}" role="img" aria-label="Число вопросов, данные — в таблице ниже">
+            {% for point in stats.daily.points %}<g><title>{{ point.first|date:"d.m" }}{% if stats.daily.weekly %}–{{ point.last|date:"d.m" }}{% endif %}: {{ point.count }}</title><rect class="as-stats__hit" x="{% widthratio forloop.counter0 1 24 %}" y="0" width="24" height="{{ stats.daily.height }}"/>{% if point.count %}<rect class="as-stats__bar" x="{{ point.x }}" y="{{ point.y|stringformat:'.1f' }}" width="16" height="{{ point.height|stringformat:'.1f' }}" rx="2"/>{% endif %}{% if point.is_top %}<text x="{{ point.x|add:8 }}" y="11" text-anchor="middle">{{ point.count }}</text>{% endif %}</g>{% endfor %}
+            <line x1="0" x2="{{ stats.daily.width }}" y1="{{ stats.daily.height }}" y2="{{ stats.daily.height }}"/>
+        </svg>
+        <div class="as-stats__axis"><span>{{ stats.start|date:"d.m" }}</span><span>{{ stats.end|date:"d.m" }}</span></div>
+        <details><summary>Показать таблицей</summary>
+            <table class="listing"><thead><tr><th>{% if stats.daily.weekly %}Неделя{% else %}День{% endif %}</th><th>Вопросов</th></tr></thead>
+            <tbody>{% for point in stats.daily.points %}<tr><td>{{ point.first|date:"d.m.Y" }}{% if stats.daily.weekly %} – {{ point.last|date:"d.m.Y" }}{% endif %}</td><td>{{ point.count }}</td></tr>{% endfor %}</tbody></table>
+        </details>
+    </section>
+
+    <section class="as-stats__card">
+        <h2>О чём спрашивают чаще всего</h2>
+        {% include "assistant/stats_bars.html" with items=stats.topics %}
+    </section>
+    <section class="as-stats__card">
+        <h2>Языки вопросов</h2>
+        {% include "assistant/stats_bars.html" with items=stats.languages %}
+        <h2>Чем закончился вопрос</h2>
+        <table class="listing"><tbody>{% for item in stats.outcomes %}<tr><td>{{ item.label }}</td><td class="as-stats__num">{{ item.count }}</td><td class="as-stats__num">{{ item.share }}&nbsp;%</td></tr>{% endfor %}</tbody></table>
+    </section>
+    {% endif %}
+    <p class="as-stats__note">Здесь только количество. Тексты вопросов, адреса и другие данные посетителей не сохраняются.</p>
+</div>
+{% endblock %}
