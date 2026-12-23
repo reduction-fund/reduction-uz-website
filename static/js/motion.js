@@ -55,6 +55,7 @@
         host.classList.add("ti-host", "ti-instant");
         host.insertBefore(this.active, host.firstChild);
         host.insertBefore(this.hover, host.firstChild);
+        this.marks = this.readMarks();
         this.placeActive();
         var self = this;
         requestAnimationFrame(function () { requestAnimationFrame(function () { host.classList.remove("ti-instant"); }); });
@@ -90,7 +91,37 @@
                 requestAnimationFrame(function () { host.classList.remove("ti-instant"); });
             }).observe(host);
         }
+        // Safari и Firefox по кнопке «Назад» показывают страницу такой, какой её оставили:
+        // возвращаем отметку текущего пункта, которую select() перенёс на нажатую ссылку.
+        window.addEventListener("pagehide", function () { self.reset(); });
     }
+
+    // Какие пункты отмечены текущими: [элемент, значение aria-current, есть ли is-active]
+    TabIndicator.prototype.readMarks = function () {
+        return Array.prototype.map.call(this.host.querySelectorAll("[aria-current], .is-active"), function (el) {
+            return [el, el.getAttribute("aria-current"), el.classList.contains("is-active")];
+        });
+    };
+
+    TabIndicator.prototype.clearMarks = function () {
+        this.readMarks().forEach(function (mark) {
+            mark[0].removeAttribute("aria-current");
+            mark[0].classList.remove("is-active");
+        });
+    };
+
+    TabIndicator.prototype.reset = function () {
+        this.clearMarks();
+        this.marks.forEach(function (mark) {
+            if (mark[1] !== null) { mark[0].setAttribute("aria-current", mark[1]); }
+            mark[0].classList.toggle("is-active", mark[2]);
+        });
+        var host = this.host;
+        host.classList.add("ti-instant");
+        this.hover.classList.remove("is-shown");
+        this.placeActive();
+        requestAnimationFrame(function () { requestAnimationFrame(function () { host.classList.remove("ti-instant"); }); });
+    };
 
     TabIndicator.prototype.itemFrom = function (target) {
         var item = target && target.closest ? target.closest(this.itemSelector) : null;
@@ -147,9 +178,7 @@
     // Нажали на пункт: текущий индикатор сразу едет к нему, пока загружается страница.
     TabIndicator.prototype.select = function (item, link) {
         if (link.target && link.target !== "_self") { return; }
-        var host = this.host;
-        each("[aria-current]", function (el) { el.removeAttribute("aria-current"); }, host);
-        each(".is-active", function (el) { el.classList.remove("is-active"); }, host);
+        this.clearMarks();
         if (link.closest(".lang-switcher")) { link.classList.add("is-active"); } else { link.setAttribute("aria-current", "page"); }
         if (item.classList.contains("main-nav__item")) { item.classList.add("is-active"); }
         if (this.position(this.active, item)) { this.active.classList.add("is-shown"); }
@@ -184,8 +213,8 @@
         if (pagination) {
             if (link.rel === "next") { return "forward"; }
             if (link.rel === "prev") { return "backward"; }
-            var current = pagination.querySelector("[aria-current]");
-            var from = current ? parseInt(current.textContent, 10) : 0;
+            var shown = pagination.querySelector("[aria-current]");
+            var from = shown ? parseInt(shown.textContent, 10) : 0;
             var to = parseInt(link.textContent, 10);
             return isNaN(to) || to === from ? null : (to > from ? "forward" : "backward");
         }
@@ -355,6 +384,10 @@
             el.appendChild(spoken);
             el.appendChild(visual);
             observer.observe(el);
+        });
+        // Напечатать страницу могут, не долистав до счётчиков: на бумаге нужны итоговые числа, а не нули
+        window.addEventListener("beforeprint", function () {
+            each(".stats__visual", function (visual) { visual.textContent = visual.previousElementSibling.textContent; });
         });
     }
 

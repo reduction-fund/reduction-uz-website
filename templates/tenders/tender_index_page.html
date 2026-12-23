@@ -18,7 +18,7 @@
                     <p class="tender-row__meta">
                         {% if tender.number %}<span>№ {{ tender.number }}</span>{% endif %}
                         <span>{% translate "Published" %}: <time datetime="{{ tender.date|date:'Y-m-d' }}">{{ tender.date|ldate }}</time></span>
-                        {% if tender.deadline %}<span>{% translate "Deadline" %}: <time datetime="{{ tender.deadline|date:'c' }}">{{ tender.deadline|ldate:True }}</time></span>{% endif %}
+                        {% if tender.deadline %}<span>{% translate "Deadline" %}: <time datetime="{{ tender.deadline|isotime }}">{{ tender.deadline|ldate:True }}</time></span>{% endif %}
                     </p>
                 </div>
                 <span class="status status--{{ tender.status }}">{{ tender.get_status_display }}</span>

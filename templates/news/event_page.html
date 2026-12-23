@@ -4,8 +4,8 @@
 {% include "includes/page_header.html" with title=page.title %}
 <div class="container container--narrow page-body">
     <dl class="doc-details">
-        <dt>{% translate "Start" %}</dt><dd><time datetime="{{ page.start|date:'c' }}">{{ page.start|ldate:True }}</time></dd>
-        {% if page.end %}<dt>{% translate "End" %}</dt><dd><time datetime="{{ page.end|date:'c' }}">{{ page.end|ldate:True }}</time></dd>{% endif %}
+        <dt>{% translate "Start" %}</dt><dd><time datetime="{{ page.start|isotime }}">{{ page.start|ldate:True }}</time></dd>
+        {% if page.end %}<dt>{% translate "End" %}</dt><dd><time datetime="{{ page.end|isotime }}">{{ page.end|ldate:True }}</time></dd>{% endif %}
         {% if page.location %}<dt>{% translate "Location" %}</dt><dd>{{ page.location }}</dd>{% endif %}
     </dl>
     {% if page.intro %}<p class="article__lead">{{ page.intro }}</p>{% endif %}

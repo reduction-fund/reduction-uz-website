@@ -180,10 +180,13 @@
             button.addEventListener("click", function () {
                 send(pair[0], topic);
                 box.textContent = pair[0] === "yes" ? strings.thanks : strings.sorry;
+                box.tabIndex = -1;
+                box.focus({ preventScroll: true });  // нажатой кнопки больше нет
                 if (pair[0] === "no" && root.dataset.operator) {
                     var operator = { label: strings.operator, url: root.dataset.operator, icon: "telegram", style: "primary" };
                     box.after(choices([operator]));
                 }
+                uncover(box.nextElementSibling || box);
             });
             box.appendChild(button);
         });
@@ -233,6 +236,11 @@
         // Новый ответ читают с начала, а не с конца
         log.scrollTop += group.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
         if (focus) group.lastElementChild.focus({ preventScroll: true });
+    }
+
+    // Прокручивает переписку вниз ровно настолько, чтобы элемент стал виден целиком
+    function uncover(node) {
+        log.scrollTop += Math.max(0, node.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom + 16);
     }
 
     function save(isOpen) {
@@ -313,14 +321,14 @@
     function ask(text) {
         if (PERSONAL.some(function (pattern) { return pattern.test(text); })) {
             // Сам текст с личными данными не показываем в переписке и не сохраняем
-            show({ user: "", data: message(strings.personal) });
+            show({ user: "", data: message(strings.personal) }, phone.matches);
             return;
         }
         exchange(text, request(api + "ask/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ question: text })
-        }), false, function () { ask(text); });
+        }), phone.matches, function () { ask(text); });  // на телефоне фокус на ответе убирает клавиатуру
     }
 
     function send(name, topic) {
@@ -364,6 +372,17 @@
         return styles;
     }
 
+    // Клавиатура телефона закрывает нижнюю часть экрана, а окно на весь экран об этом не знает:
+    // подгоняем его под видимую часть, чтобы и ответ, и поле ввода оставались на виду.
+    function fit() {
+        var view = window.visualViewport;
+        var keyboard = panel.open && phone.matches && Math.abs(view.scale - 1) < 0.01
+            && document.documentElement.clientHeight - view.height > 80;
+        panel.style.top = keyboard ? view.offsetTop + "px" : "";
+        panel.style.bottom = keyboard ? "auto" : "";
+        panel.style.height = keyboard ? view.height + "px" : "";
+    }
+
     function build() {
         if (panel) return;
         var content = root.querySelector("template").content.cloneNode(true);
@@ -393,6 +412,9 @@
             if (event.key === "Escape") { event.preventDefault(); close(); }
         });
         panel.addEventListener("close", closed);
+        if (window.visualViewport) {
+            ["resize", "scroll"].forEach(function (name) { window.visualViewport.addEventListener(name, fit); });
+        }
     }
 
     function start(byVisitor) {
@@ -432,6 +454,7 @@
     function closed() {
         document.documentElement.classList.remove("assistant-open", "assistant-lock");
         launcher.setAttribute("aria-expanded", "false");
+        if (window.visualViewport) fit();
         save(false);
         launcher.focus({ preventScroll: true });
     }

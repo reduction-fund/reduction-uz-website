@@ -158,3 +158,19 @@ uz-cyrl | - | паспортни қандай алмаштираман
 en | - | what is the weather tomorrow
 en | - | write me a poem
 en | - | best restaurants in Tashkent
+# Декабрь 2026: короткие бытовые вопросы, на которые помощник раньше не отвечал или отвечал не тем
+ru | contacts | Подскажите, куда мне звонить
+ru | contacts | где вы находитесь?
+ru | contacts | какой у вас режим работы
+ru | helper-start | хочу открыть швейный цех где взять деньги
+ru | who/helper | пенсионерка, можно ли получить помощь
+ru | status | как узнать одобрили ли заявку
+ru | who/helper-start | нет работы
+uz-latn | helper/who | pul kerak nima qilay
+uz-latn | contacts | ish tartibingiz qanday
+uz-latn | status | arizam tasdiqlandimi
+uz-cyrl | contacts | қаерда жойлашгансиз
+uz-cyrl | helper/who | пул керак нима қилай
+en | who/helper | who can apply
+en | contacts | where are you located
+en | status | was my application approved

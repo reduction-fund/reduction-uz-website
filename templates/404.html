@@ -7,7 +7,7 @@
     <p class="error-page__code">404</p>
     <h1 class="page-title">{% translate "Page not found" %}</h1>
     <p>{% translate "The page may have been moved or deleted. Use the menu or search." %}</p>
-    <form class="search-form search-form--page" role="search" action="{% url 'search' %}" method="get">
+    <form class="search-form search-form--page" role="search" aria-label="{% translate 'Search the site' %}" action="{% url 'search' %}" method="get">
         <label class="visually-hidden" for="nf-search">{% translate "Search the site" %}</label>
         <input id="nf-search" type="search" name="q" maxlength="200">
         <button type="submit">{% translate "Search" %}</button>

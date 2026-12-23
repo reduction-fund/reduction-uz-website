@@ -11,7 +11,7 @@
             <span class="video-card__play" aria-hidden="true">{% icon "play" %}</span>
         </div>
         <div class="video-card__body">
-            <time class="video-card__date" datetime="{{ item.date|date:'c' }}">{{ item.date|ldate }}</time>
+            <time class="video-card__date" datetime="{{ item.date|isotime }}">{{ item.date|ldate }}</time>
             <h3 class="video-card__title">{{ item.title }}</h3>
         </div>
     </a>

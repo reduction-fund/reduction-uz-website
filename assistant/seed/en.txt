@@ -13,6 +13,7 @@ what support can i get
 where do i start
 help me choose
 which programme suits me
+i need money
 
 [helper-start]
 label: Start my own business
@@ -24,6 +25,8 @@ how to open a business
 start my own business
 become an entrepreneur
 i am unemployed and want to work for myself
+open a workshop
+money for my own business
 
 [helper-farm]
 label: Garden, greenhouse, irrigation
@@ -575,6 +578,9 @@ can i get help
 help for the unemployed
 i am unemployed
 help for low-income families
+who can apply
+can pensioners get support
+i have no job
 
 [not-in-registry]
 label: I am not in the Social Register
@@ -698,6 +704,7 @@ what is happening with my application
 i applied and i am waiting
 why is there no answer
 what happened to my application
+was my application approved
 
 [refusal]
 label: Why applications are refused and what to do
@@ -869,6 +876,9 @@ working hours
 hotline
 email
 how to call
+who do i call
+where are you located
+opening hours
 
 [regions]
 label: Regional representatives

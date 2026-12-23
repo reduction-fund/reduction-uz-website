@@ -7,7 +7,7 @@
         {% if page.number %}<dt>{% translate "Number" %}</dt><dd>{{ page.number }}</dd>{% endif %}
         <dt>{% translate "Status" %}</dt><dd><span class="status status--{{ page.status }}">{{ page.get_status_display }}</span></dd>
         <dt>{% translate "Published" %}</dt><dd><time datetime="{{ page.date|date:'Y-m-d' }}">{{ page.date|ldate }}</time></dd>
-        {% if page.deadline %}<dt>{% translate "Deadline" %}</dt><dd><time datetime="{{ page.deadline|date:'c' }}">{{ page.deadline|ldate:True }}</time></dd>{% endif %}
+        {% if page.deadline %}<dt>{% translate "Deadline" %}</dt><dd><time datetime="{{ page.deadline|isotime }}">{{ page.deadline|ldate:True }}</time></dd>{% endif %}
     </dl>
     {% if page.summary %}<p class="article__lead">{{ page.summary }}</p>{% endif %}
     <div class="stream">{% include "includes/streamfield.html" with blocks=page.body %}</div>
