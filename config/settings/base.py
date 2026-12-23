@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "documents",
     "tenders",
     "antikor",
+    "assistant",
     "blog",
     "search",
     # Wagtail

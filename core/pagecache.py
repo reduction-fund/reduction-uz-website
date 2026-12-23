@@ -45,6 +45,10 @@ CONTENT_APPS = frozenset({"core", "home", "pages", "news", "site_documents", "te
 CONTENT_MODELS = frozenset(
     {
         "antikor.telegrambotsettings",
+        "assistant.answer",
+        "assistant.answerlink",
+        "assistant.legalsource",
+        "assistant.assistantsettings",
         "wagtailcore.page",
         "wagtailcore.site",
         "wagtailcore.locale",
@@ -68,6 +72,7 @@ def _skipped_prefixes() -> tuple[str, ...]:
     return (
         settings.ADMIN_URL_PREFIX,
         "/documents/",
+        "/assistant/",
         "/healthz/",
         settings.STATIC_URL,
         settings.MEDIA_URL,

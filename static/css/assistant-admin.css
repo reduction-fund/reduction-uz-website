@@ -1,0 +1,26 @@
+/* Статистика помощника в админке. Цвета — из темы Wagtail: светлая и тёмная меняются сами. */
+.as-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1100px; padding-bottom: 40px; }
+.as-stats > nav, .as-stats__tiles, .as-stats__card--wide, .as-stats__note, .as-stats__empty { grid-column: 1 / -1; }
+.as-stats__periods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.as-stats__range, .as-stats__note, .as-stats__sub { color: var(--w-color-text-meta); font-size: 13px; }
+.as-stats__range { margin-inline-start: 8px; }
+.as-stats__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+.as-stats__tiles > div, .as-stats__card { border: 1px solid var(--w-color-border-furniture); border-radius: 8px; padding: 16px 18px; background: var(--w-color-surface-page); }
+.as-stats__tiles dt { color: var(--w-color-text-label); font-size: 13px; }
+.as-stats__tiles dd { margin: 4px 0 0; color: var(--w-color-text-label); font-size: 28px; font-weight: 650; line-height: 1.2; }
+.as-stats__tiles dd.as-stats__sub { font-size: 13px; font-weight: 400; color: var(--w-color-text-meta); }
+.as-stats__card { min-width: 0; }
+.as-stats__card h2 { margin: 0 0 12px; color: var(--w-color-text-label); font-size: 16px; font-weight: 650; text-transform: none; }
+.as-stats__card table + h2 { margin-top: 24px; }
+.as-stats__bar { fill: var(--w-color-secondary); }
+.as-stats__hit { fill: transparent; }
+.as-stats g:hover .as-stats__hit { fill: var(--w-color-surface-menu-item-active, rgba(128, 128, 128, .15)); fill-opacity: .12; }
+.as-stats__columns { display: block; width: 100%; max-height: 200px; }
+.as-stats__columns text { fill: var(--w-color-text-label); font-size: 11px; font-weight: 600; }
+.as-stats__columns line { stroke: var(--w-color-border-furniture); stroke-width: 1; }
+.as-stats__axis { display: flex; justify-content: space-between; margin: 4px 0 10px; color: var(--w-color-text-meta); font-size: 12px; }
+.as-stats__bars { width: 100%; border-collapse: collapse; }
+.as-stats__bars th { width: 44%; padding: 6px 12px 6px 0; color: var(--w-color-text-label); font-size: 14px; font-weight: 400; text-align: start; }
+.as-stats__bars svg { display: block; width: 100%; height: 14px; }
+.as-stats__num { width: 1%; padding-inline-start: 12px; color: var(--w-color-text-label); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+@media (max-width: 900px) { .as-stats { grid-template-columns: minmax(0, 1fr); } }

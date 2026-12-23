@@ -165,6 +165,29 @@ a.link-card__link:hover .link-card__more .icon, .section__more:hover .icon, .ant
 .back-to-top:hover, .back-to-top:focus-visible { padding-right: 20px; }
 .back-to-top:hover .back-to-top__label, .back-to-top:focus-visible .back-to-top__label { grid-template-columns: 1fr; margin-left: 8px; }
 
+/* «Помощник»: кнопка в углу; само окно — в assistant.css, он загружается при первом открытии */
+.assistant-launcher {
+    position: fixed; right: 20px; bottom: 20px; z-index: 41;
+    display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 22px 0 18px;
+    border: 0; border-radius: 999px; background: var(--brand-gradient-strong); color: #fff;
+    font: inherit; font-weight: 650; cursor: pointer; box-shadow: var(--shadow-lg);
+    transition: scale .4s var(--ease-spring), box-shadow .25s ease, opacity .2s ease;
+}
+.assistant-launcher[hidden] { display: none; }
+.assistant-launcher .icon { width: 24px; height: 24px; }
+.assistant-launcher:hover { scale: 1.03; }
+.assistant-launcher:active { scale: .96; }
+.assistant-launcher:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* «Наверх» — над помощником, чтобы кнопки не накладывались */
+.has-assistant .back-to-top { bottom: 86px; }
+.assistant-open .assistant-launcher, .assistant-open .back-to-top { visibility: hidden; opacity: 0; }
+@media (max-width: 640px) {
+    .assistant-launcher { width: 56px; height: 56px; padding: 0; right: 16px; bottom: 16px; justify-content: center; }
+    .assistant-launcher > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .has-assistant .back-to-top { right: 19px; bottom: 84px; }
+}
+@media print { .assistant { display: none; } }
+
 /* ========== Прожектор: подсветка следует за курсором ========== */
 
 .spot, .spot-dark { position: relative; isolation: isolate; }

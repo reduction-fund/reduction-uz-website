@@ -1,0 +1,56 @@
+{% load static i18n site_tags %}{% if enabled %}
+{# Окно «Помощник»: разметка и надписи — здесь, поведение — static/js/assistant.js, содержимое — /assistant/ #}
+<script src="{% static 'js/assistant.js' %}" defer></script>
+<div class="assistant" data-assistant data-api="/assistant/{{ lang }}/" data-lang="{{ lang }}" data-page="{{ page_id|default_if_none:'' }}" data-css="{% static 'css/assistant.css' %}" data-icons="{% static 'img/icons.svg' %}" data-operator="{{ options.operator_url }}">
+    <button class="assistant-launcher" type="button" aria-haspopup="dialog" aria-expanded="false" hidden>
+        {% icon "chat" %}<span>{% translate "Ask the assistant" %}</span>
+    </button>
+    <template>
+        <dialog class="assistant-panel" aria-labelledby="assistant-title">
+            <header class="assistant-head">
+                <span class="assistant-head__mark">{% icon "chat" %}</span>
+                <div class="assistant-head__text">
+                    <h2 id="assistant-title" tabindex="-1">{{ options.name }}</h2>
+                    <p>{% translate "Answers based on official documents and this website" %}</p>
+                </div>
+                <button type="button" data-action="clear" aria-label="{% translate "Clear the conversation" %}" title="{% translate "Clear the conversation" %}">{% icon "trash" %}</button>
+                <button type="button" data-action="close" aria-label="{% translate "Close the assistant" %}" title="{% translate "Close the assistant" %}">{% icon "close" %}</button>
+            </header>
+            <div class="assistant-log" role="log" aria-live="polite" aria-label="{% translate "Conversation" %}" tabindex="0"></div>
+            <div class="assistant-foot">
+                <div class="assistant-bar">
+                    <button type="button" data-action="back" disabled>{% icon "arrow-left" %}<span>{% translate "Back" %}</span></button>
+                    <button type="button" data-action="home">{% icon "grip" %}<span>{% translate "Main menu" %}</span></button>
+                    {% if options.operator_url %}<a href="{{ options.operator_url }}" target="_blank" rel="noopener noreferrer" data-operator-link>{% icon "telegram" %}<span>{% translate "Operator" %}</span></a>{% endif %}
+                </div>
+                <form class="assistant-form" autocomplete="off">
+                    <label class="visually-hidden" for="assistant-input">{% translate "Your question" %}</label>
+                    <input id="assistant-input" type="text" name="question" maxlength="300" enterkeyhint="send" placeholder="{% translate "Type your question" %}">
+                    <button type="submit" aria-label="{% translate "Send" %}">{% icon "send" %}</button>
+                </form>
+                <p class="assistant-note">{% translate "For reference only. Do not enter personal data." %}</p>
+            </div>
+        </dialog>
+        {# Надписи, которые подставляет скрипт #}
+        <ul data-strings>
+            <li data-key="basis">{% translate "Legal basis" %}</li>
+            <li data-key="points">{% translate "Show the text" %}</li>
+            <li data-key="lex">{% translate "Open on lex.uz" %}</li>
+            <li data-key="clause">{% translate "Clause on lex.uz" %}</li>
+            <li data-key="source">{% translate "Source document" %}</li>
+            <li data-key="helpful">{% translate "Did this answer help?" %}</li>
+            <li data-key="yes">{% translate "Yes" %}</li>
+            <li data-key="no">{% translate "No" %}</li>
+            <li data-key="thanks">{% translate "Thank you for your feedback!" %}</li>
+            <li data-key="sorry">{% translate "Sorry about that. An operator will help you." %}</li>
+            <li data-key="operator">{% translate "Message an operator" %}</li>
+            <li data-key="failed">{% translate "Could not get an answer. Check your connection and try again." %}</li>
+            <li data-key="retry">{% translate "Try again" %}</li>
+            <li data-key="too_many">{% translate "Too many questions in a row. Please wait a minute." %}</li>
+            <li data-key="personal">{% translate "It looks like your message contains personal data. Please do not send passport details, PINFL, card or phone numbers here. Ask the question without them." %}</li>
+            <li data-key="waiting">{% translate "Looking for an answer…" %}</li>
+            <li data-key="newtab">{% translate "opens in a new tab" %}</li>
+        </ul>
+    </template>
+</div>
+{% endif %}

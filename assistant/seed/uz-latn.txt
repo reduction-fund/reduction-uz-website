@@ -1,0 +1,982 @@
+# Yordamçining özbekça (lotin) javoblari. Fayl tuzilişi assistant/seeding.py da yozilgan.
+# Miqdor, muddat va şartlar Vazirlar Mahkamasining 158-son qarori bilan tasdiqlangan Nizomdan olingan.
+
+[helper]
+label: Yordam turini tanlaş
+text:
+Özingizga yaqin yönalişni tanlang, men mos yordam turlarini körsataman.
+**Yordam nima uçun kerak?**
+questions:
+yordam turini tanlaş
+menga qaysi yordam mos keladi
+menga nima beriladi
+nimadan boşlaş kerak
+tanlaşga yordam bering
+qanday yordam olsam böladi
+
+[helper-start]
+label: Öz işimni boşlayman
+text:
+Öz işini boşlayotgan Ijtimoiy reyestrdagi oilalarga şu yordam turlari mos keladi. Şartlarini biliş uçun tanlang.
+questions:
+öz işimni boşlamoqçiman
+biznes boşlaş
+qanday qilib biznes oçsam böladi
+tadbirkor bölmoqçiman
+işsizman özim uçun işlamoqçiman
+
+[helper-farm]
+label: Tomorqa, issiqxona, suğoriş
+text:
+Yer, issiqxona va suğoriş uçun şu yordam turlari bor.
+questions:
+tomorqa uçun yordam
+dehqonga yordam
+fermerga yordam
+qişloq xöjaligi uçun yordam
+
+[helper-craft]
+label: Hunar va şogirdlar
+text:
+“Hunarmand” uyuşmasi aʼzosi bölgan hunarmandlar uçun ikkita subsidiya bor.
+questions:
+hunarmandga yordam
+men hunarmandman
+ustaga yordam
+hunarmandlarni qöllab quvvatlaş
+
+[helper-business]
+label: Biznesim bor, odam işga olaman
+text:
+Ijtimoiy reyestrdagi oilalarga iş beradigan yoki ularni örgatadigan tadbirkorlarga şu yordam turlari mos keladi.
+questions:
+tadbirkorga yordam
+biznesni qöllab quvvatlaş
+işçi yollayman
+firmam bor
+yuridik şaxsga yordam
+
+[helper-silk]
+label: Pilla yetiştiriş
+text:
+Pilla yetiştiradiganlar uçun şu yordam turlari bor.
+questions:
+pillaçilik
+pilla yetiştiraman
+ipak qurti boqaman
+ipakçilik
+
+[loan]
+label: Ssuda
+facts:
+Foiz: yöq, ssuda foizsiz
+Qaytariş: şart, şartnomadagi jadval böyiça
+Ssuda turlari: 4 ta
+text:
+Ssuda — Jamğarma foizsiz beradigan va qaytariladigan pul. Ssuda turini yoki savolni tanlang.
+questions:
+ssuda
+ssuda nima
+qanday ssudalar bor
+ssuda turlari
+foizsiz qarz
+imtiyozli kredit
+
+[loan-howto]
+label: Ssudani qanday oliş mumkin
+facts:
+Ariza: hokim yordamçisi, my.gov.uz yoki “Onlayn mahalla” orqali
+Tekşiruv: skoring 3 iş kunigaça, keyin “Mahalla yettiligi” 3 iş kuni
+Jamğarma: şartnoma va tölov 5–15 iş kunida
+text:
+1. Ariza bering: mahallangizdagi hokim yordamçisiga, my.gov.uz portalida yoki “Onlayn mahalla” platformasida.
+2. F.I.Ş., manzil va pasport maʼlumotlarini, nima sotib olmoqçi ekaningizni va summasini yozing.
+3. Hokim yordamçisi arizani avtomatik tekşiruvga (skoringga) yuboradi.
+4. “Mahalla yettiligi” arizani örganadi va ovoz beradi: ajratiş yoki rad etiş.
+5. Qaror ijobiy bölsa, Jamğarma siz bilan şartnoma tuzadi. Unga qaytariş jadvali ilova qilinadi.
+6. Asbob-uskuna uçun ssudada Jamğarma pulni yetkazib beruvçiga ötkazadi, sizga esa tayyor uskuna yetkazib beriladi.
+Pasport maʼlumotlarini faqat arizaning özida körsating. Ularni bu çatga yozmang.
+questions:
+ssudani qanday olaman
+ssuda oliş uçun nima qiliş kerak
+qanday qilib ssuda olsam böladi
+ssuda olmoqçiman
+menga ssuda kerak
+ssuda oliş tartibi
+qanday kredit olaman
+ssudani qayerdan olaman
+ssudaga ariza beriş
+jamğarmadan qarz oliş
+jamğarmadan kredit
+jamğarma kredit beradimi
+
+[loan-amount]
+label: Qança beriladi va qança muddatga
+facts:
+Asbob-uskuna: BHMning 50 baravarigaça, 6 oydan 3 yilgaça
+Dehqon xöjaligi: BHMning 200 baravarigaça, 5 yilgaça
+Kasanaçi olgan tadbirkorga: har biriga BHMning 10 baravarigaça, jami BHMning 200 baravarigaça, 3 yilgaça
+Pillaçilik: BHMning 50 baravarigaça, 3 yilgaça
+text:
+Bu eng yuqori miqdorlar. Aniq summa va muddatni “Mahalla yettiligi” öz qarorida körsatadi.
+questions:
+ssuda qança beriladi
+ssuda miqdori qança
+eng köp qança ssuda beriladi
+ssuda neça yilga beriladi
+ssuda muddati
+qança pul olsam böladi
+ssuda summasi
+neçi million ssuda beradi
+
+[loan-equipment]
+label: Asbob-uskuna uçun ssuda
+facts:
+Kimga: Ijtimoiy reyestrdagi oila aʼzolariga
+Miqdori: BHMning 50 baravarigaça
+Muddati: 6 oydan 3 yilgaça
+Foizi: yöq
+Şarti: tadbirkor yoki özini özi band qilgan şaxs sifatida röyxatdan ötgan böliş
+text:
+Ssuda öz işini boşlaş uçun asbob-uskuna va mehnat qurollariga beriladi: masalan, tikuv maşinasi yoki dastgohga.
+Pul qölga berilmaydi. Jamğarma, siz va yetkazib beruvçi uç tomonlama şartnoma tuzasiz. Jamğarma yetkazib beruvçiga tölaydi, uskuna esa sizga yetkazib beriladi.
+questions:
+uskuna uçun ssuda
+asbob uskunaga ssuda
+tikuv maşinasi oliş
+dastgoh uçun pul
+biznes boşlaş uçun ssuda
+ijtimoiy reyestrdagi oilaga ssuda
+özini özi band qilganga ssuda
+uskuna sotib oliş uçun pul
+
+[loan-farm]
+label: Dehqon xöjaligiga ssuda
+facts:
+Kimga: Ijtimoiy reyestrdagi oilalarning dehqon xöjaliklariga
+Miqdori: BHMning 200 baravarigaça
+Muddati: 5 yilgaça
+Foizi: yöq
+Imtiyozli davr: 6 oy
+text:
+Ssuda nimalarga beriladi:
+- suv quduğini burğilaş;
+- nasos sotib oliş;
+- tomçilatib suğoriş;
+- elektr tarmoğini tortiş.
+Ssudani qaytariş, qoida tariqasida, ssuda ajratilgan oydan 6 oy ötgaç boşlanadi. Dehqon xöjaligi röyxatdan ötgan, yer esa ijaraga olingan bölişi kerak.
+questions:
+dehqon xöjaligiga ssuda
+quduq qaziş uçun ssuda
+nasos uçun ssuda
+tomçilatib suğoriş uçun ssuda
+qişloq xöjaligi uçun ssuda
+fermerga ssuda
+elektr tortiş uçun ssuda
+yer va suğoriş uçun ssuda
+
+[loan-working]
+label: Kasanaçi olgan tadbirkorga ssuda
+facts:
+Kimga: kasanaçilarni işga olgan tadbirkorlarga
+Miqdori: har bir kasanaçi uçun BHMning 10 baravarigaça, jami BHMning 200 baravaridan köp emas
+Muddati: 3 yilgaça
+Foizi: yöq
+Şarti: kamida 10 nafar kasanaçi
+text:
+Ssuda aylanma mablağni töldirişga beriladi. Kasanaçilar işsiz fuqarolar yoki Ijtimoiy reyestrdagi oila aʼzolari bölişi kerak.
+Arizaga ilova qiling:
+- kasanaçilar röyxati;
+- ular bilan şartnomalar;
+- ssuda miqdori, muddati va qaytarişning kafolatlangan manbalari;
+- hisobvaraq rekvizitlari;
+- soliq qarzi va muddati ötgan kredit yöqligi haqida maʼlumotnomalar.
+questions:
+tadbirkorga ssuda
+aylanma mablağ uçun ssuda
+kasanaçi uçun ssuda
+biznes uçun ssuda
+yuridik şaxsga ssuda
+har bir işçi uçun ssuda
+tadbirkorga ssuda hujjatlari
+
+[loan-silk]
+label: Pillaçilarga ssuda
+facts:
+Kimga: ipak qurtini parvariş qiliş şartnomasi bor kasanaçilarga
+Miqdori: BHMning 50 baravarigaça
+Muddati: 3 yilgaça
+Foizi: yöq
+Majburiyat: ssuda olingan kundan boşlab 3 yil pilla yetiştiriş
+text:
+Ssuda ipak qurtini parvariş qiliş uskunalariga beriladi. Jamğarma yetkazib beruvçiga tölaydi, uskuna sizga yetkazib beriladi.
+questions:
+pillaçilarga ssuda
+ipak qurti uskunasi uçun ssuda
+pilla yetiştirişga ssuda
+
+[loan-interest]
+label: Ssudaning foizi bormi
+text:
+Yöq. Jamğarmaning barça ssudalari foizsiz.
+questions:
+ssudaning foizi bormi
+neça foiz
+ssuda neça foizdan beriladi
+foiz stavkasi
+foizsiz ssuda
+ustama bormi
+
+[loan-cash]
+label: Ssuda naqd beriladimi
+text:
+Bu ssuda turiga bağliq.
+- Asbob-uskuna uçun va dehqon xöjaligiga ssuda: Jamğarma yetkazib beruvçiga tölaydi, uskuna sizga yetkazib beriladi. Pul qölga berilmaydi.
+- Kasanaçi olgan tadbirkorga ssuda: pul şartnoma böyiça ötkaziladi. Tadbirkor sörasa, uni kasanaçilarning bank kartalariga ötkaziş mumkin.
+questions:
+pul qölga beriladimi
+naqd pul beradimi
+ssuda naqd beriladimi
+kartaga tuşadimi
+pulini olsam böladimi
+
+[repay]
+label: Ssudani qanday qaytaraman
+facts:
+Qaçon: şartnomangizdagi jadval böyiça
+Qayerda tölanadi: Click, Paynet, RealPay
+text:
+1. Şartnomangizni oçing: unga summa va sanalar yozilgan qaytariş jadvali ilova qilingan.
+2. Click, Paynet yoki RealPay orqali tölang.
+3. Kvitansiyani saqlab qöying.
+Dehqon xöjaligiga berilgan ssudada tölovlar, qoida tariqasida, ssuda ajratilgan oydan 6 oy ötgaç boşlanadi.
+Şartnomani topa olmasangiz yoki tölov ötmasa, operatorga yozing.
+questions:
+ssudani qanday qaytaraman
+ssudani qanday tölayman
+ssudani qayerda tölayman
+qanday tölaş kerak
+click orqali tölaş
+paynet orqali tölaş
+kreditni yopiş
+qarzni tölaş
+qaçon tölaş kerak
+ssuda qaytariş
+ssuda uçun tölov
+
+[repay-late]
+label: Vaqtida tölay olmasam
+text:
+Tölov kunini kutmasdan, oldindan Jamğarma operatoriga yozing.
+Nizomda tölov keçiksa nima bölişi yozilgan:
+- Jamğarma “Mahalla yettiligi”ni xabardor qiladi va u joyiga çiqib rejadan taşqari monitoring ötkazadi;
+- qarz qonunçilikda belgilangan tartibda undiriladi.
+Penya miqdori Nizomda körsatilmagan. Şartnomangiz şartlarini tekşiring.
+questions:
+tölay olmayapman
+tölovni keçiktirdim
+ssudani qaytarmasam nima böladi
+ssudani tölamasam nima böladi
+keçikkani uçun jarima
+penya qança
+tölaşga pulim yöq
+qarzni undiriş
+tölovni vaqtida qilolmadim
+
+[repay-defer]
+label: Tölovni keçiktiriş mumkinmi
+text:
+Nizomda keçiktiriş faqat bitta ssuda turi uçun bor: dehqon xöjaligiga beriladigan ssudada 6 oylik imtiyozli davr mavjud.
+Boşqa ssudalar böyiça tölovni keyinga suriş tartibi Nizomda yozilmagan. Şartnomangizga qarang va Jamğarma operatoriga yozing.
+questions:
+tölovni keçiktiriş mumkinmi
+tölov muddatini uzaytiriş
+tölov kunini özgartiriş
+jadvalni özgartiriş
+ssuda muddatini uzaytiriş
+imtiyozli davr
+tölovni keyinga suriş
+tölovni keçiktiriş
+
+[repay-early]
+label: Muddatidan oldin qaytariş
+text:
+Nizomda muddatidan oldin qaytariş haqida alohida qoida yöq. Şartnomangizga qarang yoki Jamğarma operatoridan sörang.
+questions:
+muddatidan oldin qaytariş
+ssudani oldin yopiş
+ssudani muddatidan avval tölaş
+
+[debt-check]
+label: Qarz qoldiğini biliş
+text:
+Men şaxsiy maʼlumotlarni körmayman, şuning uçun qarzingizni tekşira olmayman.
+- Tölov summalari va sanalari şartnomaga ilova qilingan jadvalda yozilgan.
+- Qolgan qarzni Jamğarma operatori aytadi.
+Çatga pasport raqami, JŞŞIR va karta raqamini yozmang.
+questions:
+qança qarzim bor
+qarzim qança qoldi
+qarz qoldiğini biliş
+qarzimni tekşiriş
+ssuda böyiça qarzim
+yana qança tölaşim kerak
+qança qarzim qoldi
+qarzim qancha
+
+[subsidy]
+label: Subsidiya
+facts:
+Qaytariş: şart emas, agar pul maqsadli işlatilsa
+Subsidiya turlari: 9 ta
+text:
+Subsidiya — qaytarilmaydigan yordam. Nima uçun kerakligini tanlang.
+questions:
+subsidiya
+subsidiya nima
+qanday subsidiyalar bor
+subsidiya turlari
+subsidiyani qanday olaman
+subsidiya olmoqçiman
+subsidiya nimaga beriladi
+qaytarilmaydigan yordam
+subsidiya qança beriladi
+subsidiyaga ariza
+
+[subsidy-greenhouse]
+label: Issiqxona, suğoriş, uruğ
+facts:
+Issiqxona: BHMning 30 baravarigaça
+Suğoriş vositalari: BHMning 10 baravarigaça
+Uruğ va köçatlar: BHMning 3 baravarigaça
+Neça marta: har bir oilaga bir marta
+text:
+Subsidiya tomorqasi bor, Ijtimoiy reyestrdagi oilalarga beriladi. Uçala turini bir vaqtda oliş mumkin.
+Jamğarma, yetkazib beruvçi va siz 10 iş kunida uç tomonlama şartnoma tuzasiz. 30 foizgaça oldindan tölaniş mumkin, qolgani şartnoma bajarilgandan keyin tölanadi.
+questions:
+issiqxona uçun subsidiya
+issiqxona quriş
+uruğ uçun subsidiya
+köçat uçun subsidiya
+suğoriş uçun subsidiya
+suğoriş vositalari
+uruğ va köçat oliş
+teplitsa uçun pul
+issiqxonaga qança beriladi
+issiqxona qurmoqçiman
+
+[subsidy-solar]
+label: Quyoş panellari
+facts:
+Kimga: Ijtimoiy reyestrning “davlat taʼminotidagi oila” toifasidagi oilalarga
+Miqdori: BHMning 100 baravarigaça
+Quvvati: 7–10 kVt
+text:
+Yordam uyga quyoş panellarini sotib oliş va örnatişga beriladi.
+Uy sizga yoki oila aʼzongizga tegişli bölişi kerak. Foydalanuvçi sifatida mol-mulk soliğini tölayotgan uyingiz ham töğri keladi.
+Elektr tarmoqlari korxonasi 3 iş kunida panel örnatiş mumkinligi haqida xulosa beradi. 30 foizgaça oldindan tölaniş mumkin.
+questions:
+quyoş panellari
+quyoş paneli uçun subsidiya
+quyoş batareyasi
+uyga quyoş paneli örnatiş
+bepul quyoş paneli
+
+[subsidy-coop]
+label: Kooperativga uluş
+facts:
+Qişloq xöjaligi kooperativi: BHMning 10 baravarigaça
+Dorivor ösimliklar kooperativi: BHMning 1 baravari
+Örmon agentligi yeridagi pilla kooperativi: kambağal oilalarga 4 million sömdan
+Neça marta: oilaning bitta aʼzosiga bir marta
+text:
+Subsidiya kooperativning ustav fondiga sizning uluşingiz sifatida kiritiladi. Ijtimoiy reyestrdagi oila aʼzolari hamda rasmiy daromadi yöq ijara yer egalari ariza beradi.
+Kooperativ tuzganingizdan yoki unga aʼzo bölganingizdan keyin Jamğarmaga bank rekvizitlarini bering. Pul 3 iş kunida ötkaziladi.
+questions:
+kooperativ uçun subsidiya
+kooperativga aʼzo böliş
+kooperativ tuziş
+kooperativ ustav fondiga uluş
+dorivor ösimliklar
+
+[subsidy-homeworkers]
+label: Kasanaçilar haqi uçun tadbirkorga
+facts:
+Kimga: kasanaçilikni taşkil etgan tadbirkorlarga
+Miqdori: kasanaçining bir oylik örtaça daromadi
+Davri: har bir kasanaçining dastlabki 3 oylik faoliyati
+Ötkaziş: 5 iş kunida
+text:
+Kasanaçilar bilan şartnomalarni va ularning dastlabki 3 oylik daromadi haqida maʼlumotnomani ilova qiling.
+Şartnomalar Soliq qömitasining elektron şartnomalar portalida röyxatdan ötgan bölişi kerak. Rasmiylaştirilganiga kamida 3 oy ötgan böliş lozim.
+questions:
+kasanaçi uçun subsidiya
+kasanaçilik uçun subsidiya
+iş haqi uçun subsidiya
+kasanaçilikni taşkil etiş
+iş beruvçiga subsidiya
+
+[subsidy-apprentice]
+label: “Usta-şogird”: şogird tayyorlaş
+facts:
+Kimga: “Hunarmand” uyuşmasi aʼzosi bölgan, tadbirkor sifatida röyxatdan ötgan hunarmandlarga
+1–3-toifa tumanlar: har bir şogirdga oyiga BHMning 2 baravarigaça
+4-toifa tumanlar: har bir şogirdga oyiga BHMning 4 baravarigaça
+5-toifa tumanlar: har bir şogirdga oyiga BHMning 5 baravarigaça
+Muddati: 6 oy, 5 nafardan köp bölmagan şogird
+text:
+Subsidiya şogird tayyorlaş, xomaşyo va şogirdlarning iş haqi xarajatlarini qoplaydi. Arizaga şogirdlar röyxatini ilova qiling.
+Arizani töğridan töğri [my.gov.uz](https://my.gov.uz/uz/service/911) da beriş mumkin.
+questions:
+usta şogird
+şogird uçun subsidiya
+usta va şogird
+şogirdlarga hunar örgataman
+şogirdlarga iş haqi
+hunarmandga xomaşyo uçun subsidiya
+şogird oliş
+
+[subsidy-website]
+label: Ustaga sayt va reklama
+facts:
+1–3-toifa tumanlar: xarajatning 50 foizi, BHMning 25 baravarigaça
+4–5-toifa tumanlar: xarajatning 75 foizi, BHMning 30 baravarigaça
+Kimga: “Hunarmand” uyuşmasi aʼzosi bölgan, tadbirkor sifatida röyxatdan ötgan ustalarga
+text:
+Subsidiya sayt yaratiş, jahon elektron savdo maydonçalariga çiqiş va reklama xarajatlarini qoplaydi. Arizaga dasturçi bilan şartnoma nusxasini ilova qiling.
+Arizani töğridan töğri [my.gov.uz](https://my.gov.uz/uz/service/908) da beriş mumkin.
+questions:
+sayt uçun subsidiya
+internet sayt yaratiş
+reklama uçun subsidiya
+mahsulotni internetda sotiş
+amazon va etsy ga çiqiş
+elektron savdo
+marketpleys
+savdo uçun sayt kerak
+biznesga sayt
+
+[subsidy-rent]
+label: Bino ijarasi
+facts:
+Kimga: tadbirkorlikni boşlayotgan Ijtimoiy reyestrdagi oilaning işsiz aʼzolariga
+Miqdori: BHMning 10 baravarigaça
+Davri: davlat röyxatidan ötgandan keyingi dastlabki 3 oy
+Neça marta: bir marta
+text:
+Jamğarma pulni ijaraga beruvçiga ötkazadi: summa 3 oyga teng bölinadi.
+Ijara şartnomasi nusxasi va bank rekvizitlarini ilova qiling. 10 iş kunida “Mahalla yettiligi”, siz va ijaraga beruvçi uç tomonlama ijara şartnomasini tuzasiz.
+questions:
+ijara uçun subsidiya
+bino ijarasiga yordam
+ijara tölovi
+biznes uçun bino ijaraga oliş
+joy ijarasi
+işsizlarga subsidiya
+
+[subsidy-exprisoner]
+label: Jazoni ötab çiqqanlarga
+facts:
+Kimga: ozodlikdan mahrum etiş jazosini ötab bölgan fuqarolarga
+Miqdori: MHTEKMning 10 baravari
+Neça marta: bir marta
+text:
+Subsidiya aniq loyihaga beriladi: tadbirkorlik, meʼmorçilik, hunarmandçilik. Arizada loyihani yozing va jazo ötalgani haqida maʼlumot bering. Jamğarma pulni qarordan keyin 3 iş kunida tölaydi.
+questions:
+qamoqdan çiqqanlarga yordam
+sudlanganlarga subsidiya
+qamoqdan çiqdim
+jazoni ötab çiqqanman
+ozodlikdan mahrum etilganlarga yordam
+
+[subsidy-silk]
+label: Pilla uçun subsidiya
+facts:
+Kimga: pilla yetiştiruvçilarga, jumladan kasanaçilarga
+Miqdori: klaster pilla uçun tölagan summaning 35 foizi
+Qayerga: bank kartangizga, 5 iş kunida
+text:
+“Yagona milliy mehnat tizimi”da röyxatdan ötgan şartnoma va pilladan olingan daromad haqida maʼlumotnoma kerak. “Mahalla yettiligi” bunday arizani 2 iş kunida örganadi.
+questions:
+pilla uçun subsidiya
+pillaçilarga subsidiya
+pilla uçun 35 foiz
+pilla uçun qöşimça pul
+klasterga pilla topşirdim
+
+[compensation-silk]
+label: Mavsumiy işçilar: iş haqi kompensatsiyasi
+facts:
+Kimga: ipak qurti uruğçilik korxonalariga
+Miqdori: oylik iş haqining 50 foizi, lekin MHTEKMning 2 baravaridan köp emas
+Kim uçun: har bir mavsumiy işçi uçun
+Ötkaziş: 5 iş kunida
+text:
+Avval iş haqini tölang, keyin ariza bering. Işçilar bilan şartnomalar va ularning daromadi haqida maʼlumotnomani ilova qiling. Şartnomalar “Yagona milliy mehnat tizimi”da röyxatdan ötgan bölişi kerak.
+questions:
+mavsumiy işçilar iş haqi kompensatsiyasi
+mavsumiy işçilar
+ipak qurti uruği korxonasi
+işçilar uçun kompensatsiya
+
+[grant]
+label: Grant
+facts:
+Kimga: Ijtimoiy reyestrdagi oilalarni örgatadigan tadbirkorlarga
+Miqdori: har bir oila uçun BHMning 3 baravari, jami BHMning 30 baravarigaça
+Oilalar soni: 5 tadan 10 tagaça
+Tölov: 40 foizi avans, qolgani oilalar daromadga ega bölib, röyxatdan ötgandan keyin
+text:
+Grant — qaytarilmaydigan yordam. Siz oilalarga öz işingizni örgatasiz: boşlaşdan mahsulot sotişgaça. Ularga 6 oygaça hamrohlik qilasiz.
+questions:
+grant
+grantni qanday olaman
+grant nima
+grant qança beriladi
+tadbirkorga grant
+oilalarga biznes örgatiş
+grant olmoqçiman
+grant şartlari
+
+[difference]
+label: Ssuda, subsidiya va grantning farqi
+facts:
+Ssuda: foizsiz, qaytariladi
+Subsidiya: qaytarilmaydi
+Grant: qaytarilmaydi, oilalarni örgatgan tadbirkorlarga beriladi
+text:
+Subsidiya yoki grant maqsadli işlatilmasa va kamçilik tuzatilmasa, pulni qaytariş kerak böladi.
+questions:
+ssuda bilan subsidiyaning farqi
+ssuda va subsidiya farqi nima
+grant subsidiyadan nimasi bilan farq qiladi
+qaysi biri yaxşi ssudami subsidiyami
+
+[nonreturn]
+label: Subsidiyani qaytariş kerakmi
+text:
+Yöq, subsidiya va grant qaytarilmaydi. Faqat bitta istisno bor: pul maqsadli işlatilmagan va ogohlantirişdan keyin ham kamçilik tuzatilmagan bölsa. Ssuda esa albatta qaytariladi.
+questions:
+subsidiyani qaytariş kerakmi
+grantni qaytaramizmi
+subsidiya qaytariladimi
+subsidiyani keyin sörab olmaydimi
+qaytariş kerakmi
+subsidiyani qaytarib beramanmi
+
+[who]
+label: Kimlar yordam olişi mumkin
+text:
+Jamğarma yordamini quyidagilar olişi mumkin:
+- Ijtimoiy reyestrdagi oila aʼzolari;
+- şunday oilalarning öz işini boşlayotgan işsiz aʼzolari;
+- “Hunarmand” uyuşmasi aʼzosi bölgan hunarmandlar;
+- kasanaçilarga iş beradigan yoki oilalarni örgatadigan tadbirkorlar;
+- pilla yetiştiruvçilar va ipak qurti uruğçilik korxonalari;
+- ozodlikdan mahrum etiş jazosini ötab bölgan fuqarolar.
+Şartlar yordam turiga bağliq. “Yordam turini tanlaş” tugmasini bosing, men bitta savol beraman.
+questions:
+kimlar yordam olişi mumkin
+kimga yordam beriladi
+kimga ssuda beriladi
+kimga subsidiya beriladi
+menga beriladimi
+kimning haqqi bor
+yordam oliş şartlari
+men yordam ola olamanmi
+kimlar yordam oladi
+kimlarga yordam beriladi
+işsizlarga yordam
+işsizman yordam bera olasizmi
+kam taʼminlangan oilalarga yordam
+
+[not-in-registry]
+label: Ijtimoiy reyestrda yöqman
+text:
+Baʼzi yordam turlari Ijtimoiy reyestrsiz ham beriladi:
+- hunarmandlarga — şogird va sayt uçun subsidiya;
+- kasanaçilarni işga oladigan tadbirkorlarga — ssuda va subsidiya;
+- oilalarni örgatadigan tadbirkorlarga — grant;
+- pilla yetiştiruvçilarga — subsidiya va ssuda;
+- jazoni ötab bölgan fuqarolarga — subsidiya.
+Asbob-uskuna uçun ssuda, issiqxona, ijara va quyoş panellari faqat reyestrdagi oilalarga beriladi.
+questions:
+ijtimoiy reyestrda yöqman
+bizni reyestrga kiritmagan
+reyestrsiz yordam olsa böladimi
+ijtimoiy reyestrda bölmasam ham beradimi
+reyestrda turmayman
+reyestrda yöqman
+
+[registry]
+label: Ijtimoiy reyestr nima
+text:
+Ijtimoiy reyestrga har bir aʼzosining daromadi belgilangan miqdordan kam bölgan oilalar kiritiladi. Unda uçta toifa bor:
+- “davlat taʼminotidagi oila”;
+- “kambağal oila”;
+- “kambağallik çegarasidagi oila”.
+Reyestrga kiriş tartibi Nizomda yozilmagan. Mahallangizdan sörang: “Mahalla yettiligi” tarkibida ijtimoiy xodim bor.
+questions:
+ijtimoiy reyestr nima
+ijtimoiy reyestrga qanday kiraman
+reyestrga yoziliş
+ijtimoiy reyestrni tekşiriş
+kam taʼminlangan oila
+reyestrda borligimni qanday bilaman
+reyestrga qanday kiriladi
+reyestrga kiritiş
+
+[apply]
+label: Qanday ariza beriladi
+facts:
+Qayerda: hokim yordamçisida, my.gov.uz da yoki “Onlayn mahalla” platformasida
+Qaçon: istalgan vaqtda
+text:
+1. Yordam turini tanlang.
+2. Qulay usulda ariza bering: yaşaş joyingizdagi hokim yordamçisiga, [my.gov.uz](https://my.gov.uz) da yoki [“Onlayn mahalla”](https://online-mahalla.uz/) da.
+3. “Mahalla yettiligi” qarorini kuting.
+Bu çat orqali ariza qabul qilinmaydi.
+questions:
+qanday ariza beriladi
+qayerga murojaat qilaman
+qayerga ariza beraman
+onlayn ariza beriş
+hujjat topşiriş
+yordam sörab murojaat
+qayerga boriş kerak
+onlayn mahalla
+my gov uz
+arizani qayerga topşiraman
+yordam uçun qayerga boraman
+
+[documents]
+label: Qanday hujjatlar kerak
+text:
+Arizada odatda quyidagilar yoziladi:
+- familiya, ism, otasining ismi va manzil;
+- pasport yoki ID-karta seriyasi va raqami;
+- yordam turi va miqdori.
+Yordam turiga qarab qöşimça:
+- asbob-uskuna uçun ssuda — nima sotib olinişi va tadbirkor yoki özini özi band qilgan şaxs sifatida röyxatdan ötgani;
+- ijara — ijara şartnomasi nusxasi va rekvizitlar;
+- şogirdlar — şogirdlar röyxati, “Hunarmand” aʼzoligi;
+- sayt va reklama — dasturçi bilan şartnoma nusxasi;
+- kasanaçilar — ular bilan şartnomalar va daromad haqida maʼlumotnoma.
+Hujjatlar töliq bölmasa, yordam rad etiladi.
+questions:
+qanday hujjatlar kerak
+hujjatlar röyxati
+ssuda uçun hujjatlar
+subsidiya uçun hujjatlar
+nima olib boriş kerak
+qanday spravka kerak
+arizaga nima ilova qilinadi
+qaysi hujjatlarni yiğiş kerak
+
+[review-time]
+label: Ariza qança vaqtda köriladi
+facts:
+Skoring: 3 iş kunigaça, dehqon xöjaliklariga 1 kun
+“Mahalla yettiligi”: 3 iş kuni, pilla subsidiyasiga 2 kun
+Jamğarma: 3 kundan 15 iş kunigaça
+text:
+Mahalla qaroridan keyin Jamğarmaga beriladigan muddat:
+- 3 iş kuni — kooperativ, şogirdlar, sayt, ijara, jazoni ötab çiqqanlar, grant;
+- 5 iş kuni — kasanaçilar, pilla subsidiyasi, iş haqi kompensatsiyasi;
+- 10 iş kuni — issiqxona, suğoriş, uruğ va quyoş panellari şartnomasi;
+- 15 iş kuni — asbob-uskuna, pillaçilik va dehqon xöjaligi uçun ssuda.
+questions:
+ariza qança vaqtda köriladi
+körib çiqiş muddati
+qaçon javob keladi
+pul qaçon tuşadi
+neça kunda beriladi
+qança kutiş kerak
+subsidiya qaçon ötkaziladi
+
+[status]
+label: Arizam holatini biliş
+text:
+Men fuqarolarning arizalarini körmayman, şuning uçun arizangizni tekşira olmayman.
+- Rad etilsa, sababi yozilgan xabarnoma keladi. Qaror ijobiy bölsa, Jamğarma şartnoma tuzadi yoki pulni ötkazadi.
+- Ariza qaysi bosqiçda ekanini uni qabul qilgan hokim yordamçisi aytadi.
+- Ariza Jamğarmaga yetib borgan bölsa, operatordan sörang.
+Çatga pasport raqami va JŞŞIR yozmang.
+questions:
+arizam qayerda
+ariza holati
+arizamni tekşiriş
+arizam nima böldi
+ariza qaysi bosqiçda
+nega javob yöq
+ariza berdim kutyapman
+
+[refusal]
+label: Nega rad etiladi va nima qiliş kerak
+text:
+Rad etişning asosiy sabablari:
+- hujjatlar töliq topşirilmagan;
+- maʼlumotlar tasdiğini topmagan;
+- bu yordam turidan avval foydalanilgan, u esa bir marta beriladi;
+- şartlar bajarilmagan, masalan, kerakli röyxatdan ötiş yöq.
+Nima qiliş kerak:
+1. Xabarnomani öqing: unda rad etiş sababi yoziladi.
+2. Nimani tuzatiş kerakligini hokim yordamçisidan aniqlang.
+3. Nizolar qonunçilikda belgilangan tartibda hal etiladi.
+questions:
+nega rad etişdi
+arizam rad etildi
+rad etiş sabablari
+subsidiya berişmadi nima qilay
+rad javobidan norozi
+qaror ustidan şikoyat
+skoring salbiy çiqdi
+
+[mahalla7]
+label: “Mahalla yettiligi” nima
+text:
+“Mahalla yettiligi” — arizalarni köradigan guruh: mahalla raisi, hokim yordamçisi, yoşlar yetakçisi, xotin-qizlar faoli, profilaktika inspektori, ijtimoiy xodim va soliq inspektori.
+U arizani örganadi, zarur bölsa joyiga çiqadi va köpçilik ovozi bilan qaror qiladi.
+questions:
+mahalla yettiligi nima
+mahalla yettiligi kimlar
+kim qaror qabul qiladi
+arizani kim köradi
+kim hal qiladi
+yettilikka kimlar kiradi
+yettilik tarkibi
+
+[scoring]
+label: Skoring nima
+text:
+Skoring — arizani “Onlayn mahalla” platformasida avtomatik tekşiriş. U maʼlumotlar töğriligini körsatadi: masalan, oila Ijtimoiy reyestrda bormi, bu yordamni avval olganmi.
+Natija ijobiy bölsa, ariza “Mahalla yettiligi”ga beriladi. Salbiy bölsa, sizga sababi yozilgan rad javobi keladi.
+questions:
+skoring nima
+skoring tizimi
+ariza qanday tekşiriladi
+avtomatik tekşiruv
+skoringdan ötmadim
+
+[hokim-assistant]
+label: Hokim yordamçisini qanday topaman
+text:
+Hokim yordamçisi mahallangizda işlaydi. Yaşaş joyingizdagi mahallaga murojaat qiling: qabul vaqtini şu yerda aytişadi.
+Boriş qiyin bölsa, my.gov.uz da yoki “Onlayn mahalla”da özingiz ariza bering.
+questions:
+hokim yordamçisi kim
+hokim yordamçisini qayerdan topaman
+hokim yordamçisi telefoni
+hokim yordamçisi bilan boğlaniş
+
+[once]
+label: Yordam neça marta beriladi
+text:
+Bir marta beriladi:
+- issiqxona, suğoriş va uruğ — oilaga;
+- kooperativga uluş — oilaning bitta aʼzosiga;
+- bino ijarasi;
+- jazoni ötab bölganlarga subsidiya.
+Issiqxona, kooperativ, quyoş paneli va “Usta-şogird” arizalarida bu yordamni avval olgan-olmaganingiz tekşiriladi.
+questions:
+subsidiya neça marta beriladi
+yana bir marta olsa böladimi
+ikkinçi marta ssuda oliş
+avval yordam olganman
+ikkita subsidiya olsa böladimi
+
+[misuse]
+label: Tekşiruv va maqsadsiz sarflaş
+text:
+“Mahalla yettiligi” yordam qanday işlatilganini tekşiradi: dastlabki 3 oyda har oy, keyingi 9 oyda har 3 oyda, söng 3 yil davomida har 6 oyda bir marta.
+Pul maqsadli işlatilmasa:
+1. Sizga xabarnoma keladi va tuzatiş uçun 10 kun beriladi.
+2. Tuzatilmasa, Jamğarma xabarnomasidan keyin 5 iş kunida yordamni töliq qaytariş şart.
+3. Qaytarilmasa, Jamğarma 3 iş kunida sudga murojaat qiladi.
+questions:
+yordam olgandan keyin tekşiruv
+pulni boşqa narsaga işlatsam nima böladi
+maqsadsiz sarflaş
+monitoring
+kim tekşiradi
+yordamni qaytarib olişadimi
+olgan uskunani sotsam böladimi
+yordamni boşqa narsaga işlatdim
+pulni boşqa maqsadga sarflasam
+
+[bhm]
+label: BHM va MHTEKM nima
+attach: amounts
+text:
+BHM — bazaviy hisoblaş miqdori, MHTEKM — mehnatga haq tölaşning eng kam miqdori. Ularni davlat belgilaydi, yordam miqdori şulardan hisoblanadi. Masalan, “BHMning 50 baravari” — bitta BHM 50 ga köpaytirilgani.
+questions:
+bhm nima
+bhm qança
+bazaviy hisoblaş miqdori
+eng kam iş haqi qança
+mhtekm qança
+bhmning 50 baravari qança
+bhmning 200 baravari neça söm
+
+[other-purpose]
+label: Davolaniş, uy, öqiş uçun yordam
+text:
+Jamğarma faqat Nizomda yozilgan maqsadlarga yordam beradi: öz işini boşlaş, hunar, qişloq xöjaligi, pillaçilik, quyoş panellari, oilalarni örgatiş.
+Davolaniş, uy oliş va taʼmirlaş, öqiş, töy, boşqa kreditni yopiş uçun yordam hamda nafaqa va pensiyalar Nizomda yöq.
+Maqsadingiz boşqa bölsa, mahallangizga murojaat qiling: qaysi xizmat yordam berişini aytişadi.
+questions:
+davolanişga yordam
+operatsiya uçun pul
+uy quriş uçun yordam
+uyni taʼmirlaş
+uy sotib oliş
+ipoteka
+töy uçun pul
+kontrakt tölaş
+maşina oliş
+bankdagi kreditni yopiş
+bolalar nafaqasi
+nafaqa
+pensiya
+moddiy yordam
+
+[about]
+label: Jamğarma haqida
+facts:
+Töliq nomi: Kambağallikni qisqartiriş davlat maqsadli jamğarmasi
+Şakli: davlat muassasasi
+text:
+Jamğarma Ijtimoiy reyestrdagi oilalarga iş topiş va öz işini boşlaşda yordam beradi: ssuda, subsidiya va grant ajratadi.
+U Prezidentning 2024-yil 23-sentabrdagi PQ-330-son va Vazirlar Mahkamasining 2025-yil 11-martdagi 158-son qarorlari asosida taşkil etilgan.
+questions:
+jamğarma nima
+jamğarma haqida
+jamğarma nima bilan şuğullanadi
+jamğarma nima iş qiladi
+jamğarma qaçon tuzilgan
+jamğarmaning maqsadi va vazifalari
+kambağallikni qisqartiriş jamğarmasi
+
+[laws]
+label: Qonun va hujjatlar
+text:
+Asosiy hujjat — Vazirlar Mahkamasining 2025-yil 11-martdagi 158-son qarori. U bilan Jamğarma ustavi hamda subsidiya, grant va ssudalar haqidagi Nizom tasdiqlangan. Javoblarim şunga asoslanadi.
+Boşqa hujjatlar “Qonunçilik” bölimida.
+questions:
+qaysi qonun asosida
+jamğarma haqida qonunlar
+158 qaror
+normativ hujjatlar
+ssuda haqida nizom
+qonunni qayerda öqiyman
+lex uz
+
+[contacts]
+label: Jamğarma kontaktlari
+attach: contacts
+text:
+Jamğarma bilan şunday boğlaniş mumkin:
+questions:
+kontaktlar
+jamğarma telefoni
+jamğarma manzili
+jamğarma qayerda joylaşgan
+iş vaqti
+telefon raqami
+işonç telefoni
+elektron poçta
+qanday qönğiroq qilaman
+
+[regions]
+label: Hududlardagi vakillar
+text:
+Jamğarmaning hududiy vakillari bor. Özingizniki kimligini biliş uçun röyxatni oçing.
+questions:
+bizning viloyatdagi vakil
+hududiy vakillar
+jamğarma filiali
+jamğarma bölimi
+samarqanddagi vakil
+tumanimizda kim bor
+viloyatdagi vakil
+hududdagi vakil kim
+
+[bank]
+label: Bank rekvizitlari
+text:
+Jamğarma rekvizitlari saytning alohida sahifasida berilgan. Ssudani faqat şartnomangizda körsatilgan rekvizit va usul böyiça qaytaring.
+questions:
+jamğarma rekvizitlari
+bank rekvizitlari
+hisob raqami
+jamğarma stiri
+inn
+
+[scam]
+label: Yordam uçun pul söraşyapti
+attach: anticorruption
+text:
+Vositaçilarga pul bermang, pasport maʼlumotlari va SMS-kodlarni aytmang. Ariza böyiça qarorni vositaçi emas, “Mahalla yettiligi” qabul qiladi.
+Qaror uçun pul yoki sovğa söraşsa, xabar bering. Korrupsiya haqidagi murojaatlarni alohida bot qabul qiladi.
+questions:
+mendan pul söraşyapti
+pora söraşyapti
+subsidiya uçun pul talab qilişyapti
+korrupsiya haqida xabar beriş
+firibgarlar
+vositaçi pul sörayapti
+pora
+otkat
+
+[operator]
+label: Operatorga yoziş
+attach: operator
+text:
+Jamğarma operatori Telegramda javob beradi. Tugmani bosing, çat oçiladi. Javob şu yerga keladi.
+questions:
+operator
+odam bilan gaplaşmoqçiman
+tirik odam kerak
+operatorga yoziş
+xodim bilan boğlaniş
+telegram bot
+mutaxassis kerak
+maslahatçi
+operator bilan gaplaşiş
+
+[bot]
+label: Kimsan va nima qila olasan
+text:
+Men Jamğarma saytidagi maʼlumot beruvçi yordamçiman. Qanday yordam borligini, ariza qanday berilişini va ssuda qanday qaytarilişini aytaman.
+Qonun bilan soliştirilgan tayyor matnlar bilan javob beraman, özimdan heç nima töqimayman. Javob bölmasa, şunday deb aytaman va operatorni taklif qilaman.
+Men şaxsiy maʼlumotlarni körmayman, ariza qabul qilmayman va kimga yordam berişni hal qilmayman.
+questions:
+sen kimsan
+siz kimsiz
+robotmisan
+nima qila olasan
+odammisan
+sunʼiy intellektmisan
+isming nima
+
+[hello]
+label: Assalomu alaykum!
+text:
+Assalomu alaykum! Savolingizni öz sözingiz bilan yozing yoki mavzuni tanlang.
+questions:
+assalomu alaykum
+salom
+xayrli kun
+xayrli tong
+xayrli keç
+
+[thanks]
+label: Arzimaydi!
+text:
+Arzimaydi! Yana savol bölsa, şu yerdaman.
+questions:
+rahmat
+katta rahmat
+tuşunarli rahmat
+xayr
+sog böling

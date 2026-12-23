@@ -1,4 +1,4 @@
-{% load static i18n wagtailcore_tags site_tags %}<!DOCTYPE html>
+{% load static i18n wagtailcore_tags site_tags assistant_tags %}<!DOCTYPE html>
 {% with site=settings.core.SiteSettings %}
 <html lang="{{ html_lang }}">
 <head>
@@ -35,6 +35,7 @@
         <span class="back-to-top__icon">{% icon "arrow-up" %}</span>
         <span class="back-to-top__label"><span>{% translate "Back to top" %}</span></span>
     </button>
+    {% block assistant %}{% assistant_widget page %}{% endblock %}
 </body>
 </html>
 {% endwith %}

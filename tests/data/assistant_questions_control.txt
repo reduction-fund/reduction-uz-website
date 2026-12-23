@@ -1,0 +1,102 @@
+# Контрольные вопросы: составлены до последней настройки поиска, по ним его не настраивали.
+# Формат тот же, что в assistant_questions.txt.
+ru | loan-howto | где и как оформляется ссуда от вашего фонда
+ru | loan-equipment | муж плотник, хотим взять ссуду на инструменты
+ru | loan-amount | сколько денег максимум можно занять у фонда
+ru | loan-farm/helper-farm | ссуда на орошение огорода
+ru | loan-interest/loan | ссуда беспроцентная?
+ru | repay | можно ли платить за ссуду через click
+ru | repay-late | не могу вовремя вернуть ссуду
+ru | debt-check | как узнать сколько я должен фонду
+ru | subsidy | что такое субсидия и кому её дают
+ru | subsidy-greenhouse | дадут деньги на парник и семена?
+ru | subsidy-solar | хотим установить солнечные панели дома
+ru | subsidy-apprentice | я мастер, беру учеников, что мне положено
+ru | subsidy-homeworkers | возмещаете ли расходы на зарплату надомникам
+ru | subsidy-exprisoner | помощь бывшим заключённым
+ru | compensation-silk | компенсация сезонным рабочим шелководства
+ru | grant | что такое грант и кому он положен
+ru | difference | чем отличается ссуда от субсидии
+ru | who | безработным помогаете?
+ru | apply | хочу подать заявку онлайн
+ru | documents | нужны ли справки
+ru | review-time | когда рассмотрят мою заявку
+ru | status | что с моей заявкой
+ru | refusal | почему мне отказали
+ru | once | можно ли получить помощь второй раз
+ru | contacts | где находится ваш офис
+ru | regions | представитель фонда в Самарканде
+ru | scam | с меня требуют взятку за субсидию
+ru | hokim-assistant | кто такой помощник хокима
+ru | bank | реквизиты банковского счёта фонда
+ru | bhm | чему равна базовая расчётная величина
+uz-latn | loan | qanday ssudalar bor
+uz-latn | loan-howto | ssudani rasmiylashtirish tartibi
+uz-latn | loan-equipment | hunarmandman, dastgoh olishga ssuda kerak
+uz-latn | loan-amount | ssuda necha yilga beriladi
+uz-latn | loan-interest | ssuda foizsiz beriladimi
+uz-latn | repay | click orqali ssuda to'lash
+uz-latn | repay-late | ssuda to'lovi kechiksa jarima bormi
+uz-latn | repay-early | ssudani muddatidan oldin yopsam bo'ladimi
+uz-latn | subsidy | subsidiya nima degani
+uz-latn | subsidy-greenhouse | teplitsa uchun subsidiya
+uz-latn | subsidy-coop | kooperativga a'zo bo'lish uchun ulush puli
+uz-latn | subsidy-website | internet sayt ochishga subsidiya
+uz-latn | grant | grant nima va kimga beriladi
+uz-latn | who | men ishsizman, menga yordam berasizlarmi
+uz-latn | registry | ijtimoiy reyestr nima
+uz-latn | apply | subsidiyaga ariza yozmoqchiman
+uz-latn | documents | hujjatlar ro'yxati
+uz-latn | review-time | arizani ko'rib chiqish muddati
+uz-latn | refusal | nega rad javobi berildi
+uz-latn | contacts | ish vaqtingiz qachon
+uz-latn | regions | Buxorodagi vakil telefoni
+uz-latn | scam | subsidiya uchun pul so'rashyapti
+uz-latn | bot | sen robotmisan
+uz-latn | thanks | katta rahmat
+uz-cyrl | loan | қандай ссудалар берилади
+uz-cyrl | loan-howto/apply | қарз олмоқчиман қаерга мурожаат қиламан
+uz-cyrl | loan-equipment | ускуна сотиб олиш учун ссуда
+uz-cyrl | loan-interest | ссуда фоизсизми
+uz-cyrl | repay | ссудани қайтариш тартиби
+uz-cyrl | repay-defer | тўловни кечиктириб турса бўладими
+uz-cyrl | debt-check | ссуда қарзим қанча қолди
+uz-cyrl | subsidy-homeworkers | касаначиларга субсидия
+uz-cyrl | subsidy-exprisoner | озодликдан маҳрум этиш жойидан келганларга ёрдам
+uz-cyrl | subsidy-silk | пилла учун субсидия
+uz-cyrl | nonreturn | субсидия қайтариладими
+uz-cyrl | status | аризам ҳолатини қандай билсам бўлади
+uz-cyrl | once | иккинчи марта ссуда олса бўладими
+uz-cyrl | other-purpose | даволаниш учун пул берасизларми
+uz-cyrl | regions | Наманган вилояти вакили
+en | loan | what loans do you offer
+en | loan-howto | how to apply for a loan
+en | loan-amount | how much can I borrow
+en | loan-interest/loan | is the loan interest free
+en | repay | ways to repay the loan
+en | repay-early | can I repay early
+en | subsidy | what is a subsidy
+en | subsidy-homeworkers | subsidy for employers of home-based workers
+en | nonreturn | do I need to give the subsidy back
+en | not-in-registry | I am not in the social registry
+en | apply | how to apply for help
+en | status | check my application status
+en | regions | representative in Andijan
+en | scam | someone asked me for money to get a grant
+en | laws | which law regulates the fund
+ru | loan-howto | kak vzyat ssudu v fonde
+ru | documents | kakie dokumenti nujni
+ru | contacts | nomer telefona fonda
+ru | repay | kak oplatit ssudu
+uz-cyrl | loan-howto | ssudani qanday olish mumkin
+ru | - | сколько стоит билет на самолёт
+ru | - | кто президент Франции
+ru | - | как похудеть за неделю
+ru | - | расскажи анекдот
+uz-latn | - | bugun nima ovqat pishirsam
+uz-latn | - | haydovchilik guvohnomasini qanday olaman
+uz-cyrl | - | об-ҳаво қандай
+uz-cyrl | other-purpose/- | машина сотиб олмоқчиман нархи қанча
+en | - | how to learn python
+en | - | tell me a joke
+en | - | who won the election

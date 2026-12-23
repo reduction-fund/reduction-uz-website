@@ -31,6 +31,9 @@ if [ "${DJANGO_MIGRATE:-0}" = "1" ]; then
     if [ "${DJANGO_IMPORT_GOVUZ:-1}" = "1" ]; then
         python manage.py import_govuz --once || echo "Перенос с gov.uz не выполнен — см. журнал выше" >&2
     fi
+    # База ответов помощника: загружается один раз для каждой версии файлов assistant/seed,
+    # правки сотрудников сохраняются. Без неё сайт работает как обычно.
+    python manage.py load_assistant --once || echo "База помощника не загружена — см. журнал выше" >&2
     # Файлы, которые уже стоят на сайте, — в реестр опубликованных (core/published_files.py).
     python manage.py check_published_files --register-only \
         || echo "Реестр опубликованных файлов не дополнен — см. журнал выше" >&2

@@ -76,6 +76,7 @@ pip-audit -r requirements/lock.txt
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Установка на VPS, TLS, обновления, резервные копии |
 | [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) | Все переменные окружения |
 | [docs/EDITOR_GUIDE.md](docs/EDITOR_GUIDE.md) | Инструкция для редакторов и переводчиков: страницы, разделы и подразделы |
+| [docs/ASSISTANT.md](docs/ASSISTANT.md) | «Помощник Фонда» на сайте: правка ответов, статистика, устройство |
 | [docs/TELEGRAM_BOT.md](docs/TELEGRAM_BOT.md) | Telegram-бот «Антикоррупция»: настройка, ответы заявителям, запуск в VS Code |
 | [SECURITY.md](SECURITY.md) | Меры безопасности и порядок сообщения об уязвимостях |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Что нужно подтвердить у фонда |
