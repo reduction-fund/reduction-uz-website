@@ -95,6 +95,29 @@ def test_sums_in_every_language(client, lang, sum_text):
     assert sum_text in texts(get(client, "a/loan-equipment", lang).json())
 
 
+@pytest.mark.parametrize(
+    ("lang", "note"),
+    [
+        ("uz-latn", ("440 000 söm", "1 sentabr 2026")),
+        ("uz-cyrl", ("440 000 сўм", "1 сентябр 2026")),
+        ("ru", ("440 000 сумов", "1 сентября 2026")),
+        ("en", ("440,000 soums", "1 September 2026")),
+    ],
+)
+def test_base_amount_and_its_date_are_shown(client, lang, note):
+    for name in ("a/loan-equipment", "a/bhm"):
+        data = texts(get(client, name, lang).json()).replace("\u00a0", " ")
+        assert all(part in data for part in note), name
+
+
+def test_translations_are_marked_as_unofficial(client):
+    for lang, mark in (("ru", "перевод неофициальный"), ("en", "unofficial translation")):
+        assert mark in texts(get(client, "a/loan", lang).json())
+    for lang in ("uz-latn", "uz-cyrl"):
+        assert "tarjima" not in texts(get(client, "a/loan", lang).json())
+        assert "таржима" not in texts(get(client, "a/loan", lang).json())
+
+
 def test_no_sums_without_base_amount(client):
     AssistantSettings.objects.update(base_amount=None, min_wage=None)
     data = texts(get(client, "a/loan-equipment").json())
@@ -387,6 +410,33 @@ def test_widget_disappears_when_disabled(client, django_capture_on_commit_callba
         options.save()
     html = client.get("/ru/").content.decode()
     assert "data-assistant" not in html and "assistant.js" not in html
+
+
+def test_switching_off_keeps_answers_settings_and_counters(client):
+    Answer.objects.filter(key="loan").update(text_ru="<p>Исправлено сотрудником</p>")
+    AssistantSettings.objects.update(base_amount=500_000, operator_url="https://t.me/example")
+    get(client, "a/loan")
+
+    def stored():
+        options = AssistantSettings.objects.values().get()
+        options.pop("enabled")
+        return (
+            options,
+            list(Answer.objects.order_by("key").values()),
+            list(LegalSource.objects.values()),
+            list(AssistantCounter.objects.values()),
+        )
+
+    before = stored()
+    assert before[3]
+    for enabled, status in ((False, 404), (True, 200)):
+        options = AssistantSettings.objects.get()
+        options.enabled = enabled
+        options.save()
+        call_command("load_assistant", "--once")  # выполняется при каждом запуске сайта
+        assert stored() == before
+        assert get(client, "home").status_code == status
+    assert "Исправлено сотрудником" in texts(get(client, "a/loan").json())
 
 
 def test_site_works_when_the_assistant_fails(client, monkeypatch):

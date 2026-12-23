@@ -95,6 +95,80 @@ def test_every_answer_with_figures_has_a_legal_basis(lang):
             assert item["values"]["points"], item["key"]
 
 
+def answer_text(item, lang: str) -> str:
+    suffix = field_suffix(lang)
+    return f"{item['values'][f'label_{suffix}']}\n{item['values'][f'facts_{suffix}']}\n" + plain(
+        item["values"][f"text_{suffix}"]
+    )
+
+
+# Места, которые закон допускает понимать по-разному: помощник их не толкует, а отправляет к Фонду.
+UNCLEAR = (
+    "subsidy-coop",
+    "subsidy-homeworkers",
+    "grant",
+    "subsidy-silk",
+    "review-time",
+    "bhm",
+    "other-purpose",
+)
+
+
+@pytest.mark.parametrize("key", UNCLEAR)
+def test_unclear_clauses_are_left_to_the_fund(key):
+    item = next(item for item in SEED["answers"] if item["key"] == key)
+    asks = {
+        "uz-latn": r"Jamğarmadan aniqlaştiring",
+        "uz-cyrl": r"Жамғармадан аниқлаштиринг",
+        "ru": r"уточните (?:это |его )?у Фонда",
+        "en": r"[Cc]heck (?:this )?with the Fund",
+    }
+    for lang in LANGS:
+        assert re.search(asks[lang], answer_text(item, lang)), lang
+    assert "operator" in item["next"]
+
+
+@pytest.mark.parametrize(
+    ("lang", "phrases"),
+    [
+        ("uz-latn", ("avtomatik", "30 foizgaça", "Jamğarma ustavi", "masalan, tikuv", "zarur bölsa joyiga")),
+        ("uz-cyrl", ("автоматик", "30 фоизгача", "Жамғарма устави", "масалан, тикув", "зарур бўлса жойига")),
+        ("ru", ("автоматическ", "До 30 %", "устав Фонда", "например, на швейную", "при необходимости приходит")),
+        ("en", ("automatic", "Up to 30%", "Fund’s charter", "for example a sewing", "visits the site if needed")),
+    ],
+)
+def test_answers_do_not_say_more_than_the_law(lang, phrases):
+    """Слова, которых в Положении нет или которые передавали его неточно."""
+    text = "\n".join(answer_text(item, lang) for item in SEED["answers"])
+    assert [phrase for phrase in phrases if phrase in text] == []
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_soums_are_written_only_where_the_law_names_them(lang):
+    """Остальные суммы в сумах считаются по БРВ и МРОТ из настроек, поэтому не устаревают в тексте."""
+    pattern = re.compile(r"\b(?:сум(?:а|ов)?|söm\w*|сўм\w*|soums?)\b")
+    assert {item["key"] for item in SEED["answers"] if pattern.search(answer_text(item, lang))} == {"subsidy-coop"}
+
+
+def test_uzbek_latin_uses_the_new_letters():
+    old = re.compile(r"[oOgG][ʻ‘’'`]|[sS][hH]|[cC][hH]|[wW]")
+    for item in SEED["answers"]:
+        assert not old.search(answer_text(item, "uz-latn")), item["key"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_assistant_does_not_call_itself_artificial_intelligence(lang):
+    says = {
+        "uz-latn": "sunʼiy intellekt emasman",
+        "uz-cyrl": "сунъий интеллект эмасман",
+        "ru": "Я не искусственный интеллект",
+        "en": "I am not artificial intelligence",
+    }
+    texts = {item["key"]: answer_text(item, lang) for item in SEED["answers"]}
+    assert says[lang] in texts.pop("bot")
+    assert not re.search("intelle[ck]t|интеллект|нейросет", " ".join(texts.values()), re.IGNORECASE)
+
+
 # ---------- Загрузка ----------
 
 

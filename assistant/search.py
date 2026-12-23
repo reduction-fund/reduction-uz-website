@@ -79,8 +79,9 @@ class Found:
 class LanguageIndex:
     """Ответы, страницы и пункты закона на одном языке."""
 
-    def __init__(self, lang: str, entries: list[Entry], own_words: frozenset[str] = frozenset()):
+    def __init__(self, lang: str, entries: list[Entry], own_words: frozenset[str] = frozenset(), exact=None):
         self.entries = entries
+        self.exact: dict[str, str] = exact or {}  # вопрос слово в слово → адрес ответа
         self.own_words = own_words | textnorm.FILLERS_BY_FAMILY[textnorm.family(lang)]
         frequency = Counter()
         for entry in entries:
@@ -177,6 +178,19 @@ def _answer_entries(lang: str) -> list[Entry]:
     return entries
 
 
+def _exact_questions(lang: str) -> dict[str, str]:
+    """Названия ответов и вопросы из поля «Как об этом спрашивают»: по ним ответ находится всегда."""
+    answers = [answer for answer in Answer.objects.filter(live=True) if answer.value("label", lang)]
+    result: dict[str, str] = {}
+    for split in (textnorm.raw_words, textnorm.words):  # сначала дословно, затем без слов-пустышек
+        for name in ("label", "questions"):
+            for answer in answers:
+                for phrase in answer.value(name, lang).splitlines():
+                    if words := split(phrase):
+                        result.setdefault(" ".join(words), f"a/{answer.key}")
+    return result
+
+
 def _own_words(lang: str) -> frozenset[str]:
     """Слова, которые встречаются в ответах на этом языке: по ним узнаём язык вопроса."""
     result: set[str] = set()
@@ -217,7 +231,7 @@ class Index:
             entries = _answer_entries(lang) + _page_entries(lang)
             if lang in UZBEK:  # официальный текст закона — на узбекском
                 entries += _law_entries(lang)
-            self.languages[lang] = LanguageIndex(lang, entries, _own_words(lang))
+            self.languages[lang] = LanguageIndex(lang, entries, _own_words(lang), _exact_questions(lang))
 
 
 _lock = threading.Lock()
@@ -265,9 +279,24 @@ def question_words(text: str, lang: str) -> list[str]:
     return [word for word in words if word not in GREETINGS] or words
 
 
+def _answer(text: str, lang: str, node: str, score: float, answers: list[Match]) -> Found:
+    if node[2:] in SMALL_TALK:
+        return Found("answer", lang, [node], score)
+    similar = [match.entry.node for match in answers if _is_close(match) and match.entry.node != node][:SIMILAR]
+    if node == REGIONS_NODE and (region := region_node(text, lang)):
+        return Found("page", lang, [region], score)
+    return Found("answer", lang, [node], score, similar)
+
+
 def ask(text: str, page_lang: str) -> Found:
     """Находит ответ. Язык ответа — язык вопроса, если он узнан, иначе язык страницы."""
     index = get_index()
+    for asked in (" ".join(textnorm.raw_words(text)), " ".join(textnorm.words(text))):
+        for lang in possible_languages(text, page_lang):
+            if node := index.languages[lang].exact.get(asked):
+                found = index.languages[lang].search(question_words(text, lang))
+                return _answer(text, lang, node, 1.0, [match for match in found if match.entry.kind == "answer"])
+
     results = {}
     for lang in possible_languages(text, page_lang):
         words = question_words(text, lang)
@@ -288,13 +317,7 @@ def ask(text: str, page_lang: str) -> Found:
     laws = [match for match in found if match.entry.kind == "law"]
     close = [match.entry.node for match in answers if _is_close(match)]
     if answers and _is_sure(answers):
-        best = answers[0]
-        if best.entry.small_talk:
-            return Found("answer", lang, [best.entry.node], best.score)
-        similar = [node for node in close if node != best.entry.node][:SIMILAR]
-        if best.entry.node == REGIONS_NODE and (node := region_node(text, lang)):
-            return Found("page", lang, [node], best.score)
-        return Found("answer", lang, [best.entry.node], best.score, similar)
+        return _answer(text, lang, answers[0].entry.node, answers[0].score, answers)
     if pages and pages[0].score >= SURE_PAGE:
         return Found("page", lang, [pages[0].entry.node], pages[0].score, close[:SIMILAR])
     if close:

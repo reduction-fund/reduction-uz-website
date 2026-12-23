@@ -7,7 +7,8 @@ from django.utils import translation
 
 from assistant import nodes, search
 from assistant.models import Answer
-from assistant.textnorm import edit_distance, fold, tokens
+from assistant.textnorm import edit_distance, fold, raw_words, tokens
+from core.languages import LANGUAGE_META
 
 DATA = Path(__file__).parent / "data"
 
@@ -59,6 +60,27 @@ def test_control_questions(db):
     assert result["right"] / result["count"] >= 0.8, result
     assert result["offered"] / result["count"] >= 0.93, result
     assert len(result["wrong"]) <= 4, result["wrong"]
+
+
+@pytest.mark.parametrize("lang", LANGUAGE_META)
+def test_recorded_questions_always_open_their_answer(db, lang):
+    """Название ответа и каждая строка «Как об этом спрашивают» ведут именно к этому ответу."""
+    asked = [
+        (text, f"a/{answer.key}")
+        for answer in Answer.objects.all()
+        for text in [answer.value("label", lang), *answer.value("questions", lang).splitlines()]
+    ]
+    assert len(asked) > 400
+    owners: dict[str, set[str]] = {}
+    for text, node in asked:
+        owners.setdefault(" ".join(raw_words(text)), set()).add(node)
+    wrong = []
+    for text, node in asked:
+        found = search.ask(text, lang)
+        region = node == "a/regions" and found.outcome == "page"  # назван регион: сразу его представитель
+        if not region and not (found.outcome == "answer" and found.nodes[0] in owners[" ".join(raw_words(text))]):
+            wrong.append((text, found.nodes))
+    assert wrong == []
 
 
 @pytest.mark.parametrize(

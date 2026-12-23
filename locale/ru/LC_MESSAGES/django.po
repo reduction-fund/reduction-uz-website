@@ -73,6 +73,9 @@ msgstr "Редакция от %(date)s"
 msgid "checked on %(date)s"
 msgstr "сверено %(date)s"
 
+msgid "unofficial translation"
+msgstr "перевод неофициальный"
+
 #, python-format
 msgid "More on the page “%(title)s”"
 msgstr "Подробнее на странице «%(title)s»"
@@ -161,8 +164,8 @@ msgstr "Поиск по сайту"
 msgid "Ask the assistant"
 msgstr "Помощник"
 
-msgid "Answers based on official documents and this website"
-msgstr "Отвечает по официальным документам и сайту"
+msgid "Prepared answers from documents and this website"
+msgstr "Готовые ответы по документам и сайту"
 
 msgid "Clear the conversation"
 msgstr "Очистить диалог"

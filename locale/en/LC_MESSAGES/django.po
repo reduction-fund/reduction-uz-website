@@ -72,6 +72,9 @@ msgstr ""
 msgid "checked on %(date)s"
 msgstr ""
 
+msgid "unofficial translation"
+msgstr ""
+
 #, python-format
 msgid "More on the page “%(title)s”"
 msgstr ""
@@ -151,7 +154,7 @@ msgstr ""
 msgid "Ask the assistant"
 msgstr ""
 
-msgid "Answers based on official documents and this website"
+msgid "Prepared answers from documents and this website"
 msgstr ""
 
 msgid "Clear the conversation"

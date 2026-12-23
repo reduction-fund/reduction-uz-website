@@ -44,6 +44,8 @@ PEOPLE_INLINE = 6
 QUOTE_POINTS = 3
 QUOTE_LIMIT = 1600
 
+TRANSLATED = ("ru", "en")  # акты опубликованы на узбекском, эти тексты — наш перевод
+
 SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 POINT_LINE = re.compile(rf"^(\d+[{SUPERSCRIPTS}]*)\. ?")
 POINT = re.compile(rf"\d+[{SUPERSCRIPTS}]*")
@@ -178,6 +180,8 @@ def _law_block(answer: Answer) -> list[dict]:
         notes.append(gettext("Version of %(date)s") % {"date": ldate(source.edition_date)})
     if source.checked_at:
         notes.append(gettext("checked on %(date)s") % {"date": ldate(source.checked_at)})
+    if get_language() in TRANSLATED:
+        notes.append(gettext("unofficial translation"))
     if notes:
         block["note"] = ", ".join(notes)
     return [block]
@@ -291,7 +295,7 @@ def law_node(key: str) -> dict:
 
 
 def _quote_node(node: str, source, blocks: list[dict], url: str, more: bool, buttons: list[dict]) -> dict:
-    if get_language() in ("ru", "en"):
+    if get_language() in TRANSLATED:
         text = gettext("The official text on lex.uz is published in Uzbek. Below is the original wording.")
         blocks = [{"type": "note", "text": text}, *blocks]
     label = gettext("All clauses on lex.uz") if more else gettext("Open on lex.uz")

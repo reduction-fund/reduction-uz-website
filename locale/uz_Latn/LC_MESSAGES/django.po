@@ -72,6 +72,9 @@ msgstr "Tahriri: %(date)s"
 msgid "checked on %(date)s"
 msgstr "tekşirilgan sana: %(date)s"
 
+msgid "unofficial translation"
+msgstr "norasmiy tarjima"
+
 #, python-format
 msgid "More on the page “%(title)s”"
 msgstr "Batafsil: “%(title)s” sahifasi"
@@ -159,8 +162,8 @@ msgstr "Saytdan qidiriş"
 msgid "Ask the assistant"
 msgstr "Yordamçi"
 
-msgid "Answers based on official documents and this website"
-msgstr "Rasmiy hujjatlar va sayt asosida javob beradi"
+msgid "Prepared answers from documents and this website"
+msgstr "Hujjatlar va sayt asosidagi tayyor javoblar"
 
 msgid "Clear the conversation"
 msgstr "Suhbatni tozalaş"
