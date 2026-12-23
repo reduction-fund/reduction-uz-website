@@ -89,7 +89,7 @@ services:
     networks: [backend, frontend]
 
   nginx:
-    image: nginx:1.30-alpine
+    image: nginx:1.31-alpine
     logging: *logging
     restart: unless-stopped
     # Перечитывание конфигурации раз в 6 часов подхватывает продлённые сертификаты.
