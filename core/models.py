@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import get_language
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel, ObjectList, TabbedInterface
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
@@ -218,3 +219,31 @@ class ContentImport(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class PublishedFile(models.Model):
+    """Реестр опубликованных файлов: что именно и когда было показано на сайте (core/published_files.py).
+
+    Запись остаётся и после удаления файла: по контрольной сумме можно подтвердить, какой
+    документ был опубликован.
+    """
+
+    wagtail_reference_index_ignore = True
+
+    content_type = models.ForeignKey(
+        "contenttypes.ContentType", verbose_name="Тип", on_delete=models.CASCADE, related_name="+"
+    )
+    object_id = models.PositiveBigIntegerField("Номер объекта")
+    name = models.CharField("Файл", max_length=255)
+    sha256 = models.CharField("SHA-256", max_length=64)
+    size = models.PositiveBigIntegerField("Размер, байт")
+    published_at = models.DateTimeField("Впервые опубликован", default=timezone.now)
+    deleted_at = models.DateTimeField("Удалён", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Опубликованный файл"
+        verbose_name_plural = "Опубликованные файлы"
+        constraints = [models.UniqueConstraint(fields=["content_type", "object_id"], name="core_published_file_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.content_type.name} №{self.object_id}, {self.name}"

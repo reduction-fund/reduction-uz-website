@@ -287,6 +287,10 @@ WAGTAILDOCS_SERVE_METHOD = "serve_view"
 WAGTAILDOCS_INLINE_CONTENT_TYPES = ["application/pdf", "text/plain"]
 WAGTAILDOCS_BLOCK_EMBEDDED_CONTENT = True
 
+# Опубликованные файлы не заменяются: новая редакция — новый файл (core/published_files.py)
+WAGTAILIMAGES_IMAGE_FORM_BASE = "core.media_forms.ImageForm"
+WAGTAILDOCS_DOCUMENT_FORM_BASE = "core.media_forms.DocumentForm"
+
 # Публичная регистрация отсутствует; сброс пароля работает только при настроенной почте.
 WAGTAIL_PASSWORD_RESET_ENABLED = bool(env("EMAIL_HOST"))
 WAGTAILADMIN_COMMENTS_ENABLED = True

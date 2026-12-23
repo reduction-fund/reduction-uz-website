@@ -12,6 +12,7 @@ from wagtail.models import Page
 from wagtail.search import index
 
 from core.blocks import BodyBlock
+from core.published_files import VideoForm
 from news.models import paginate
 from pages.models import CONTAINER_PAGE_TYPES, SectionMenuMixin
 
@@ -88,6 +89,8 @@ class Video(models.Model):
         FieldPanel("poster"),
         FieldPanel("description"),
     ]
+
+    base_form_class = VideoForm  # опубликованный файл не заменяется
 
     class Meta:
         ordering = ["-created_at"]

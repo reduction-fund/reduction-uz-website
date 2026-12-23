@@ -6,11 +6,11 @@ class CoreConfig(AppConfig):
     verbose_name = "Ядро сайта"
 
     def ready(self) -> None:
-        from . import checks  # noqa: F401 — регистрирует системные проверки
+        from . import checks, pagecache, published_files  # noqa: F401 — checks регистрирует системные проверки
         from .languages import register_language_info
-        from .pagecache import connect_signals
         from .uploads import prepare_upload_temp_dir
 
         register_language_info()
-        connect_signals()
+        pagecache.connect_signals()
+        published_files.connect_signals()
         prepare_upload_temp_dir()
