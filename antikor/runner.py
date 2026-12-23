@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.db import close_old_connections, connection
+from django.utils import timezone
 
 from . import texts
 from .bot import AppealBot
@@ -21,6 +22,7 @@ from .telegram import TelegramAPI, TelegramError, TelegramNetworkError
 logger = logging.getLogger("antikor")
 
 PENDING_INTERVAL = 30  # секунд между попытками дослать темы, карточки и сообщения после сбоев
+ALBUM_POLL_TIMEOUT = 1  # секунд: пока ответ-альбом ждёт остальные части, опрашиваем Telegram чаще
 BACKGROUND_WORKERS = 4  # потоки для второстепенных вызовов Telegram (ответ на нажатие, реакции)
 COMMAND_LANGUAGES = [(None, "ru"), ("ru", "ru"), ("uz", "uz-latn"), ("en", "en")]
 
@@ -133,8 +135,10 @@ class BotRunner:
         if config.group_id != self.checked_group:
             self.check_group(config)
         bot = AppealBot(self.api, config.group_id, config.reviewer_ids, background=self.background)
+        polled_at = timezone.now()
+        timeout = min(ALBUM_POLL_TIMEOUT, self.poll_timeout) if bot.waiting_albums().exists() else self.poll_timeout
         try:
-            updates = self.api.get_updates(self.offset, timeout=self.poll_timeout)
+            updates = self.api.get_updates(self.offset, timeout=timeout)
         except TelegramError as exc:
             if exc.error_code == 401:
                 self.report("unauthorized", "Telegram отклонил токен. Проверьте его в админке.", logging.ERROR)
@@ -166,6 +170,10 @@ class BotRunner:
             except Exception:
                 # Не записываем содержимое: в нём персональные данные.
                 logger.exception("Ошибка при обработке обновления %s", update.get("update_id"))
+        try:
+            bot.release_albums(polled_at)
+        except Exception:
+            logger.exception("Ошибка при отправке альбома")
         if time.monotonic() >= self.next_pending_check:
             self.next_pending_check = time.monotonic() + PENDING_INTERVAL
             try:
