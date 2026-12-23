@@ -22,7 +22,7 @@ jobs:
     name: Линтеры и аудит безопасности
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -65,7 +65,7 @@ jobs:
       POSTGRES_USER: reduction
       POSTGRES_PASSWORD: ci-only-password
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -109,7 +109,7 @@ jobs:
     name: Сборка образа и проверка конфигурации
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: docker compose config
