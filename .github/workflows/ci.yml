@@ -38,7 +38,7 @@ jobs:
       - name: Bandit
         run: bandit -c pyproject.toml -r . -q
       - name: ShellCheck
-        run: shellcheck deploy/scripts/*.sh docker/entrypoint.sh
+        run: shellcheck deploy/scripts/*.sh deploy/server/reduction-deploy deploy/server/reduction-deploy-ssh docker/entrypoint.sh
       - name: Уязвимости зависимостей (pip-audit)
         # CVE-2026-137940 (Pillow, модуль ImageMath): исправленной версии на PyPI пока нет. Сайт, Wagtail
         # и Willow этот модуль не используют — это проверяет tests/test_dependencies.py.
@@ -104,6 +104,9 @@ jobs:
           DJANGO_ADMIN_PATH: ci-${{ github.run_id }}
       - name: Pytest
         run: pytest
+      - name: Возврат прежней версии при сбое развёртывания
+        # Сценарий работает только от root, поэтому эти тесты в общем прогоне пропускаются.
+        run: sudo env "PATH=$PATH" DJANGO_SETTINGS_MODULE=config.settings.test "$(command -v python)" -m pytest -p no:cacheprovider tests/test_deploy_script.py
 
   docker:
     name: Сборка образа и проверка конфигурации
