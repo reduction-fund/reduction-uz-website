@@ -118,6 +118,7 @@ _SYNONYMS = """
 семена семян рассада саженцы urug уруғ kochat кўчат seeds seedlings
 аренда аренду арендовать ijara ижара rent lease renting
 ученик ученика учеников ученики shogird шогирд apprentice apprentices
+руководство руководитель директор начальник rahbar rahbariyat раҳбар раҳбарият leadership director
 ремесленник ремесленнику ремесленников hunarmand ҳунарманд artisan craftsman
 надомник надомников надомного kasanachi касаначи
 кокон коконы коконов пилла pilla cocoon cocoons

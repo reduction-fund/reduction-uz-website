@@ -3,7 +3,8 @@
 
 .assistant-panel {
     position: fixed; inset: auto 20px 20px auto; z-index: 60;
-    width: min(420px, calc(100vw - 40px)); height: min(680px, calc(100dvh - 40px)); max-width: none; max-height: none;
+    width: min(420px, calc(100vw - 40px)); max-width: none; max-height: none;
+    height: min(680px, calc(100vh - 40px)); height: min(680px, calc(100dvh - 40px));  /* первое — для браузеров без dvh */
     margin: 0; padding: 0; overflow: hidden;
     border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text);
     box-shadow: var(--shadow-lg); font-size: 15px; line-height: 1.5;
@@ -76,10 +77,11 @@
     transition: border-color .2s, background-color .2s, color .2s;
 }
 .assistant-choice .icon { color: var(--primary); }
-.assistant-choice--primary { border-color: transparent; background: var(--brand-gradient-strong); color: #fff; }
+.assistant-choice--primary, .assistant-choice--primary:hover { border-color: transparent; background: var(--brand-gradient-strong); color: #fff; }
 .assistant-choice--primary .icon { color: inherit; }
 .assistant-choices__title { margin: 14px 0 -2px; color: var(--text-muted); font-size: 13px; font-weight: 600; }
 
+.assistant-rate:focus { outline: none; }
 .assistant-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; color: var(--text-muted); font-size: 13px; }
 .assistant-rate button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 600; }
 .assistant-rate .icon { width: 15px; height: 15px; }
@@ -118,15 +120,26 @@
 
 /* ---------- Телефон: на весь экран ---------- */
 @media (max-width: 640px) {
-    .assistant-panel { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+    .assistant-panel { inset: 0; width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
     .assistant-head { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
     .assistant-lock { overflow: hidden; }
 }
 @media (max-width: 350px) {
     .assistant-choices--tiles { grid-template-columns: minmax(0, 1fr); }
+    .assistant-bar .icon { display: none; }  /* иначе «Оператор» не помещается */
 }
 @media (max-height: 420px) {
     .assistant-head p, .assistant-note { display: none; }
+}
+/* Повёрнутый телефон: окно во всю высоту, переходы и поле вопроса — в одну строку */
+@media (min-width: 641px) and (max-height: 420px) {
+    .assistant-panel { inset: 0 0 0 auto; width: min(620px, 100vw); height: 100vh; height: 100dvh; border-width: 0 0 0 1px; border-radius: 0; }
+    .assistant-head { padding-block: 4px; }
+    .assistant-foot { display: flex; align-items: center; gap: 10px; padding-block: 8px; }
+    .assistant-bar { flex: none; margin: 0; }
+    .assistant-form { flex: 1; min-width: 0; }
+    .assistant-form input { min-width: 0; height: 40px; }
+    .assistant-form button { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .assistant-panel[open], .assistant-msg, .assistant-wait i { animation: none; }

@@ -13,6 +13,8 @@ menga nima beriladi
 nimadan boşlaş kerak
 tanlaşga yordam bering
 qanday yordam olsam böladi
+pul kerak
+pul kerak nima qilay
 
 [helper-start]
 label: Öz işimni boşlayman
@@ -24,6 +26,9 @@ biznes boşlaş
 qanday qilib biznes oçsam böladi
 tadbirkor bölmoqçiman
 işsizman özim uçun işlamoqçiman
+sex oçmoqçiman
+ustaxona oçmoqçiman
+öz işim uçun pul
 
 [helper-farm]
 label: Tomorqa, issiqxona, suğoriş
@@ -597,6 +602,8 @@ kimlarga yordam beriladi
 işsizlarga yordam
 işsizman yordam bera olasizmi
 kam taʼminlangan oilalarga yordam
+pensionerlar yordam olişi mumkinmi
+işim yöq
 
 [not-in-registry]
 label: Ijtimoiy reyestrda yöqman
@@ -723,6 +730,7 @@ arizam nima böldi
 ariza qaysi bosqiçda
 nega javob yöq
 ariza berdim kutyapman
+arizam tasdiqlandimi
 
 [refusal]
 label: Nega rad etiladi va nima qiliş kerak
@@ -900,6 +908,9 @@ telefon raqami
 işonç telefoni
 elektron poçta
 qanday qönğiroq qilaman
+qayerga qönğiroq qilaman
+qayerda joylaşgansiz
+iş tartibi
 
 [regions]
 label: Hududlardagi vakillar

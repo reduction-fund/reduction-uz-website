@@ -7,7 +7,7 @@
     </button>
     <template>
         <dialog class="assistant-panel" aria-labelledby="assistant-title">
-            <header class="assistant-head">
+            <div class="assistant-head">
                 <span class="assistant-head__mark">{% icon "chat" %}</span>
                 <div class="assistant-head__text">
                     <h2 id="assistant-title" tabindex="-1">{{ options.name }}</h2>
@@ -15,7 +15,7 @@
                 </div>
                 <button type="button" data-action="clear" aria-label="{% translate "Clear the conversation" %}" title="{% translate "Clear the conversation" %}">{% icon "trash" %}</button>
                 <button type="button" data-action="close" aria-label="{% translate "Close the assistant" %}" title="{% translate "Close the assistant" %}">{% icon "close" %}</button>
-            </header>
+            </div>
             <div class="assistant-log" role="log" aria-live="polite" aria-label="{% translate "Conversation" %}" tabindex="0"></div>
             <div class="assistant-foot">
                 <div class="assistant-bar">
