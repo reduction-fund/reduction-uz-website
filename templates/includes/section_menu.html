@@ -13,6 +13,7 @@
         </ul>
     </div>
     {# Телефон и планшет: тот же список свёрнут в одну строку над текстом страницы #}
+    <h2 class="section-menu__compact-title"><span class="visually-hidden">{{ section_menu.section.title }}</span></h2>
     <details class="section-menu__compact">
         <summary>
             {% if section_menu.section.icon %}<span class="section-menu__compact-icon" aria-hidden="true">{% icon section_menu.section.icon %}</span>{% endif %}

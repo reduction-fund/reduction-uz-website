@@ -1,5 +1,5 @@
 {% load wagtailcore_tags %}
-<div class="table-wrap" role="region" tabindex="0"{% if value.caption %} aria-label="{{ value.caption }}"{% endif %}>
+<div class="table-wrap" tabindex="0"{% if value.caption %} role="region" aria-label="{{ value.caption }}"{% endif %}>
     <table class="block-table">
         {% if value.caption %}<caption>{{ value.caption }}</caption>{% endif %}
         <thead><tr>{% for col in value.table.columns %}<th scope="col">{{ col.heading }}</th>{% endfor %}</tr></thead>

@@ -91,6 +91,14 @@ def ldate(value, with_time=False):
     return text
 
 
+@register.filter(expects_localtime=True)
+def isotime(value):
+    """Дата и время для <time datetime="…">: стандарт HTML не допускает микросекунд."""
+    if not value:
+        return ""
+    return value.isoformat(timespec="seconds") if isinstance(value, datetime.datetime) else value.isoformat()
+
+
 @register.filter
 def lmonth(value):
     """Месяц и год на активном языке: «dekabr 2026» (для календаря событий)."""

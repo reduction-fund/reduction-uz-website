@@ -9,7 +9,7 @@
             {% include "includes/breadcrumbs.html" %}
             <h1 class="page-title">{{ page.title }}</h1>
             <p class="article__meta">
-                <time datetime="{{ page.date|date:'c' }}">{{ page.date|ldate:True }}</time>
+                <time datetime="{{ page.date|isotime }}">{{ page.date|ldate:True }}</time>
                 {% for cat in page.categories.all %}<span class="tag">{{ cat.name }}</span>{% endfor %}
             </p>
         </div>

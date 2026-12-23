@@ -5,7 +5,7 @@
         {% else %}<div class="news-card__placeholder" aria-hidden="true"></div>{% endif %}
     </div>
     <div class="news-card__body">
-        <time class="news-card__date" datetime="{{ item.date|date:'c' }}">{{ item.date|ldate }}</time>
+        <time class="news-card__date" datetime="{{ item.date|isotime }}">{{ item.date|ldate }}</time>
         <h3 class="news-card__title"><a href="{% pageurl item %}">{{ item.title }}</a></h3>
         {% if large and item.intro %}<p class="news-card__intro">{{ item.intro }}</p>{% endif %}
     </div>

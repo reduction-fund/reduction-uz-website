@@ -7,7 +7,7 @@
         {% if value.unit %}<span class="data-table__unit">{{ value.unit }}</span>{% endif %}
     </figcaption>
     {% endif %}
-    <div class="table-wrap" role="region" tabindex="0"{% if value.caption %} aria-label="{{ value.caption }}"{% endif %}>
+    <div class="table-wrap" tabindex="0"{% if value.caption %} role="region" aria-label="{{ value.caption }}"{% endif %}>
         <table class="block-table block-table--grid{% if grid.stack %} block-table--stack{% endif %}">
             {% if grid.head %}
             <thead>

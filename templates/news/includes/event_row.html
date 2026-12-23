@@ -1,5 +1,5 @@
 {% load wagtailcore_tags site_tags %}<li class="event-row">
-    <time class="event-row__date" datetime="{{ event.start|date:'c' }}"><span class="event-row__day">{{ event.start|date:"d" }}</span><span class="event-row__month">{{ event.start|lmonth }}</span></time>
+    <time class="event-row__date" datetime="{{ event.start|isotime }}"><span class="event-row__day">{{ event.start|date:"d" }}</span><span class="event-row__month">{{ event.start|lmonth }}</span></time>
     <div class="event-row__main">
         <a class="event-row__title" href="{% pageurl event %}">{{ event.title }}</a>
         <p class="event-row__meta">

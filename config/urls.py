@@ -16,6 +16,7 @@ urlpatterns = [
     path("documents/", include(wagtaildocs_urls)),
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": MultilingualSitemap}}, name="sitemap"),
     path("robots.txt", core_views.robots_txt, name="robots_txt"),
+    path("favicon.ico", core_views.favicon, name="favicon"),
     path("speculation-rules.json", core_views.speculation_rules, name="speculation_rules"),
     path("assistant/", include("assistant.urls")),  # окно «Помощник» обращается сюда
     # Старый сайт использовал префиксы /uz/ и /kaa/: постоянное перенаправление на новую главную.

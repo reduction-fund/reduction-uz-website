@@ -1,15 +1,16 @@
 from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.templatetags.static import static
 from django.utils import translation
 from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 from wagtail.models import Page
 
 from .languages import LANGUAGE_META
 
 
-@require_GET
+@require_safe
 def translation_missing(request, page_id: int):
     """Страница-уведомление: материала на выбранном языке пока нет."""
     try:
@@ -41,7 +42,7 @@ def translation_missing(request, page_id: int):
     )
 
 
-@require_GET
+@require_safe
 @cache_control(max_age=86400, public=True)
 def robots_txt(request):
     lines = [
@@ -55,6 +56,13 @@ def robots_txt(request):
         f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
     ]
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+@require_safe
+@cache_control(max_age=86400, public=True)
+def favicon(request):
+    """Поисковые системы и просмотр PDF ищут значок по этому адресу, не читая разметку страницы."""
+    return redirect(static("img/favicon-32.png"))
 
 
 # Правила предзагрузки (Speculation Rules): браузер начинает готовить страницу, когда
@@ -83,7 +91,7 @@ SPECULATION_RULES = {
 }
 
 
-@require_GET
+@require_safe
 @cache_control(max_age=86400, public=True)
 def speculation_rules(request):
     import json

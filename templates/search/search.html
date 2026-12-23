@@ -6,7 +6,7 @@
 {% translate "Search" as search_title %}
 {% include "includes/page_header.html" with title=search_title current_title=search_title %}
 <div class="container container--narrow page-body">
-    <form class="search-form search-form--page" role="search" action="{% url 'search' %}" method="get">
+    <form class="search-form search-form--page" role="search" aria-label="{% translate 'Search the site' %}" action="{% url 'search' %}" method="get">
         <label class="visually-hidden" for="page-search">{% translate "Search the site" %}</label>
         {% icon "search" "search-form__icon" %}
         <input id="page-search" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="{% translate 'Search the site' %}">
