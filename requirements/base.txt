@@ -5,6 +5,6 @@ psycopg[binary]==3.3.10   # драйвер PostgreSQL
 gunicorn==27.0.1
 whitenoise==6.12.0
 Pillow==13.0.0
-django-axes==9.1.0        # блокировка перебора паролей
+django-axes==9.1.1        # блокировка перебора паролей
 wagtail-2fa==2.0.0        # двухфакторная аутентификация (TOTP) для CMS
 cryptography==51.0.1      # шифрование персональных данных обращений (Fernet)
