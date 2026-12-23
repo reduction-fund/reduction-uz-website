@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 
 import pytest
 from django.contrib.auth.models import Group
@@ -19,6 +20,12 @@ from core.pagecache import current_version
 from pages.models import Person, PersonListPage, StandardPage
 
 LANGS = tuple(LANGUAGE_META)
+MAY_CHANGE = {
+    "uz-latn": "Qonunçilik özgarsa, bu summalar ham özgarişi mumkin.",
+    "uz-cyrl": "Қонунчилик ўзгарса, бу суммалар ҳам ўзгариши мумкин.",
+    "ru": "При изменении законодательства эти суммы могут измениться.",
+    "en": "These amounts may change if the legislation changes.",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -108,6 +115,131 @@ def test_base_amount_and_its_date_are_shown(client, lang, note):
     for name in ("a/loan-equipment", "a/bhm"):
         data = texts(get(client, name, lang).json()).replace("\u00a0", " ")
         assert all(part in data for part in note), name
+
+
+@pytest.mark.parametrize(
+    ("lang", "exprisoner", "silk", "note"),
+    [
+        (
+            "uz-latn",
+            "MHTEKMning 10 baravari (13 600 000 söm)",
+            "MHTEKMning 2 baravaridan (2 720 000 söm)",
+            "1 MHTEKM = 1 360 000 söm. Amal qiliş sanasi: 1 sentabr 2026. "
+            "Qonunçilik özgarsa, bu summalar ham özgarişi mumkin.",
+        ),
+        (
+            "uz-cyrl",
+            "МҲТЭКМнинг 10 баравари (13 600 000 сўм)",
+            "МҲТЭКМнинг 2 бараваридан (2 720 000 сўм)",
+            "1 МҲТЭКМ = 1 360 000 сўм. Амал қилиш санаси: 1 сентябр 2026. "
+            "Қонунчилик ўзгарса, бу суммалар ҳам ўзгариши мумкин.",
+        ),
+        (
+            "ru",
+            "10 МРОТ (13 600 000 сумов)",
+            "2 МРОТ (2 720 000 сумов)",
+            "1 МРОТ = 1 360 000 сумов. Действует с 1 сентября 2026. "
+            "При изменении законодательства эти суммы могут измениться.",
+        ),
+        (
+            "en",
+            "10 minimum wages (13,600,000 soums)",
+            "2 minimum wages (2,720,000 soums)",
+            "1 minimum wage = 1,360,000 soums. In force since 1 September 2026. "
+            "These amounts may change if the legislation changes.",
+        ),
+    ],
+)
+def test_minimum_wage_sums_with_their_date(client, lang, exprisoner, silk, note):
+    """Сумма, дата и предупреждение видны посетителю целиком, а не только сокращение «МРОТ»."""
+    for name, amount in (("a/subsidy-exprisoner", exprisoner), ("a/compensation-silk", silk)):
+        blocks = get(client, name, lang).json()["blocks"]
+        facts = next(block for block in blocks if block["type"] == "facts")
+        values = " | ".join(item["value"] for item in facts["items"]).replace("\u00a0", " ")
+        assert amount in values, name
+        assert note in [block.get("text", "").replace("\u00a0", " ") for block in blocks], name
+
+
+def test_every_language_shows_the_same_sums(client):
+    """Опечатка в сокращении на одном языке убирает сумму: числа сверяются по всем ответам."""
+    with_sums = set()
+    for key in Answer.objects.values_list("key", flat=True):
+        shown = {}
+        for lang in LANGS:
+            text = texts(get(client, f"a/{key}", lang).json()).replace("\u00a0", " ")
+            sums = re.findall(r"(\d{1,3}(?:[ ,]\d{3})+) (?:söm|сўм|сумов|soums)", text)
+            shown[lang] = sorted(re.sub(r"\D", "", value) for value in sums)
+        assert all(sums == shown["ru"] for sums in shown.values()), (key, shown)
+        if shown["ru"]:
+            with_sums.add(key)
+            for lang, warning in MAY_CHANGE.items():
+                assert warning in texts(get(client, f"a/{key}", lang).json()), (key, lang)
+    assert len(with_sums) == 15  # 14 ответов с размером помощи и «Что такое БРВ и МРОТ»
+
+
+# Уточнённые формулировки: проверяется то, что получает посетитель, а не файлы с текстами.
+CORRECTED = {
+    "not-in-registry": (
+        "Nizomda aytilmagan",
+        "Низомда айтилмаган",
+        "в Положении не сказано, что заявитель должен быть",
+        "the Regulation does not say that the applicant must be",
+    ),
+    "review-time": (
+        "unga 3 iş kuni berilgan",
+        "унга 3 иш куни берилган",
+        "для неё указано 3 рабочих дня",
+        "gives it 3 working days",
+    ),
+    "who": (
+        "şartlarini Jamğarmadan aniqlaştiring",
+        "шартларини Жамғармадан аниқлаштиринг",
+        "условия уточните у Фонда",
+        "check the conditions with the Fund",
+    ),
+    "repay": (
+        "Jamğarmaning gov.uz sahifasida",
+        "Жамғарманинг gov.uz саҳифасида",
+        "странице Фонда на gov.uz",
+        "Fund’s page on gov.uz",
+    ),
+    "subsidy-exprisoner": (
+        "hunarmandçilik kabi yönalişlardagi",
+        "ҳунармандчилик каби йўналишлардаги",
+        "в таких направлениях, как",
+        "in areas such as",
+    ),
+    "subsidy-solar": (
+        "Foydalanuvçi sifatida röyxatdan ötib",
+        "Фойдаланувчи сифатида рўйхатдан ўтиб",
+        "как зарегистрированный пользователь",
+        "you are the registered user",
+    ),
+    "apply": (
+        "ariza beruvçining xohişiga köra",
+        "ариза берувчининг хоҳишига кўра",
+        "по желанию заявителя",
+        "at the applicant’s choice",
+    ),
+    "repay-defer": (
+        "imtiyozli davr faqat bitta ssuda turi uçun",
+        "имтиёзли давр фақат битта ссуда тури учун",
+        "Льготный период в Положении есть только",
+        "a grace period for one type only",
+    ),
+    "subsidy-rent": (
+        "ijaraga beruvçiga ötkazadi",
+        "ижарага берувчига ўтказади",
+        "напрямую арендодателю",
+        "pays the landlord directly",
+    ),
+}
+
+
+@pytest.mark.parametrize("key", CORRECTED)
+def test_corrected_wording_is_shown_in_every_language(client, key):
+    for lang, phrase in zip(("uz-latn", "uz-cyrl", "ru", "en"), CORRECTED[key], strict=True):
+        assert phrase in texts(get(client, f"a/{key}", lang).json()), lang
 
 
 def test_translations_are_marked_as_unofficial(client):

@@ -12,6 +12,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "These amounts may change if the legislation changes."
+msgstr "Qonunçilik özgarsa, bu summalar ham özgarişi mumkin."
+
 #, python-format
 msgid "1 BCV = %(amount)s"
 msgstr "1 BHM = %(amount)s"

@@ -71,7 +71,7 @@
             if (run.href && safeUrl(run.href)) target = parent.appendChild(anchor(run.href, ""));
             if (run.b) target = target.appendChild(document.createElement("strong"));
             // Скрытая подпись «откроется в новой вкладке» остаётся последней
-            target.insertBefore(document.createTextNode(run.t), target.querySelector(".visually-hidden"));
+            target.insertBefore(document.createTextNode(run.t), target.querySelector(":scope > .visually-hidden"));
         });
         return parent;
     }

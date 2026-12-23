@@ -131,10 +131,54 @@ def test_unclear_clauses_are_left_to_the_fund(key):
 @pytest.mark.parametrize(
     ("lang", "phrases"),
     [
-        ("uz-latn", ("avtomatik", "30 foizgaça", "Jamğarma ustavi", "masalan, tikuv", "zarur bölsa joyiga")),
-        ("uz-cyrl", ("автоматик", "30 фоизгача", "Жамғарма устави", "масалан, тикув", "зарур бўлса жойига")),
-        ("ru", ("автоматическ", "До 30 %", "устав Фонда", "например, на швейную", "при необходимости приходит")),
-        ("en", ("automatic", "Up to 30%", "Fund’s charter", "for example a sewing", "visits the site if needed")),
+        (
+            "uz-latn",
+            (
+                "avtomatik",
+                "30 foizgaça",
+                "Jamğarma ustavi",
+                "masalan, tikuv",
+                "zarur bölsa joyiga",
+                "reyestrsiz ham",
+                "istalgan vaqt",
+            ),
+        ),
+        (
+            "uz-cyrl",
+            (
+                "автоматик",
+                "30 фоизгача",
+                "Жамғарма устави",
+                "масалан, тикув",
+                "зарур бўлса жойига",
+                "реестрсиз ҳам",
+                "исталган вақт",
+            ),
+        ),
+        (
+            "ru",
+            (
+                "автоматическ",
+                "До 30 %",
+                "устав Фонда",
+                "например, на швейную",
+                "при необходимости приходит",
+                "и без Социального",
+                "в любое время",
+            ),
+        ),
+        (
+            "en",
+            (
+                "automatic",
+                "Up to 30%",
+                "Fund’s charter",
+                "for example a sewing",
+                "visits the site if needed",
+                "does not require the Social",
+                "at any time",
+            ),
+        ),
     ],
 )
 def test_answers_do_not_say_more_than_the_law(lang, phrases):

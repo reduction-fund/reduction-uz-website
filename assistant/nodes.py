@@ -25,7 +25,7 @@ from core.templatetags.site_tags import ldate
 from pages.models import LinkPage, PersonListPage, SectionPage
 from pages.regions import REGIONS
 
-from .amounts import Converter, money
+from .amounts import Converter, amounts_may_change, money
 from .content import (
     body_blocks,
     facts_block,
@@ -125,7 +125,7 @@ def _attached(answer: Answer, options: AssistantSettings) -> tuple[list[dict], l
             facts.append({"name": gettext("Minimum wage"), "value": money(options.min_wage, lang)})
         if facts and options.amounts_since:
             facts.append({"name": gettext("In force since"), "value": ldate(options.amounts_since)})
-        blocks = [{"type": "facts", "items": facts}] if facts else []
+        blocks = [{"type": "facts", "items": facts}, {"type": "note", "text": amounts_may_change()}] if facts else []
         if facts and options.amounts_url:
             blocks.append({"type": "link", "label": gettext("Source document"), "url": options.amounts_url})
         return blocks, []

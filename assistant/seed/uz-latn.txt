@@ -250,6 +250,7 @@ text:
 1. Şartnomangizni oçing: unga summa va sanalar yozilgan qaytariş jadvali ilova qilingan.
 2. Click, Paynet yoki RealPay orqali tölang.
 3. Kvitansiyani saqlab qöying.
+Tölov usullari [Jamğarmaning gov.uz sahifasida](https://gov.uz/oz/mj/pages/davlat-xizmatlarini-ko-rsatish) körsatilgan.
 Dehqon xöjaligiga berilgan ssudada tölovlar, qoida tariqasida, ssuda ajratilgan oydan 6 oy ötgaç boşlanadi.
 Şartnomani topa olmasangiz yoki tölov ötmasa, operatorga yozing.
 questions:
@@ -287,7 +288,7 @@ tölovni vaqtida qilolmadim
 [repay-defer]
 label: Tölovni keçiktiriş mumkinmi
 text:
-Nizomda keçiktiriş faqat bitta ssuda turi uçun bor: dehqon xöjaligiga beriladigan ssudada 6 oylik imtiyozli davr mavjud.
+Nizomda imtiyozli davr faqat bitta ssuda turi uçun bor: dehqon xöjaligiga beriladigan ssudada u 6 oy.
 Boşqa ssudalar böyiça tölovni keyinga suriş tartibi Nizomda yozilmagan. Şartnomangizga qarang va Jamğarma operatoriga yozing.
 questions:
 tölovni keçiktiriş mumkinmi
@@ -374,7 +375,7 @@ Miqdori: BHMning 100 baravarigaça
 Quvvati: 7–10 kVt
 text:
 Yordam uyga quyoş panellarini sotib oliş va örnatişga beriladi.
-Uy sizga yoki oila aʼzongizga tegişli bölişi kerak. Foydalanuvçi sifatida mol-mulk soliğini tölayotgan uyingiz ham töğri keladi.
+Uy sizga yoki oila aʼzongizga tegişli bölişi kerak. Foydalanuvçi sifatida röyxatdan ötib, mol-mulk soliğini tölayotgan uyingiz ham töğri keladi.
 Elektr tarmoqlari korxonasi 3 iş kunida panel örnatiş mumkinligi haqida xulosa beradi. Şartnomada 30 foiz oldindan tölov közda tutilişi mumkin.
 questions:
 quyoş panellari
@@ -484,7 +485,7 @@ Kimga: ozodlikdan mahrum etiş jazosini ötab bölgan fuqarolarga
 Miqdori: MHTEKMning 10 baravari
 Neça marta: bir marta
 text:
-Subsidiya aniq loyihaga beriladi: tadbirkorlik, meʼmorçilik, hunarmandçilik. Arizada loyihani yozing va jazo ötalgani haqida maʼlumot bering. Jamğarma pulni qarordan keyin 3 iş kunida tölaydi.
+Subsidiya tadbirkorlik, meʼmorçilik, hunarmandçilik kabi yönalişlardagi aniq loyihaga beriladi. Arizada loyihani yozing va jazo ötalgani haqida maʼlumot bering. Jamğarma pulni qarordan keyin 3 iş kunida tölaydi.
 questions:
 qamoqdan çiqqanlarga yordam
 sudlanganlarga subsidiya
@@ -576,7 +577,7 @@ text:
 Jamğarma yordamini quyidagilar olişi mumkin:
 - Ijtimoiy reyestrdagi oila aʼzolari;
 - şunday oilalarning öz işini boşlayotgan işsiz aʼzolari;
-- rasmiy daromadi yöq ijara yer egalari — kooperativga uluş uçun;
+- rasmiy daromadi yöq ijara yer egalari — kooperativga uluş uçun (şartlarini Jamğarmadan aniqlaştiring);
 - “Hunarmand” uyuşmasi aʼzosi bölgan hunarmandlar;
 - kasanaçilarga iş beradigan yoki oilalarni örgatadigan tadbirkorlar;
 - pilla yetiştiruvçilar va ipak qurti uruğçilik korxonalari;
@@ -600,13 +601,14 @@ kam taʼminlangan oilalarga yordam
 [not-in-registry]
 label: Ijtimoiy reyestrda yöqman
 text:
-Baʼzi yordam turlari Ijtimoiy reyestrsiz ham beriladi:
+Quyidagi yordam turlari uçun ariza beruvçi Ijtimoiy reyestrda bölişi kerakligi Nizomda aytilmagan:
 - hunarmandlarga — şogird va sayt uçun subsidiya;
 - kasanaçilarni işga oladigan tadbirkorlarga — ssuda va subsidiya;
 - oilalarni örgatadigan tadbirkorlarga — grant;
 - pilla yetiştiruvçilarga — subsidiya va ssuda;
 - jazoni ötab bölgan fuqarolarga — subsidiya;
 - ipak qurti uruğçilik korxonalariga — mavsumiy işçilar iş haqining bir qismi uçun kompensatsiya.
+Bunday yordam sizga töğri kelişini Jamğarmadan aniqlaştiring.
 Asbob-uskuna va dehqon xöjaligi uçun ssuda, issiqxona, suğoriş, uruğ, ijara va quyoş panellari uçun subsidiya faqat reyestrdagi oilalarga beriladi.
 Reyestrda bölmaganlar kooperativ uluşi uçun subsidiya olişi mumkinmi, Jamğarmadan aniqlaştiring.
 questions:
@@ -638,7 +640,7 @@ reyestrga kiritiş
 label: Qanday ariza beriladi
 facts:
 Qayerda: hokim yordamçisida, my.gov.uz da yoki “Onlayn mahalla” platformasida
-Qaçon: istalgan vaqtda
+Qaçon: ariza beruvçining xohişiga köra
 text:
 1. Yordam turini tanlang.
 2. Qulay usulda ariza bering: yaşaş joyingizdagi hokim yordamçisiga, [my.gov.uz](https://my.gov.uz) da yoki [“Onlayn mahalla”](https://online-mahalla.uz/) da.
@@ -695,7 +697,7 @@ Mahalla qaroridan keyin Jamğarmaga beriladigan muddat:
 - 10 iş kuni — issiqxona, suğoriş, uruğ va quyoş panellari şartnomasi;
 - 15 iş kuni — asbob-uskuna, pillaçilik va dehqon xöjaligi uçun ssuda.
 Quyoş panellari uçun elektr tarmoqlari korxonasiga xulosa berişga yana 3 iş kuni beriladi.
-Quyoş panellari böyiça “Mahalla yettiligi” qaysi muddatda qaror qilişi Nizomda körsatilmagan: buni Jamğarmadan aniqlaştiring.
+Quyoş panellari böyiça “Mahalla yettiligi” qaysi muddatda qaror qilişi 15⁷-bandda körsatilmagan, [Nizomning umumiy sxemasida](https://lex.uz/docs/-7428395#-7432712) esa unga 3 iş kuni berilgan. Qaysi muddat amal qilişini Jamğarmadan aniqlaştiring.
 questions:
 ariza qança vaqtda köriladi
 körib çiqiş muddati

@@ -243,6 +243,7 @@ text:
 1. Open your agreement. The repayment schedule with amounts and dates is attached to it.
 2. Pay through Click, Paynet or RealPay.
 3. Keep the receipt.
+The payment methods are listed on the [Fund’s page on gov.uz](https://gov.uz/en/mj/pages/davlat-xizmatlarini-ko-rsatish).
 For dehkan farm loans, payments usually start 6 months after the month the loan is issued.
 If you cannot find your agreement or the payment does not go through, message an operator.
 questions:
@@ -278,7 +279,7 @@ i have no money to pay
 [repay-defer]
 label: Can I postpone payments?
 text:
-The Regulation provides a delay for one type only: dehkan farm loans have a 6-month grace period.
+The Regulation provides a grace period for one type only: for dehkan farm loans it is 6 months.
 It does not describe how to postpone payments on other loans. Check your agreement and message the Fund’s operator.
 questions:
 postpone payment
@@ -358,7 +359,7 @@ Amount: up to 100 BCV
 Capacity: 7–10 kW
 text:
 The subsidy covers buying and installing solar panels at home.
-The home must belong to you or a family member. A home you use and pay property tax on also qualifies.
+The home must belong to you or a family member. A home where you are the registered user and pay property tax also qualifies.
 The power grid company decides within 3 working days whether panels can be installed. The agreement may provide for a 30% advance payment.
 questions:
 solar panels
@@ -466,7 +467,7 @@ For: citizens who have served a prison sentence
 Amount: 10 minimum wages
 How many times: once
 text:
-The subsidy is for a specific project in business, architecture or crafts. Describe the project in the application and include information about the served sentence. The Fund transfers the money within 3 working days of the decision.
+The subsidy is for a specific project in areas such as business, architecture or crafts. Describe the project in the application and include information about the served sentence. The Fund transfers the money within 3 working days of the decision.
 questions:
 help after prison
 subsidy for former prisoners
@@ -557,7 +558,7 @@ text:
 Support from the Fund is available to:
 - members of families in the Social Register;
 - unemployed members of these families who start a business;
-- people who lease land and have no official income: for a share in a cooperative;
+- people who lease land and have no official income: for a share in a cooperative (check the conditions with the Fund);
 - artisans who are members of the “Hunarmand” association;
 - entrepreneurs who hire home-based workers or train families;
 - silkworm raisers and enterprises that produce silkworm eggs;
@@ -578,13 +579,14 @@ help for low-income families
 [not-in-registry]
 label: I am not in the Social Register
 text:
-Some support does not require the Social Register:
+For these types of support, the Regulation does not say that the applicant must be in the Social Register:
 - artisans: subsidies for apprentices and for a website;
 - entrepreneurs who hire home-based workers: a loan and a subsidy;
 - entrepreneurs who train families: a grant;
 - people who raise cocoons: a subsidy and a loan;
 - citizens who have served a sentence: a subsidy;
 - enterprises that produce silkworm eggs: compensation for part of seasonal workers’ wages.
+Check with the Fund whether this support is right for you.
 The equipment loan, the dehkan farm loan, and the subsidies for a greenhouse, irrigation, seeds, rent and solar panels are only for families in the register.
 Check with the Fund whether you can get a cooperative share if you are not in the register.
 questions:
@@ -614,7 +616,7 @@ how to join the registry
 label: How to apply
 facts:
 Where: through the assistant khokim, on my.gov.uz or on the Online Mahalla platform
-When: at any time
+When: at the applicant’s choice
 text:
 1. Choose the type of support.
 2. Apply in the way that suits you: through the assistant khokim where you live, on [my.gov.uz](https://my.gov.uz) or on [Online Mahalla](https://online-mahalla.uz/).
@@ -669,7 +671,7 @@ After the mahalla’s decision, the Fund has:
 - 10 working days: agreement for a greenhouse, irrigation, seeds, solar panels;
 - 15 working days: loans for equipment, silkworm raising and dehkan farms.
 For solar panels, the power grid company has another 3 working days to give its conclusion.
-The Regulation gives no time limit for the Mahalla Yettiligi’s decision on solar panels: check this with the Fund.
+Clause 15⁷ gives no time limit for the Mahalla Yettiligi’s decision on solar panels, while the [general scheme annexed to the Regulation](https://lex.uz/docs/-7428395#-7432712) gives it 3 working days. Check with the Fund which time limit applies.
 questions:
 how long does the review take
 review time

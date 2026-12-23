@@ -25,6 +25,10 @@ WAGE_PATTERNS = {
 }
 
 
+def amounts_may_change() -> str:
+    return gettext("These amounts may change if the legislation changes.")
+
+
 def money(value: int, lang: str) -> str:
     separator = "," if lang == "en" else NBSP
     return f"{value:,}".replace(",", separator) + NBSP + CURRENCY[lang]
@@ -78,6 +82,7 @@ class Converter:
             from core.templatetags.site_tags import ldate
 
             text += ". " + gettext("In force since %(date)s") % {"date": ldate(self.options.amounts_since)}
+        text += ". " + amounts_may_change()
         note = {"type": "note", "text": text}
         if self.options.amounts_url:
             note["url"] = self.options.amounts_url
