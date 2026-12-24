@@ -12,13 +12,14 @@
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | нет | `https://reduction.uz,https://www.reduction.uz` | Доверенные источники для форм CMS |
 | `WAGTAILADMIN_BASE_URL` | нет | `https://reduction.uz` | Адрес сайта в письмах и ссылках CMS |
 | `DJANGO_ADMIN_PATH` | рекомендуется | `admin` | Адрес админки: `https://reduction.uz/<значение>/`. Задайте случайный (`openssl rand -hex 12`), чтобы вход в CMS нельзя было найти перебором. Только латиница, цифры, `-`, `_`. Пока стоит `admin`, `check --deploy` выдаёт предупреждение `core.W001`. После смены перезапустите `web` и `bot` |
+| `ADMIN_TUNNEL_ONLY` | рекомендуется | `false` | `true` — админка открывается только через SSH-соединение ([DEPLOYMENT.md](DEPLOYMENT.md), «Закрытый вход в админку»). Сначала проверьте вход через SSH, потом включайте |
 | `DJANGO_ADMINS_EMAILS` | нет | — | Адреса для писем об ошибках сервера (через запятую) |
 | `DJANGO_SECURE_SSL_REDIRECT` | нет | `true` | Перенаправление HTTP → HTTPS на уровне Django |
 | `DJANGO_HSTS_SECONDS` | нет | `31536000` | Срок HSTS |
 | `DJANGO_HSTS_INCLUDE_SUBDOMAINS` | нет | `false` | Включать после проверки, что все поддомены работают по HTTPS |
 | `DJANGO_HSTS_PRELOAD` | нет | `false` | Только вместе с предыдущим и после подачи домена в hstspreload.org |
 | `WAGTAIL_2FA_REQUIRED` | нет | `true` в production | Обязательная двухфакторная аутентификация в CMS |
-| `TRUSTED_PROXY_COUNT` | нет | `1` в production | Сколько обратных прокси перед приложением (для определения IP клиента). Если перед Nginx появится CDN/балансировщик — увеличить |
+| `TRUSTED_PROXY_COUNT` | нет | `1` в production | Сколько обратных прокси перед приложением (для определения IP клиента). С Cloudflare менять не нужно: настоящий адрес посетителя определяет Nginx (`deploy/nginx/snippets/visitor.conf`) |
 | `AXES_FAILURE_LIMIT` | нет | `5` | Неудачных входов до блокировки |
 | `AXES_COOLOFF_HOURS` | нет | `1` | Длительность блокировки, часов |
 | `LOG_LEVEL` | нет | `INFO` | Уровень журналирования |
