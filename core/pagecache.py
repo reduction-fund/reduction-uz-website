@@ -64,6 +64,19 @@ CONTENT_MODELS = frozenset(
 SKIP_HEADERS = frozenset({"set-cookie", "vary", "content-language"})
 
 
+# Сколько секунд Nginx может отдавать устаревшую копию: пока страница обновляется и если приложение
+# не отвечает. Посетителям этот заголовок не передаётся (deploy/nginx/reduction.conf).
+NGINX_STALE = "stale-while-revalidate=20, stale-if-error=300"
+
+
+def _mark(response, status: str):
+    """Сообщить Nginx, что страница одинакова для всех и её можно ненадолго сохранить."""
+    response["X-Cache"] = status
+    if not response.has_header("Cache-Control"):
+        response["Cache-Control"] = NGINX_STALE
+    return response
+
+
 def cache_seconds() -> int:
     return int(getattr(settings, "PAGE_CACHE_SECONDS", 0) or 0)
 
@@ -191,8 +204,7 @@ class PageCacheMiddleware:
                 response = HttpResponse(zlib.decompress(body), status=status)
                 for name, value in headers:
                     response[name] = value
-                response["X-Cache"] = "HIT"
-                return response
+                return _mark(response, "HIT")
             except (TypeError, ValueError, zlib.error):
                 logger.warning("Повреждённая запись кэша страниц", exc_info=True)
         response = self.get_response(request)
@@ -203,5 +215,5 @@ class PageCacheMiddleware:
             except Exception:  # noqa: BLE001
                 logger.warning("Не удалось сохранить страницу в кэш", exc_info=True)
             else:
-                response["X-Cache"] = "MISS"
+                _mark(response, "MISS")
         return response
